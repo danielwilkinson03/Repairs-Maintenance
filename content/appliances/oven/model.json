@@ -1,0 +1,135 @@
+{
+  "id": "oven",
+  "name": "Oven and range",
+  "tracksMileage": false,
+  "parts": [
+    {
+      "id": "cooktop",
+      "name": "Glass cooktop",
+      "group": "Cooktop"
+    },
+    {
+      "id": "control_knobs",
+      "name": "Control knobs",
+      "group": "Cooktop"
+    },
+    {
+      "id": "door_gasket",
+      "name": "Oven door seal",
+      "group": "Oven",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "bake_element",
+      "name": "Bake element (bottom)",
+      "group": "Oven",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "broil_element",
+      "name": "Broil element (top)",
+      "group": "Oven",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "oven_racks",
+      "name": "Oven racks",
+      "group": "Oven",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "convection_fan",
+      "name": "Convection fan",
+      "group": "Oven",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "oven_light",
+      "name": "Oven light",
+      "group": "Oven",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "temperature_sensor",
+      "name": "Temperature sensor",
+      "group": "Oven",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "power_cord",
+      "name": "Power cord",
+      "group": "Back"
+    }
+  ],
+  "covers": [
+    {
+      "id": "door",
+      "name": "Oven door"
+    },
+    {
+      "id": "storage_drawer",
+      "name": "Storage drawer"
+    }
+  ],
+  "views": [
+    {
+      "id": "cooktop",
+      "name": "Cooktop",
+      "target": [
+        0,
+        0.9,
+        0
+      ],
+      "distance": 1.1,
+      "yaw": 0,
+      "pitch": 55
+    },
+    {
+      "id": "inside",
+      "name": "Inside the oven",
+      "target": [
+        0,
+        0.5,
+        0.1
+      ],
+      "distance": 1.2,
+      "yaw": 0,
+      "pitch": 14
+    },
+    {
+      "id": "back",
+      "name": "Back",
+      "target": [
+        0,
+        0.4,
+        -0.33
+      ],
+      "distance": 1.4,
+      "yaw": 180,
+      "pitch": 10
+    }
+  ],
+  "credits": [
+    {
+      "title": "Oven and range model and textures",
+      "author": "Made for this project",
+      "license": "Original work",
+      "url": "",
+      "retrieved": "2026-12-30"
+    }
+  ]
+}

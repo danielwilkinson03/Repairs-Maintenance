@@ -1,0 +1,169 @@
+{
+  "id": "refrigerator",
+  "name": "Refrigerator",
+  "tracksMileage": false,
+  "parts": [
+    {
+      "id": "interior_light",
+      "name": "Interior light",
+      "group": "Fresh food section",
+      "hiddenBy": [
+        "left_door",
+        "right_door"
+      ]
+    },
+    {
+      "id": "left_door_gasket",
+      "name": "Left door seal",
+      "group": "Seals",
+      "hiddenBy": [
+        "left_door"
+      ]
+    },
+    {
+      "id": "right_door_gasket",
+      "name": "Right door seal",
+      "group": "Seals",
+      "hiddenBy": [
+        "right_door"
+      ]
+    },
+    {
+      "id": "dispenser_tray",
+      "name": "Dispenser drip tray",
+      "group": "Water and ice"
+    },
+    {
+      "id": "water_filter",
+      "name": "Water filter",
+      "group": "Water and ice",
+      "hiddenBy": [
+        "right_door"
+      ]
+    },
+    {
+      "id": "air_filter",
+      "name": "Air filter",
+      "group": "Fresh food section",
+      "hiddenBy": [
+        "left_door",
+        "right_door"
+      ]
+    },
+    {
+      "id": "freezer_gasket",
+      "name": "Freezer drawer seal",
+      "group": "Seals",
+      "hiddenBy": [
+        "freezer_drawer"
+      ]
+    },
+    {
+      "id": "ice_maker",
+      "name": "Ice maker",
+      "group": "Water and ice",
+      "hiddenBy": [
+        "freezer_drawer"
+      ]
+    },
+    {
+      "id": "condenser_coils",
+      "name": "Condenser coils",
+      "group": "Cooling (back)",
+      "hiddenBy": [
+        "rear_panel"
+      ]
+    },
+    {
+      "id": "condenser_fan",
+      "name": "Condenser fan",
+      "group": "Cooling (back)",
+      "hiddenBy": [
+        "rear_panel"
+      ]
+    },
+    {
+      "id": "drain_pan",
+      "name": "Drain pan",
+      "group": "Cooling (back)",
+      "hiddenBy": [
+        "rear_panel"
+      ]
+    },
+    {
+      "id": "water_line",
+      "name": "Water supply line",
+      "group": "Water and ice"
+    },
+    {
+      "id": "base_grille",
+      "name": "Base grille",
+      "group": "Cooling (back)"
+    }
+  ],
+  "covers": [
+    {
+      "id": "left_door",
+      "name": "Left refrigerator door"
+    },
+    {
+      "id": "right_door",
+      "name": "Right refrigerator door"
+    },
+    {
+      "id": "freezer_drawer",
+      "name": "Freezer drawer"
+    },
+    {
+      "id": "rear_panel",
+      "name": "Lower back panel"
+    }
+  ],
+  "views": [
+    {
+      "id": "inside",
+      "name": "Fresh food section",
+      "target": [
+        0,
+        1.22,
+        0
+      ],
+      "distance": 1.7,
+      "yaw": 0,
+      "pitch": 8
+    },
+    {
+      "id": "freezer",
+      "name": "Freezer",
+      "target": [
+        0,
+        0.42,
+        0.45
+      ],
+      "distance": 1.4,
+      "yaw": 20,
+      "pitch": 38
+    },
+    {
+      "id": "back",
+      "name": "Back and coils",
+      "target": [
+        0,
+        0.22,
+        -0.33
+      ],
+      "distance": 1.1,
+      "yaw": 180,
+      "pitch": 12
+    }
+  ],
+  "credits": [
+    {
+      "title": "Refrigerator model and textures",
+      "author": "Made for this project",
+      "license": "Original work",
+      "url": "",
+      "retrieved": "2026-12-30"
+    }
+  ]
+}

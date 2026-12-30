@@ -1,0 +1,122 @@
+{
+  "tasks": [
+    {
+      "id": "clean_detergent_dispenser",
+      "part": "detergent_dispenser",
+      "name": "Clean detergent dispenser",
+      "action": "clean"
+    },
+    {
+      "id": "service_rinse_aid_dispenser",
+      "part": "rinse_aid_dispenser",
+      "name": "Refill rinse aid",
+      "action": "service"
+    },
+    {
+      "id": "clean_door_gasket",
+      "part": "door_gasket",
+      "name": "Wipe door seal",
+      "action": "clean",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "weeks"
+        },
+        "source": {
+          "title": "LG: Dishwasher Maintenance Guide",
+          "url": "https://www.lg.com/au/lg-experience/helpful-hints/dishwasher-maintenance/",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "inspect_door_gasket",
+      "part": "door_gasket",
+      "name": "Check door seal for wear",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 3,
+          "unit": "months"
+        },
+        "source": {
+          "title": "LG: Dishwasher Maintenance Guide",
+          "url": "https://www.lg.com/au/lg-experience/helpful-hints/dishwasher-maintenance/",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "clean_lower_spray_arm",
+      "part": "lower_spray_arm",
+      "name": "Clean lower spray arm",
+      "action": "clean",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "LG: Dishwasher Maintenance Guide",
+          "url": "https://www.lg.com/au/lg-experience/helpful-hints/dishwasher-maintenance/",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "spray_arms"
+    },
+    {
+      "id": "clean_upper_spray_arm",
+      "part": "upper_spray_arm",
+      "name": "Clean upper spray arm",
+      "action": "clean",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "LG: Dishwasher Maintenance Guide",
+          "url": "https://www.lg.com/au/lg-experience/helpful-hints/dishwasher-maintenance/",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "spray_arms"
+    },
+    {
+      "id": "clean_filter",
+      "part": "filter",
+      "name": "Clean filter (not needed on maintenance-free filters)",
+      "action": "clean",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "KitchenAid: How to Clean a Dishwasher",
+          "url": "https://www.kitchenaid.com/pinch-of-help/major-appliances/how-to-clean-a-dishwasher.html",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "repair_drain_pump",
+      "part": "drain_pump",
+      "name": "Repair or replace drain pump",
+      "action": "repair",
+      "professional": "This is mains wiring, and many dishwashers have no plug. Switch it off at the breaker and have a qualified technician do this."
+    },
+    {
+      "id": "inspect_drain_hose",
+      "part": "drain_hose",
+      "name": "Check drain hose",
+      "action": "inspect"
+    },
+    {
+      "id": "inspect_water_line",
+      "part": "water_line",
+      "name": "Check water line for leaks",
+      "action": "inspect"
+    }
+  ]
+}
