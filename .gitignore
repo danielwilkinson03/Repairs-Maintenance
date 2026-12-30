@@ -12,4 +12,7 @@ build/
 .idea/
 *.iml
 .DS_Store
+
+# Local
 __pycache__/
+preview.png
