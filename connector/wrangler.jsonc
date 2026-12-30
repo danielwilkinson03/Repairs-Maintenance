@@ -1,10 +1,20 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "upkeep-connector",
+  "name": "upkeep",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "workers_dev": true,
   "preview_urls": false,
-  // Request logging stays off so nothing sent by Claude is kept.
-  "observability": { "enabled": false }
+  // Logging stays off so records and sign-in tokens are never written to logs.
+  "observability": { "enabled": false },
+  "vars": {
+    // The only GitHub account that may sign in: the owner of this repo. An account number never changes hands.
+    "OWNER_GITHUB_ID": "356319469",
+    // Public fingerprint of the key that signs the phone app. Android hands the phone's sign-in only to an app signed with it.
+    "APP_CERT_SHA256": "77:50:79:24:2A:39:B2:BA:89:5F:27:B5:A4:94:F3:62:ED:30:58:8A:ED:C3:4E:69:49:93:56:B1:5D:17:C2:BB"
+  },
+  // GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are secrets set in Cloudflare. Without them nobody can sign in.
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "eb08a301d19746e4bdd3395ce1cfe801" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "upkeep", "database_id": "42bb2044-ff14-4ba9-ac1c-e0eeffd522eb" }]
 }

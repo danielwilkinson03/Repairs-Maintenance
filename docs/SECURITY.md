@@ -1,7 +1,7 @@
 # Security principles
 
 ## Who uses it and where it runs
-Daniel, on his own Android phone. Records are kept on the phone. Daniel approved a private online copy on 2026-12-30 so Claude can read and update them; it is not built yet, and until it is, records stay on the phone.
+Daniel, on his own Android phone. Records are kept on the phone. Daniel approved a private online copy on 2026-12-30 so Claude can read and update them; the online side is in `connector/`, and until the app can sync, records stay on the phone.
 The source code is public, so anyone can read everything in this repo, including its history.
 
 ## What matters most
@@ -29,9 +29,10 @@ Daniel's condition is that the data stays private and secure. All of these must 
 - A bad or malicious update from Claude can be undone: changes are kept as history, and tools cannot delete records.
 - Text stored in records is treated as data, never as instructions.
 
-The test connector in `connector/` has no sign-in, so it must hold only made-up data and save nothing.
+How the connector meets these is in `CONNECTOR.md`. The sign-in is tested in `connector/test/signin.test.mjs`. Turning syncing off and erasing from the app is still to be built.
 
 ## Accepted risks
 - Claude, and Anthropic as its provider, sees the records it looks up through the connector. The hosting company holds the encryption keys.
+- After the online copy is erased, Cloudflare can still restore it for [7 days on the free plan](https://developers.cloudflare.com/d1/reference/time-travel/), for anyone with access to Daniel's Cloudflare account. The app must say so where it offers to erase.
 - The export file isn't encrypted. The app says so where it is saved.
 - Anyone who can unlock the phone can read the records in the app. <!-- verify -->

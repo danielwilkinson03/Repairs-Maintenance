@@ -1,7 +1,7 @@
 {
   "name": "upkeep-connector",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
@@ -13,5 +13,8 @@
     "@modelcontextprotocol/sdk": "1.32.3",
     "typescript": "7.1.2",
     "wrangler": "4.177.0"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.5.0"
   }
 }
