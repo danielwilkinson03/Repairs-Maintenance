@@ -501,7 +501,8 @@ def build(model_id, spec, source, out_root):
 
     if cards >= 0:
         P2, UV2, _ = arrays(submesh(me, mat == cards))
-        card = unique_cards({"P": P2, "N": smooth_normals(P2), "UV": UV2})
+        card = unique_cards({"P": P2, "UV": UV2})
+        card["N"] = smooth_normals(card["P"])      # only now: back-to-back copies would cancel each other out
         # strands should catch light like the head under them, so bend their normals outward
         centre = np.array([0, card["P"][..., 1].mean() * .5, card["P"][..., 2].mean() - .02])
         rgba = tex("opacity", "color").convert("RGBA")
@@ -541,7 +542,7 @@ def build(model_id, spec, source, out_root):
             box = (int(u0[0] * w), int(u0[1] * h), int(u1[0] * w), int(u1[1] * h))
             crop = np.asarray(rgba.crop(box)).copy(); crop[..., :3] = (22, 16, 13)
             lashes["UV"] = (lashes["UV"] * [w, h] - box[:2]) / [box[2] - box[0], box[3] - box[1]]
-            m = glb.material("lashes", color=glb.image(Image.fromarray(crop), png=True), roughness=.8, double_sided=True, alpha="BLEND")
+            m = glb.material("lashes", color=glb.image(Image.fromarray(crop), png=True), roughness=.8, double_sided=True, alpha="MASK")
             parts["body_lashes"] = [(lashes, m)]
 
     iris = glb.material("eyes", color=glb.image(eye_texture(*spec["iris"], seed=sum(map(ord, model_id))), 92), roughness=.12)
