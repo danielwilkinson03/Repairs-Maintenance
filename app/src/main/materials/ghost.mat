@@ -1,0 +1,20 @@
+// See-through glass look for covers that hide a part.
+material {
+    name : ghost,
+    shadingModel : unlit,
+    blending : transparent,
+    depthWrite : false,
+    depthCulling : true,
+    culling : back,
+    requires : [ tangents ],
+    variantFilter : [ skinning, fog, stereo ],
+    parameters : [ { type : float3, name : tint } ]
+}
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        float facing = abs(dot(normalize(getWorldGeometricNormalVector()), getWorldViewVector()));
+        float alpha = mix(0.05, 0.38, pow(1.0 - facing, 2.0));
+        material.baseColor = vec4(materialParams.tint * alpha, alpha);
+    }
+}
