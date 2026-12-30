@@ -14,6 +14,12 @@ __pycache__/
 *.iml
 .DS_Store
 
+# Connector
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+
 # Local
 __pycache__/
 preview.png
