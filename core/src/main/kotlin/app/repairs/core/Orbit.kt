@@ -96,6 +96,22 @@ data class Orbit(val target: Vec3, val distance: Float, val yaw: Float, val pitc
             return unit.copy(distance = maxOf(need * 1.02f, 0.05f))
         }
 
+        /**
+         * The side to look at a part from: the side of the model it is on, where its broad face shows,
+         * and without turning further than needed. A tire is seen from beside the car, not from behind.
+         */
+        fun bestYaw(part: Bounds, whole: Bounds, now: Float): Float {
+            val size = part.max - part.min
+            val broadest = maxOf(size.x, size.z).coerceAtLeast(1e-6f)
+            val out = (part.center - whole.center) * (1f / whole.radius.coerceAtLeast(1e-6f))
+            return (0 until 24).map { now + it * 15f }.maxBy { yaw ->
+                val way = Orbit(part.center, 1f, yaw, 0f).outward
+                val face = (abs(way.x) * size.z + abs(way.z) * size.x) / broadest
+                val turned = abs(((yaw - now + 540f) % 360f) - 180f) / 180f
+                face + 1.5f * (way dot out) - 0.2f * turned
+            }
+        }
+
         fun of(view: ViewSpec) = Orbit(Vec3(view.target[0], view.target[1], view.target[2]), view.distance, view.yaw, view.pitch)
     }
 }

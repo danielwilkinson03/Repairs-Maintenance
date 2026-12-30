@@ -24,6 +24,8 @@ data class Interval(val count: Int, val unit: IntervalUnit) {
     init { require(count in 1..MAX) { "An interval must be between 1 and $MAX, was $count" } }
 
     fun after(date: LocalDate): LocalDate = date.plus(count.toLong(), unit.chrono)
+    /** For after the word "every". */
+    fun each() = if (count == 1) unit.word else toString()
     override fun toString() = if (count == 1) "1 ${unit.word}" else "$count ${unit.word}s"
 
     companion object { const val MAX = 999 }

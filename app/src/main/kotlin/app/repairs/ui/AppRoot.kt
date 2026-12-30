@@ -8,13 +8,13 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -78,25 +78,27 @@ fun AppRoot(
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(messages) { messages.collect { snackbar.showSnackbar(it) } }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        if (state != null) {
-            val place = places.last()
-            val kept = rememberSaveableStateHolder()
-            kept.SaveableStateProvider(places.size.toString() + place) {
-                when (place) {
-                    Place.Home -> HomeScreen(state, actions, ::open, rememberReminderSwitch(onPhoneChanged))
-                    Place.Settings -> SettingsScreen(state, actions, ::back, ::open, rememberReminderSwitch(onPhoneChanged))
-                    Place.Credits -> CreditsScreen(state.catalog, ::back)
-                    is Place.OneThing -> {
-                        val thing = state.records.things.firstOrNull { it.id == place.thingId }
-                        val template = thing?.let { state.catalog[it.templateId] }
-                        if (thing == null || template == null) LaunchedEffect(place) { back() }
-                        else ThingScreen(state, thing, template, place.partId, actions, ::back)
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box {
+            if (state != null) {
+                val place = places.last()
+                val kept = rememberSaveableStateHolder()
+                kept.SaveableStateProvider(places.size.toString() + place) {
+                    when (place) {
+                        Place.Home -> HomeScreen(state, actions, ::open, rememberReminderSwitch(onPhoneChanged))
+                        Place.Settings -> SettingsScreen(state, actions, ::back, ::open, rememberReminderSwitch(onPhoneChanged))
+                        Place.Credits -> CreditsScreen(state.catalog, ::back)
+                        is Place.OneThing -> {
+                            val thing = state.records.things.firstOrNull { it.id == place.thingId }
+                            val template = thing?.let { state.catalog[it.templateId] }
+                            if (thing == null || template == null) LaunchedEffect(place) { back() }
+                            else ThingScreen(state, thing, template, place.partId, actions, ::back)
+                        }
                     }
                 }
             }
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }
 }
 
@@ -112,7 +114,7 @@ private fun rememberReminderSwitch(onChanged: () -> Unit): () -> Unit {
     }
     return {
         val granted = activity?.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (granted) activity?.let(::openNotificationSettings) else ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+        if (granted) openNotificationSettings(activity) else ask.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 }
 

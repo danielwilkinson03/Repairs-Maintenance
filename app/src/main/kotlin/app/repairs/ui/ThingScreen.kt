@@ -29,7 +29,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -153,7 +153,9 @@ private fun TopBar(thing: Thing, actions: Actions, back: () -> Unit, modifier: M
     var menu by remember { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
-    Row(modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    // Fades out what is behind, so the name stays readable when the model is close.
+    val fade = Brush.verticalGradient(listOf(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f), Color.Transparent))
+    Row(Modifier.background(fade).then(modifier).fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(back) { Icon(Icons.Back, "Back") }
         Text(
             thing.name, Modifier.weight(1f).semantics { heading() },
@@ -184,11 +186,12 @@ private fun ViewChips(
     modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 2.dp),
     Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
 ) {
-    val look = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.85f))
+    val look = chipColors(MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.85f))
     if (template.model.covers.isNotEmpty()) FilterChip(inside, { onInside(!inside) }, { Text("See inside") }, colors = look)
     FilterChip(colors, { onColors(!colors) }, { Text("Colors") }, colors = look)
     FilterChip(false, onWhole, { Text("Whole view") }, colors = look)
-    template.model.views.forEach { v -> FilterChip(false, { onView(v) }, { Text(v.name) }, colors = look) }
+    // A view with a part's id is for zooming in on that part, not a button.
+    template.model.views.filter { template.part(it.id) == null }.forEach { v -> FilterChip(false, { onView(v) }, { Text(v.name) }, colors = look) }
 }
 
 private fun bottomSpace(bars: PaddingValues) = PaddingValues(16.dp, 12.dp, 16.dp, bars.calculateBottomPadding() + 20.dp)
@@ -307,8 +310,11 @@ private fun TaskCard(s: TaskStatus, actions: Actions) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Fact("Last ${s.task.action.done.lowercase()}", s.lastDone?.date?.words() ?: "No record", s.lastDone?.let { relative(it.date, s.today) }, Modifier.weight(1f))
-                val next = s.dueDate?.words() ?: s.dueMiles?.let { "${it.withCommas()} mi" } ?: "Not known"
+                val byMiles = s.milesReached || s.dueDate == null
+                val next = (if (byMiles) s.dueMiles?.let { "${it.withCommas()} mi" } else null) ?: s.dueDate?.words() ?: "Not known"
                 val more = when {
+                    s.milesReached -> "Reached"
+                    s.dueDate != null && s.dueDate!! < s.today -> relative(s.dueDate!!, s.today)
                     s.dueDate != null && s.dueMiles != null -> "${relative(s.dueDate!!, s.today)}, or ${s.dueMiles!!.withCommas()} mi"
                     s.dueDate != null -> relative(s.dueDate!!, s.today)
                     s.estimatedDate != null -> "around ${s.estimatedDate!!.words()}, going by past driving"

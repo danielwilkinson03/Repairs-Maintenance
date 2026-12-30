@@ -34,7 +34,10 @@ fun relative(date: LocalDate, today: LocalDate): String {
 
 /** One line on when a task is due, in the words that matter most first. */
 fun dueText(s: TaskStatus): String {
-    val date = s.dueDate?.let { if (it < s.today) "Was due ${it.words()}" else "Due ${it.words()}" }
+    // Once one limit has passed, the other no longer matters.
+    if (s.dueDate != null && s.dueDate!! < s.today) return "Was due ${s.dueDate!!.words()}"
+    if (s.milesReached) return "Was due at ${s.dueMiles!!.withCommas()} miles"
+    val date = s.dueDate?.let { "Due ${it.words()}" }
     val miles = s.dueMiles?.let { target ->
         val guess = s.estimatedDate?.takeIf { it > s.today }?.let { ", around ${it.words()}" }.orEmpty()
         "at ${target.withCommas()} miles$guess"

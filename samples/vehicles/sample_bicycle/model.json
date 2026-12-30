@@ -8,7 +8,7 @@
     { "id": "brake_front", "name": "Front brake", "group": "Brakes" },
     { "id": "brake_rear", "name": "Rear brake", "group": "Brakes" },
     { "id": "chain", "name": "Chain", "group": "Drivetrain", "hiddenBy": ["chain_guard"] },
-    { "id": "sprockets", "name": "Sprockets", "group": "Drivetrain", "hiddenBy": ["chain_guard"] },
+    { "id": "sprockets", "name": "Sprockets", "group": "Drivetrain", "view": "drivetrain", "hiddenBy": ["chain_guard"] },
     { "id": "saddle", "name": "Saddle", "group": "Seat and controls" },
     { "id": "grips", "name": "Handlebar grips", "group": "Seat and controls" },
     { "id": "light", "name": "Front light", "group": "Seat and controls" },

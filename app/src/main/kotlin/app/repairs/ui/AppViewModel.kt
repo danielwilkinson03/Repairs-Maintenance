@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -94,7 +95,12 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
     )
 
     override fun addThing(templateId: String, name: String, onAdded: (String) -> Unit) {
-        viewModelScope.launch { onAdded(repo.addThing(templateId, name).id) }
+        viewModelScope.launch {
+            val id = repo.addThing(templateId, name).id
+            // Its screen can only open once the new record has reached the screens.
+            state.first { s -> s != null && s.records.things.any { it.id == id } }
+            onAdded(id)
+        }
     }
 
     override fun renameThing(id: String, name: String) = run { repo.renameThing(id, name) }

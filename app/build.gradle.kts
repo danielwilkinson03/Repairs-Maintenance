@@ -12,7 +12,7 @@ val keystore = providers.environmentVariable("RM_KEYSTORE_FILE")
 
 android {
     namespace = "app.repairs"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "app.repairs"

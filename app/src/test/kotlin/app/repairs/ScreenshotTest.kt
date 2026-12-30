@@ -33,7 +33,9 @@ import org.robolectric.annotation.GraphicsMode
 class ScreenshotTest {
     @get:Rule val compose = createComposeRule()
     private val surface = PreviewSurface()
-    private val nothing = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(Actions::class.java)) { _, _, _ -> null } as Actions
+    private val nothing = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(Actions::class.java)) { me, method, args ->
+        when (method.name) { "equals" -> me === args[0]; "hashCode" -> 0; "toString" -> "nothing"; else -> null }
+    } as Actions
 
     @Before fun setUp() { modelSurface = surface }
 

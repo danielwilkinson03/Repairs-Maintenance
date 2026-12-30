@@ -256,6 +256,17 @@ class OrbitTest {
         assertTrue(o.project(Vec3(0f, 0f, 1f), 100, 100)!!.first < 50)
     }
 
+    @Test fun `a part is seen from its own side, broad face on`() {
+        val car = Bounds(Vec3(-0.9f, 0f, -2.3f), Vec3(0.9f, 1.5f, 2.3f))
+        fun way(part: Bounds, now: Float) = Orbit(part.center, 1f, Orbit.bestYaw(part, car, now), 0f).outward
+        for (now in listOf(35f, -120f, 400f)) {
+            val tire = Bounds(Vec3(0.7f, 0f, -1.7f), Vec3(0.9f, 0.65f, -1.05f))
+            assertTrue(way(tire, now).x > 0.6f)
+            val grille = Bounds(Vec3(-0.5f, 0.4f, 2.2f), Vec3(0.5f, 0.7f, 2.3f))
+            assertTrue(way(grille, now).z > 0.8f)
+        }
+    }
+
     @Test fun `turns the short way`() = assertEquals(-10f, Orbit(box.min, 1f, 10f, 0f).toward(Orbit(box.min, 1f, 330f, 0f), 0.5f).yaw, 1e-3f)
 }
 
@@ -285,6 +296,7 @@ class ContentTest {
         assertEquals("", check {})
         assertTrue("no node part_seat" in check { swap("model.json", "\"id\": \"saddle\"", "\"id\": \"seat\"") })
         assertTrue("unknown cover" in check { swap("model.json", "[\"box_lid\"]", "[\"nope\"]") })
+        assertTrue("unknown view" in check { swap("model.json", "\"name\": \"Saddle\"", "\"name\": \"Saddle\", \"view\": \"nope\"") })
         assertTrue("https" in check {
             swap("upkeep.json", "\"action\": \"replace\" }", "\"action\": \"replace\", \"suggested\": {\"miles\": 5, \"source\": {\"title\": \"\", \"url\": \"\", \"checked\": \"2026-01-01\"}} }")
         })

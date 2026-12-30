@@ -4,13 +4,16 @@ import android.app.Application
 import android.content.Context
 import android.content.res.AssetManager
 import androidx.room.Room
+import androidx.work.Configuration
 import app.repairs.core.Catalog
 import app.repairs.core.Category
 import app.repairs.data.AppDatabase
 import app.repairs.data.RecordsRepository
 import app.repairs.remind.Reminders
 
-class App : Application() {
+class App : Application(), Configuration.Provider {
+    override val workManagerConfiguration: Configuration = Configuration.Builder().build()
+
     val catalog: Catalog by lazy { loadCatalog(assets) }
     val repository: RecordsRepository by lazy {
         RecordsRepository(Room.databaseBuilder(this, AppDatabase::class.java, AppDatabase.FILE).build())

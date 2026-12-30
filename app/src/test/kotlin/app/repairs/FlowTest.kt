@@ -45,7 +45,7 @@ class FlowTest {
 
         compose.runOnIdle { surface.tap(Tapped.Part("grips")) }
         wait("Log replacement")
-        compose.onNodeWithText("No record", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Log the last time to start tracking").assertExists()
         tap("Log replacement")
         tap("Save")
         wait("No schedule set")
@@ -76,7 +76,8 @@ class FlowTest {
         wait("Add a vehicle")
         tap("Add a vehicle")
         tap("Add")
-        compose.waitUntil(10_000) { runCatching { surface.state.orbit != null }.getOrDefault(false) }
+        wait("Gray means nothing is logged yet.")
+        compose.waitUntil(10_000) { surface.state.orbit != null }
         compose.runOnIdle { surface.tap(Tapped.Cover("box_lid")) }
         compose.runOnIdle { check(surface.state.away == setOf("box_lid")) }
         compose.runOnIdle { surface.tap(Tapped.Part("chain")) }

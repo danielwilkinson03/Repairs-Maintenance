@@ -62,18 +62,17 @@ class ModelViewState(val folder: String, val spec: ModelSpec) {
 
     suspend fun show(view: ViewSpec) = flyTo(Orbit.of(view))
 
-    /** Moves closer to a part, keeping some of what surrounds it so it stays recognizable. */
+    /** Moves in on a part: to the view the model has for it if there is one, or else to a fair guess. */
     suspend fun showPart(id: String) {
+        spec.viewFor(id)?.let { return show(it) }
         val part = parts[id] ?: return
         val box = whole ?: return
         val now = orbit ?: return
-        val far = Orbit.framing(box, size.width, size.height, now.yaw, now.pitch).distance
-        val near = Orbit.framing(part, size.width, size.height, now.yaw, now.pitch).distance
-        val out = part.center - box.center
-        // Come round to the side the part is on, unless it is near the middle.
-        val sideways = kotlin.math.hypot(out.x, out.z)
-        val yaw = if (sideways > box.radius * 0.25f) Math.toDegrees(kotlin.math.atan2(out.x, out.z).toDouble()).toFloat() else now.yaw
-        flyTo(Orbit(part.center, (near * 2.2f).coerceIn(far * 0.3f, far), yaw, now.pitch.coerceIn(8f, 45f)))
+        val yaw = Orbit.bestYaw(part, box, now.yaw)
+        val pitch = now.pitch.coerceIn(8f, 45f)
+        val far = Orbit.framing(box, size.width, size.height, yaw, pitch).distance
+        val near = Orbit.framing(part, size.width, size.height, yaw, pitch).distance
+        flyTo(Orbit(part.center, (near * 2.2f).coerceIn(far * 0.15f, far), yaw, pitch))
     }
 
     private suspend fun flyTo(end: Orbit) {

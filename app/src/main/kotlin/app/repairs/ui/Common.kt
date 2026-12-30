@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,6 +53,12 @@ fun StatusChip(level: Level, scale: Double?, word: String, modifier: Modifier = 
         Text(word, color = inkOn(color), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
+
+@Composable
+fun chipColors(plain: Color = Color.Transparent) = FilterChipDefaults.filterChipColors(
+    containerColor = plain,
+    selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+)
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) = Text(

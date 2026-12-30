@@ -21,7 +21,6 @@ import app.repairs.viewer.ModelSurface
 import app.repairs.viewer.ModelViewState
 import app.repairs.viewer.Tapped
 import java.io.File
-import java.nio.ByteBuffer
 import kotlin.math.pow
 
 /** Stands in for the phone's 3D view by asking tools/preview for the same picture. */
@@ -97,8 +96,14 @@ class PreviewSurface : ModelSurface {
         }
         state.parts = bounds - "__model__"
         if (state.whole == null) state.whole = bounds.getValue("__model__")
-        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        bitmap.copyPixelsFromBuffer(ByteBuffer.wrap(File(dir, "image").readBytes()))
+        // Straight colors for setPixels; the picture's are already multiplied by how solid they are.
+        val raw = File(dir, "image").readBytes()
+        val pixels = IntArray(w * h) { i ->
+            val a = raw[i * 4 + 3].toInt() and 255
+            fun c(k: Int) = if (a == 0) 0 else minOf(255, (raw[i * 4 + k].toInt() and 255) * 255 / a)
+            (a shl 24) or (c(0) shl 16) or (c(1) shl 8) or c(2)
+        }
+        val bitmap = Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
         dir.deleteRecursively()
         return bitmap.asImageBitmap()
     }

@@ -63,6 +63,19 @@ def framing(lo, hi, w, h, yaw, pitch):
     return c, need * 1.02
 
 
+def best_yaw(part, box, now):
+    """Same choice as Orbit.bestYaw in core."""
+    sx, sz = part[3] - part[0], part[5] - part[2]
+    radius = math.dist(box[:3], box[3:]) / 2
+    ox, oz = [((part[k] + part[k + 3]) - (box[k] + box[k + 3])) / 2 / radius for k in (0, 2)]
+
+    def score(yaw):
+        x, _, z = outward(yaw, 0)
+        turned = abs((yaw - now + 540) % 360 - 180) / 180
+        return (abs(x) * sz + abs(z) * sx) / max(sx, sz, 1e-6) + 1.5 * (x * ox + z * oz) - 0.2 * turned
+    return max((now + i * 15 for i in range(24)), key=score)
+
+
 def draw(lines, w, h):
     tool = home() / "preview"
     if not tool.exists():
@@ -122,13 +135,19 @@ def main():
     box = bounds["__model__"]
     yaw, pitch = o.yaw, o.pitch
     target, distance = framing(box[:3], box[3:], w, h, yaw, pitch)
-    if o.view:
-        v = next(v for v in spec["views"] if v["id"] == o.view)
+    named = next((p.get("view") for p in spec["parts"] if p["id"] == o.select), None)
+    own = o.view or named or o.select
+    v = next((v for v in spec.get("views", []) if v["id"] == own), None)
+    if o.view and not v:
+        raise SystemExit(f"No view named {o.view}")
+    if v:
         target, distance, yaw, pitch = v["target"], v["distance"], v["yaw"], v["pitch"]
     elif o.select:
         b = bounds[o.select]
+        yaw = best_yaw(b, box, yaw)
+        _, distance = framing(box[:3], box[3:], w, h, yaw, pitch)
         target, near = framing(b[:3], b[3:], w, h, yaw, pitch)
-        distance = min(distance, max(near * 2.2, distance * 0.35))
+        distance = min(distance, max(near * 2.2, distance * 0.15))
     distance /= o.zoom
     eye = [t + d * distance for t, d in zip(target, outward(yaw, pitch))]
     size = math.dist(box[:3], box[3:])

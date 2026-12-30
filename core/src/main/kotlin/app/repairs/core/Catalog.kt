@@ -32,10 +32,23 @@ data class ModelSpec(
     val covers: List<CoverSpec> = emptyList(),
     val views: List<ViewSpec> = emptyList(),
     val credits: List<Credit>,
-)
+) {
+    /** The camera view made for a part: the one it names, or one with its own id. */
+    fun viewFor(partId: String): ViewSpec? {
+        val wanted = parts.firstOrNull { it.id == partId }?.view ?: partId
+        return views.firstOrNull { it.id == wanted }
+    }
+}
 
 @Serializable
-data class PartSpec(val id: String, val name: String, val group: String? = null, val hiddenBy: List<String> = emptyList())
+data class PartSpec(
+    val id: String,
+    val name: String,
+    val group: String? = null,
+    val hiddenBy: List<String> = emptyList(),
+    /** The view the camera flies to when the part is selected. */
+    val view: String? = null,
+)
 
 @Serializable
 data class CoverSpec(val id: String, val name: String)

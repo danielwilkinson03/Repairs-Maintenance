@@ -24,8 +24,8 @@ data class Plan(val every: Interval?, val miles: Int?, val source: Source?, val 
     val isSet: Boolean get() = every != null || miles != null
 
     fun describe(): String = when {
-        every != null && miles != null -> "Every $every or ${miles.withCommas()} miles, whichever comes first"
-        every != null -> "Every $every"
+        every != null && miles != null -> "Every ${every.each()} or ${miles.withCommas()} miles, whichever comes first"
+        every != null -> "Every ${every.each()}"
         miles != null -> "Every ${miles.withCommas()} miles"
         else -> "No schedule set"
     }
@@ -53,6 +53,7 @@ data class TaskStatus(
     val remind: Boolean,
     /** Days of warning Daniel chose, or null for the standard. */
     val warnSetting: Int?,
+    val milesReached: Boolean,
     val today: LocalDate,
 ) {
     val key: String get() = "${thing.id}/${task.id}"
@@ -193,7 +194,8 @@ object StatusEngine {
         }
         return TaskStatus(
             thing, template, task, plan, level, wear, last, history, dueDate, dueMiles, estimate,
-            needsMileage, appointment, setting?.remind ?: true, setting?.warnDays, today,
+            needsMileage, appointment, setting?.remind ?: true, setting?.warnDays,
+            dueMiles != null && odometer!!.miles >= dueMiles, today,
         )
     }
 

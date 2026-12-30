@@ -62,6 +62,8 @@ The preview uses the app's own 3D engine, materials and lighting. `--help` lists
 ```
 - `group`, `hiddenBy`, `covers` and `views` are optional. The app always has a whole-model view.
 - `yaw` 0 looks at the front (+Z side); 90 looks at the +X side. `pitch` is degrees above level.
+- A part's optional `"view": "<view id>"` is where the camera goes when that part is selected. Without it, a view with the same id as the part is used, and without that the app picks an angle. Give one to small parts, and to parts that can only be seen from a certain side.
+- Views become buttons, except those with the same id as a part.
 - `tracksMileage` turns on the mileage reading. Vehicles only.
 - `credits` lists every outside model, texture or dataset used, including ones baked into another. Licenses must allow reuse in a public repo.
 

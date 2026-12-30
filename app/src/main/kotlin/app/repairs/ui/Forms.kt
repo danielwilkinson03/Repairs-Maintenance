@@ -117,7 +117,7 @@ private fun NumberField(value: String, label: String, modifier: Modifier = Modif
 @Composable
 private fun <T> Choices(options: List<Pair<T, String>>, chosen: T?, onChoose: (T) -> Unit) =
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { (value, words) -> FilterChip(value == chosen, { onChoose(value) }, { Text(words) }) }
+        options.forEach { (value, words) -> FilterChip(value == chosen, { onChoose(value) }, { Text(words) }, colors = chipColors()) }
     }
 
 @Composable
@@ -287,8 +287,8 @@ fun VisitForm(status: TaskStatus, actions: Actions, onClose: () -> Unit) {
     ) {
         Text("Reminders stay quiet until the appointment. The color changes only when you log the work.", style = MaterialTheme.typography.bodyLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(true, { pickingDate = true }, { Text(date.words()) })
-            FilterChip(time != null, { if (time == null) pickingTime = true else time = null }, { Text(time?.words() ?: "Add a time") })
+            FilterChip(true, { pickingDate = true }, { Text(date.words()) }, colors = chipColors())
+            FilterChip(time != null, { if (time == null) pickingTime = true else time = null }, { Text(time?.words() ?: "Add a time") }, colors = chipColors())
         }
     }
     if (pickingDate) DayPicker(date, { it >= status.today }, { pickingDate = false }) { date = it; pickingDate = false }
