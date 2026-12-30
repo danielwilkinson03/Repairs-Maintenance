@@ -23,6 +23,7 @@ Do not add other files to `content/`. Keep source textures and `.blend` files ou
 - One self-contained binary glTF 2.0 file. Metres, Y up, front facing +Z, origin at ground centre.
 - **Tappable part:** a node named `part_<part_id>`, for example `part_tire_front_left`. It can hold its own mesh, or be a parent of several meshes; everything under it belongs to that part. Parts do not nest inside other parts.
 - **Cover:** a node named `cover_<cover_id>` (hood, door, wall, roof) that hides parts. The app fades it to see-through glass, or opens it if there is an animation (below). A part may sit under a cover node, for example a shelf bin on a fridge door; it moves with the cover but does not fade.
+- **Cover inside a part:** a part may contain a cover, for example `part_siding` holding `cover_back_wall`. That section is tinted and tappable as the part, and fades like any cover. In short, a mesh fades with the nearest cover above it, unless a part sits between them.
 - **Everything else:** any name that starts with `body_`. Not tappable.
 - `<part_id>` and `<cover_id>` are lower_snake_case and never change after release.
 - **Opening covers:** put the cover node's origin on its hinge or slide and add a glTF animation named `open_<cover_id>`, closed at 0 seconds and fully open at its end (about 0.6 s). Without one, the cover fades instead.
@@ -32,6 +33,14 @@ Do not add other files to `content/`. Keep source textures and `.blend` files ou
 - No skins or morph targets (apply the pose first), no lights or cameras in the file.
 - No Draco, meshopt, KTX2 or WebP. Embed textures as JPEG or PNG.
 - Limits: 200,000 triangles, 20 MB, 60 materials, textures up to 2048 px. Smaller is better: every file stays in the repo's history forever, so commit a model only when it is ready, not every draft.
+
+## See and check a model
+```
+tools/preview/setup.sh                                                       (once)
+python3 tools/preview/preview.py content/<category>/<model-id> --status      (writes preview.png)
+./gradlew :core:test                                                         (checks every rule on this page)
+```
+The preview uses the app's own 3D engine, materials and lighting. `--help` lists the options, such as `--inside`, `--select <part>` and `--view <view>`.
 
 ## model.json
 ```json

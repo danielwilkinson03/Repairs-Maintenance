@@ -1,0 +1,118 @@
+package app.repairs.core
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/** The four groups the app covers. Adding or dropping one needs Daniel's OK (docs/PRODUCT.md). */
+enum class Category(val folder: String, val title: String, val thing: String) {
+    VEHICLES("vehicles", "Vehicles", "vehicle"),
+    HOME("home", "Home", "home"),
+    APPLIANCES("appliances", "Appliances", "appliance"),
+    PEOPLE("people", "People", "person"),
+}
+
+@Serializable
+enum class Action(val done: String, val button: String) {
+    @SerialName("replace") REPLACE("Replaced", "Log replacement"),
+    @SerialName("repair") REPAIR("Repaired", "Log repair"),
+    @SerialName("service") SERVICE("Serviced", "Log service"),
+    @SerialName("inspect") INSPECT("Checked", "Log check"),
+    @SerialName("clean") CLEAN("Cleaned", "Log cleaning"),
+    @SerialName("visit") VISIT("Visited", "Log visit"),
+}
+
+/** Contents of model.json. See docs/MODELS.md. */
+@Serializable
+data class ModelSpec(
+    val id: String,
+    val name: String,
+    val tracksMileage: Boolean = false,
+    val parts: List<PartSpec>,
+    val covers: List<CoverSpec> = emptyList(),
+    val views: List<ViewSpec> = emptyList(),
+    val credits: List<Credit>,
+)
+
+@Serializable
+data class PartSpec(val id: String, val name: String, val group: String? = null, val hiddenBy: List<String> = emptyList())
+
+@Serializable
+data class CoverSpec(val id: String, val name: String)
+
+@Serializable
+data class ViewSpec(
+    val id: String,
+    val name: String,
+    val target: List<Float>,
+    val distance: Float,
+    val yaw: Float,
+    val pitch: Float,
+)
+
+@Serializable
+data class Credit(
+    val title: String,
+    val author: String,
+    val license: String,
+    val url: String = "",
+    val retrieved: String = "",
+)
+
+/** Contents of upkeep.json. */
+@Serializable
+data class UpkeepSpec(val tasks: List<TaskSpec>)
+
+@Serializable
+data class TaskSpec(
+    val id: String,
+    val part: String,
+    val name: String,
+    val action: Action,
+    val suggested: Suggested? = null,
+    val warnDays: Int? = null,
+    val professional: String? = null,
+    val batch: String? = null,
+)
+
+@Serializable
+data class Suggested(val every: Interval? = null, val miles: Int? = null, val source: Source)
+
+@Serializable
+data class Source(val title: String, val url: String, val checked: String)
+
+/** One thing the app can show, with everything there is to track on it. */
+data class Template(val category: Category, val model: ModelSpec, val tasks: List<TaskSpec>, val folder: String) {
+    val id: String get() = model.id
+
+    private val parts = model.parts.associateBy { it.id }
+    private val byId = tasks.associateBy { it.id }
+    private val byPart = tasks.groupBy { it.part }
+
+    fun part(id: String): PartSpec? = parts[id]
+    fun task(id: String): TaskSpec? = byId[id]
+    fun tasksOn(partId: String): List<TaskSpec> = byPart[partId].orEmpty()
+
+    /** Other tasks that are usually done at the same time, such as the other three tires. */
+    fun batchMates(task: TaskSpec): List<TaskSpec> =
+        if (task.batch == null) emptyList() else tasks.filter { it.batch == task.batch && it.id != task.id }
+}
+
+class Catalog(val templates: List<Template>) {
+    private val byId = templates.associateBy { it.id }
+    operator fun get(templateId: String): Template? = byId[templateId]
+    fun of(category: Category): List<Template> = templates.filter { it.category == category }
+
+    companion object {
+        // Strict on purpose: a misspelled field in a content file must fail the tests, not vanish.
+        private val json = Json
+
+        fun parse(category: Category, folder: String, modelJson: String, upkeepJson: String): Template =
+            Template(
+                category,
+                json.decodeFromString<ModelSpec>(modelJson),
+                json.decodeFromString<UpkeepSpec>(upkeepJson).tasks,
+                folder,
+            )
+    }
+}
