@@ -1,0 +1,40 @@
+{
+  "id": "water_filter_pitcher",
+  "name": "Water filter pitcher",
+  "tracksMileage": false,
+  "parts": [
+    {
+      "id": "filter",
+      "name": "Water filter"
+    }
+  ],
+  "covers": [
+    {
+      "id": "lid",
+      "name": "Lid"
+    }
+  ],
+  "views": [
+    {
+      "id": "filter",
+      "name": "Filter",
+      "target": [
+        0.022,
+        0.11,
+        0
+      ],
+      "distance": 0.34,
+      "yaw": 0,
+      "pitch": 10
+    }
+  ],
+  "credits": [
+    {
+      "title": "Water filter pitcher model and textures",
+      "author": "Made for this project",
+      "license": "Original work",
+      "url": "",
+      "retrieved": "2026-12-30"
+    }
+  ]
+}

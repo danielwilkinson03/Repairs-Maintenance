@@ -141,6 +141,8 @@ SPEC = {
     'screen':    dict(c=(1, 1, 1), r=.45, m=.6, tex='screen_c', s=.02),
     'glass':     dict(c=(.75, .86, .84), r=.04, m=0, a=.16),
     'clear_pl':  dict(c=(.80, .87, .90), r=.10, m=0, a=.24),
+    'frost':     dict(c=(.62, .76, .86), r=.22, m=0, a=.30),
+    'water':     dict(c=(.45, .68, .80), r=.03, m=0, a=.22),
     'dark_glass': dict(c=(.012, .012, .014), r=.04, m=0, a=.62),
     'print_w':   dict(c=(.78, .78, .78), r=.5, m=0),
     'print_g':   dict(c=(.20, .20, .21), r=.5, m=0),
@@ -393,6 +395,20 @@ class Node:
         if caps and not cyclic:
             bm.faces.new(rings[0]); bm.faces.new(rings[-1])
         return self._add(bm, mat, uv='own')
+
+    def loft(self, rings, mat, caps=(False, False), closed=False):
+        """Skin a stack of rings (equal-length point lists), such as an oval jug wall."""
+        bm = bmesh.new()
+        V = [[bm.verts.new(p) for p in r] for r in rings]
+        n = len(rings[0])
+        for a, b in list(zip(V, V[1:])) + ([(V[-1], V[0])] if closed else []):
+            for i in range(n):
+                j = (i + 1) % n
+                bm.faces.new([a[i], a[j], b[j], b[i]])
+        for want, r in zip(caps, (V[0], V[-1])):
+            if want:
+                bm.faces.new(r)
+        return self._add(bm, mat)
 
     def bellows(self, pts, r, mat, depth=.12, pitch=.008, sides=24):
         """Corrugated hose or duct: a tube whose radius ripples."""

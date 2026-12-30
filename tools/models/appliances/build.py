@@ -15,9 +15,11 @@ import glb  # noqa: E402
 import kit  # noqa: E402
 import kitchen  # noqa: E402
 import laundry  # noqa: E402
+import pitcher  # noqa: E402
 
 BUILD = {'refrigerator': kitchen.refrigerator, 'dishwasher': kitchen.dishwasher, 'oven': kitchen.oven,
-         'washer': laundry.washer, 'dryer': laundry.dryer}
+         'washer': laundry.washer, 'dryer': laundry.dryer,
+         'water_filter_pitcher': pitcher.water_filter_pitcher}
 
 
 def main():
