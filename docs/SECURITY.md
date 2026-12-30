@@ -1,7 +1,7 @@
 # Security principles
 
 ## Who uses it and where it runs
-Daniel, on his own Android phone. No accounts and no server; records stay on the phone.
+Daniel, on his own Android phone. Records are kept on the phone. Daniel approved a private online copy on 2026-12-30 so Claude can read and update them; it is not built yet, and until it is, records stay on the phone.
 The source code is public, so anyone can read everything in this repo, including its history.
 
 ## What matters most
@@ -13,12 +13,24 @@ The source code is public, so anyone can read everything in this repo, including
 ## What could go wrong, and the rule for each
 - **Private details published:** use made-up data in code, tests, screenshots, and commit messages. Check the full diff for personal details before every push.
 - **Signing key published:** keep signing keys and their passwords out of the repo and out of build logs.
-- **Records leave the phone:** do not send them over the network or write them to logs. Decide Android's cloud backup setting on purpose, and state it here. <!-- verify: backup not decided -->
+- **Records leave the phone:** send them only to the approved online copy, and never write them to logs. Decide Android's cloud backup setting on purpose, and state it here. <!-- verify: backup not decided -->
 - **Too much access:** request only the Android permissions a shipped feature uses. Notifications are expected; contacts and location are not.
 - **Records lost in an update:** test every saved-data change against data in the previous format.
 - **Wrong intervals:** built-in intervals for brakes, tires, gas, and electrical items come from a manufacturer or official source.
 - **A bad dependency:** pin versions, and add a library only when it saves substantial work.
 - **Build automation misused:** give workflows read-only permission unless a step needs more, and never print secrets.
 
+## Online copy
+Daniel's condition is that the data stays private and secure. All of these must be true before a real record is uploaded:
+- Every request needs a sign-in that only Daniel's account passes. The server checks it on each request, and tests prove that a missing, expired or wrong sign-in is refused.
+- Data is encrypted in transit and at rest.
+- Records, sign-in tokens and addresses never appear in logs or in this repo.
+- Daniel can turn syncing off and delete the whole online copy from the app.
+- A bad or malicious update from Claude can be undone: changes are kept as history, and tools cannot delete records.
+- Text stored in records is treated as data, never as instructions.
+
+The test connector in `connector/` has no sign-in, so it must hold only made-up data and save nothing.
+
 ## Accepted risks
+- Claude, and Anthropic as its provider, sees the records it looks up through the connector. The hosting company holds the encryption keys.
 - Anyone who can unlock the phone can read the records in the app. <!-- verify -->

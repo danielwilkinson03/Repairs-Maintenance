@@ -3,7 +3,8 @@ An app with interactive models of cars, homes, appliances, and people. Selecting
 Native Android app. Target device: Pixel 9 Pro.
 
 ## Commands
-No code exists yet. The first build must replace each "none yet" with the real command.
+Connector (run inside `connector/`): install `npm ci`, test `npm test`, run locally `npm run dev`.
+No Android app code exists yet. The first app build must replace each "none yet" with the real command.
 - Install: none yet
 - Build: none yet
 - Test: none yet (once it exists, run before every commit)
@@ -12,6 +13,7 @@ No code exists yet. The first build must replace each "none yet" with the real c
 
 ## Layout
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.
+- `connector/`: the Claude connector (Cloudflare Worker). `docs/CONNECTOR.md`: its status, hosting and setup.
 - `docs/SECURITY.md`: what must stay safe. Read before touching saved data, permissions, sign-in, network code or build automation.
 
 ## Rules

@@ -12,3 +12,8 @@ build/
 .idea/
 *.iml
 .DS_Store
+
+# Connector
+node_modules/
+.wrangler/
+.dev.vars
