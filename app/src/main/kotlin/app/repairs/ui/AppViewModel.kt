@@ -1,7 +1,9 @@
 package app.repairs.ui
 
+import android.content.ActivityNotFoundException
 import android.content.ContentResolver
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -16,6 +18,9 @@ import app.repairs.core.TaskSetting
 import app.repairs.core.TaskStatus
 import app.repairs.data.RecordsRepository
 import app.repairs.remind.Reminders
+import app.repairs.sync.SyncProblem
+import app.repairs.sync.SyncState
+import app.repairs.sync.SyncWork
 import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalTime
@@ -40,6 +45,7 @@ data class AppState(
     val today: LocalDate,
     val remindersOn: Boolean,
     val lastBackup: LocalDate?,
+    val sync: SyncState = SyncState(),
 ) {
     private val byThing = statuses.groupBy { it.thing.id }
     fun of(thingId: String): List<TaskStatus> = byThing[thingId].orEmpty()
@@ -64,6 +70,10 @@ interface Actions {
     fun addMileage(thingId: String, date: LocalDate, miles: Int)
     fun export(to: Uri)
     fun restore(from: Uri)
+    fun startSync(toErase: Boolean = false)
+    fun syncNow()
+    fun stopSync()
+    fun eraseOnline(anyway: Boolean = false)
 }
 
 class AppViewModel(private val app: App) : ViewModel(), Actions {
@@ -79,16 +89,19 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
     /** Short results to show at the bottom of the screen. */
     val messages = said.receiveAsFlow()
 
-    val state: StateFlow<AppState?> = combine(repo.live, phone) { records, phone ->
+    val state: StateFlow<AppState?> = combine(repo.live, phone, app.online.state) { records, phone, sync ->
         val catalog = app.catalog
         AppState(
             catalog, records, StatusEngine.evaluateAll(catalog, records, phone.today),
-            phone.today, phone.remindersOn, phone.lastBackup,
+            phone.today, phone.remindersOn, phone.lastBackup, sync,
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Picks up a new day or a changed notification setting when the app comes back on screen. */
-    fun refresh() { phone.value = readPhone() }
+    /** Picks up a new day, a changed notification setting or Claude's changes when the app comes back on screen. */
+    fun refresh() {
+        phone.value = readPhone()
+        SyncWork.soon(app)
+    }
 
     private fun readPhone() = Phone(
         LocalDate.now(), Reminders.allowed(app), prefs.getString(LAST_BACKUP, null)?.let(LocalDate::parse),
@@ -163,9 +176,55 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
         }
     }
 
+    override fun startSync(toErase: Boolean) = run {
+        val page = app.online.beginSignIn(toErase)
+        if (page == null) {
+            said.send("The sign-in page couldn't be reached. Check your internet and try again.")
+        } else {
+            try {
+                app.startActivity(Intent(Intent.ACTION_VIEW, page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: ActivityNotFoundException) {
+                said.send("No web browser was found to sign in with.")
+            }
+        }
+    }
+
+    fun returnFromSignIn(uri: Uri) {
+        if (!app.online.isReturn(uri)) return
+        run {
+            when (app.online.finishSignIn(uri)) {
+                true -> {
+                    val erasing = app.online.state.value.erasing
+                    SyncWork.hourly(app)
+                    report(app.online.sync(), if (erasing) ERASED else "Syncing is on")
+                }
+                false -> said.send("Sign-in didn't finish. Try again.")
+                null -> Unit // An old link, already used.
+            }
+        }
+    }
+
+    override fun syncNow() = run { report(app.online.sync(), "Synced") }
+
+    override fun stopSync() = run {
+        SyncWork.stop(app)
+        app.online.turnOff()
+        said.send("Syncing is off")
+    }
+
+    override fun eraseOnline(anyway: Boolean) = run {
+        val problem = app.online.erase(anyway)
+        if (problem == null) SyncWork.stop(app)
+        if (app.online.state.value.eraseHeld) said.send("Not erased yet, because Claude's latest changes couldn't be fetched first.")
+        else report(problem, ERASED)
+    }
+
+    private suspend fun report(problem: SyncProblem?, done: String) = said.send(problem?.words() ?: done)
+
     private fun run(work: suspend () -> Unit) { viewModelScope.launch { work() } }
 
     private companion object {
+        const val ERASED = "The online copy is erased and syncing is off"
         const val LAST_BACKUP = "last_backup"
         const val MAX_BACKUP_BYTES = 50 * 1024 * 1024
     }

@@ -7,6 +7,7 @@ import { CLAUDE_SCOPE, type Env, isObject, PHONE_SCOPE } from "./env";
 export const CLAUDE_REDIRECTS = ["https://claude.ai/api/mcp/auth_callback", "https://claude.com/api/mcp/auth_callback"];
 /** On this site, and opened by Android only in the app signed with our key (see /.well-known/assetlinks.json). */
 const PHONE_PATH = "/app/signin";
+const APP_ID = "app.repairs";
 export const allowedRedirects = (origin: string) => [...CLAUDE_REDIRECTS, origin + PHONE_PATH];
 
 const escape = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -21,7 +22,7 @@ function page(title: string, body: string, status = 200, headers = new Headers()
 <title>${escape(title)}</title><style>
 body{font:17px/1.5 system-ui,sans-serif;max-width:26rem;margin:12vh auto;padding:0 1.25rem;color:#1b1f24;background:#f7f8f9}
 h1{font-size:1.4rem;line-height:1.3}button{font:inherit;padding:.7rem 1.3rem;margin:.5rem .5rem 0 0;border-radius:.6rem;border:1px solid #1f6f43;background:#fff;color:#1f6f43}
-button.yes{background:#1f6f43;color:#fff}@media(prefers-color-scheme:dark){body{color:#e8eaed;background:#16191d}button{background:#16191d;color:#7fd3a3;border-color:#7fd3a3}}
+a{color:#1f6f43}button.yes{background:#1f6f43;color:#fff}@media(prefers-color-scheme:dark){body{color:#e8eaed;background:#16191d}a{color:#7fd3a3}button{background:#16191d;color:#7fd3a3;border-color:#7fd3a3}}
 </style><h1>${escape(title)}</h1>${body}</html>`,
     { status, headers },
   );
@@ -129,10 +130,15 @@ export async function handlePublic(request: Request, env: Env): Promise<Response
   if (pathname === "/.well-known/assetlinks.json") {
     return Response.json([{
       relation: ["delegate_permission/common.handle_all_urls"],
-      target: { namespace: "android_app", package_name: "app.repairs", sha256_cert_fingerprints: [env.APP_CERT_SHA256] },
+      target: { namespace: "android_app", package_name: APP_ID, sha256_cert_fingerprints: [env.APP_CERT_SHA256] },
     }]);
   }
-  if (pathname === PHONE_PATH) return page("Open the app to finish", "<p>This page should have opened in the Repairs & Maintenance app. Go back to the app and try again.</p>");
+  if (pathname === PHONE_PATH) {
+    // Only seen when the browser didn't hand over by itself. The link names the app, so no other app can answer it.
+    const { host, search } = new URL(request.url);
+    const link = `intent://${host}${PHONE_PATH}${search}#Intent;scheme=https;package=${APP_ID};end`;
+    return page("Open the app to finish", `<p><a href="${escape(link)}">Open Repairs &amp; Maintenance</a></p><p>If that does nothing, go back to the app and try again.</p>`);
+  }
   if (pathname !== "/authorize" && pathname !== "/callback") return page("Not found", "", 404);
   if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET || !env.OWNER_GITHUB_ID) {
     return page("Sign-in isn't set up yet", "<p>Nobody can sign in until setup is finished.</p>", 503);

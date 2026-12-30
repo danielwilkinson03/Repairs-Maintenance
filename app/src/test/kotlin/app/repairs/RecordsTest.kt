@@ -5,11 +5,13 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.repairs.core.Action
+import app.repairs.core.Appointment
 import app.repairs.core.AppointmentStatus
 import app.repairs.core.Interval
 import app.repairs.core.IntervalUnit
 import app.repairs.core.Records
 import app.repairs.core.RecordsJson
+import app.repairs.core.ServiceEntry
 import app.repairs.core.TaskSetting
 import app.repairs.core.Thing
 import app.repairs.data.AppDatabase
@@ -36,11 +38,12 @@ class RecordsTest {
     private var now = 1000L
     private lateinit var db: AppDatabase
     private lateinit var repo: RecordsRepository
+    private var changes = 0
     private val day = LocalDate.parse("2026-06-15")
 
     @Before fun open() {
         db = Room.databaseBuilder(context, AppDatabase::class.java, "test.db").allowMainThreadQueries().build()
-        repo = RecordsRepository(db) { now }
+        repo = RecordsRepository(db, onChanged = { changes++ }) { now }
     }
     @After fun close() = db.close()
 
@@ -107,6 +110,7 @@ class RecordsTest {
         assertEquals(2, changed)
         assertEquals(setOf("Renamed", "New"), repo.everything().things.map { it.name }.toSet())
         assertEquals(0, repo.merge(Records(listOf(bike))))
+        assertEquals("only the change made here asks for a sync", 1, changes)
     }
 }
 
@@ -158,6 +162,21 @@ class RemindersTest {
         Reminders.clear(app, key.substringBefore('/'), listOf("replace_chain"))
         Reminders.clear(app, key.substringBefore('/'), listOf("replace_grips"))
         assertTrue(titles().isEmpty())
+    }
+
+    @Test fun `work logged or booked through Claude clears its notification`() = runBlocking {
+        val key = prepare()
+        val (thing, task) = key.split('/')
+        for (news in listOf(
+            Records(entries = listOf(ServiceEntry("e", thing, task, Action.REPLACE, today, updatedAt = 1))),
+            Records(appointments = listOf(Appointment("v", thing, task, today.plusDays(2), updatedAt = 1))),
+        )) {
+            Reminders.check(app, today, noon)
+            assertEquals(1, titles().size)
+            Reminders.clear(app, news)
+            assertTrue(titles().isEmpty())
+            app.repository.saveMarks(app.repository.marks().values.map { it.copy(sentOn = null, stage = null) })
+        }
     }
 
     @Test fun `no permission means no crash and nothing marked as sent`() = runBlocking {

@@ -10,18 +10,26 @@ import app.repairs.core.Category
 import app.repairs.data.AppDatabase
 import app.repairs.data.RecordsRepository
 import app.repairs.remind.Reminders
+import app.repairs.sync.OnlineCopy
+import app.repairs.sync.SyncWork
 
 class App : Application(), Configuration.Provider {
     override val workManagerConfiguration: Configuration = Configuration.Builder().build()
 
     val catalog: Catalog by lazy { loadCatalog(assets) }
     val repository: RecordsRepository by lazy {
-        RecordsRepository(Room.databaseBuilder(this, AppDatabase::class.java, AppDatabase.FILE).build())
+        RecordsRepository(
+            Room.databaseBuilder(this, AppDatabase::class.java, AppDatabase.FILE).build(),
+            onChanged = { SyncWork.soon(this, SyncWork.AFTER_CHANGE_SECONDS) },
+        )
     }
+
+    val online: OnlineCopy by lazy { OnlineCopy(this, BuildConfig.SYNC_ADDRESS, { catalog }, { repository }, onNews = { Reminders.clear(this, it) }) }
 
     override fun onCreate() {
         super.onCreate()
         Reminders.start(this)
+        if (online.state.value.on) SyncWork.hourly(this)
     }
 
     companion object {

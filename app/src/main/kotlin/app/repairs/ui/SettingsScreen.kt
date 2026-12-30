@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import app.repairs.core.Catalog
 import app.repairs.core.Credit
 import app.repairs.core.Source
+import app.repairs.sync.SyncProblem
+import app.repairs.sync.SyncState
 import java.time.LocalDate
 
 @Composable
@@ -66,6 +68,7 @@ private fun Option(title: String, text: String, onClick: (() -> Unit)? = null) =
 @Composable
 fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (Place) -> Unit, turnOnReminders: () -> Unit) {
     var confirming by rememberSaveable { mutableStateOf(false) }
+    var asking by rememberSaveable { mutableStateOf<Ask?>(null) }
     val saveTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { it?.let(actions::export) }
     // Some file apps label a .json file as plain text or unknown, so any file can be picked and is checked when read.
     val openFrom = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(actions::restore) }
@@ -79,10 +82,15 @@ fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (P
                 )
             }
         }
+        if (state.sync.available) {
+            item { SectionTitle("Claude", Modifier.padding(top = 8.dp)) }
+            item { Panel { SyncOptions(state.sync, actions) { asking = it } } }
+        }
         item { SectionTitle("Backup", Modifier.padding(top = 8.dp)) }
         item {
             Text(
-                "Your records are saved only on this phone. Save a backup file somewhere safe, so a lost phone doesn't lose your history.",
+                (if (state.sync.on) "Your records are on this phone, with a private copy online." else "New records are saved only on this phone.") +
+                    " Save a backup file somewhere safe, so a lost phone doesn't lose your history.",
                 style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -100,12 +108,93 @@ fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (P
         item { SectionTitle("About", Modifier.padding(top = 8.dp)) }
         item { Panel { Option("Sources and licenses", "Where the models, pictures and suggested schedules come from.") { open(Place.Credits) } } }
     }
+    asking?.let { ask ->
+        ConfirmDialog(ask.title, ask.text, ask.yes, { asking = null }) {
+            asking = null
+            when (ask) {
+                Ask.START -> actions.startSync()
+                Ask.STOP -> actions.stopSync()
+                Ask.ERASE -> actions.eraseOnline()
+                Ask.ERASE_ANYWAY -> actions.eraseOnline(anyway = true)
+                Ask.ERASE_AFTER_SIGN_IN -> actions.startSync(toErase = true)
+            }
+        }
+    }
     if (confirming) {
         ConfirmDialog(
             "Restore a backup?",
             "Records in the file are added to what's here, including any you deleted since. Nothing on this phone is removed.",
             "Choose file", { confirming = false },
         ) { confirming = false; openFrom.launch(arrayOf("*/*")) }
+    }
+}
+
+/** Questions asked before a change to syncing. */
+private enum class Ask(val title: String, val text: String, val yes: String) {
+    START(
+        "Sync with Claude?",
+        "All your records go to a private online copy in your own Cloudflare account, including notes and people's visits. " +
+            "Only your GitHub account can open it. Claude can read it, add appointments and log finished work, but can't delete anything.\n\n" +
+            "Your browser opens next to sign in.",
+        "Continue",
+    ),
+    STOP(
+        "Turn off syncing?",
+        "Claude will still see the online copy as it is now, but nothing new. Erase the online copy instead if you want it gone.",
+        "Turn off",
+    ),
+    ERASE(
+        "Erase the online copy?",
+        "Claude will no longer see any records, and syncing turns off. Everything on this phone stays. " +
+            "For 7 days, someone with access to your Cloudflare account could still bring the copy back.",
+        "Erase",
+    ),
+    ERASE_ANYWAY(
+        "Erase without Claude's latest changes?",
+        "Anything Claude added since the last sync would be lost for good. Everything on this phone stays, and syncing turns off.",
+        "Erase anyway",
+    ),
+    ERASE_AFTER_SIGN_IN(
+        "Sign in to erase the online copy?",
+        "Your browser opens to check it's you. Its page asks about turning on syncing, but nothing is uploaded: the copy is erased and syncing stays off.\n\n" +
+            "Anything Claude added since the last sync would be lost. Everything on this phone stays. " +
+            "For 7 days, someone with access to your Cloudflare account could still bring the copy back.",
+        "Continue",
+    ),
+}
+
+@Composable
+private fun SyncOptions(sync: SyncState, actions: Actions, ask: (Ask) -> Unit) {
+    val line = @Composable { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }
+    if (!sync.on) {
+        Option("Sync with Claude", "Off. Tap to let Claude see what's due, add appointments and log finished work.") { ask(Ask.START) }
+        if (sync.copyLeft) {
+            line()
+            Option("Erase the online copy", "Claude can still see it as it was when syncing was turned off.") { ask(Ask.ERASE_AFTER_SIGN_IN) }
+        }
+        return
+    }
+    if (sync.erasing) {
+        Option("Finish erasing the online copy", "It hasn't been confirmed as erased yet. The app keeps trying, and uploads nothing. Tap to try now.") {
+            if (sync.problem == SyncProblem.SIGNED_OUT) actions.startSync(toErase = true) else actions.eraseOnline()
+        }
+        return
+    }
+    if (sync.problem == SyncProblem.SIGNED_OUT) {
+        Option("Sign in again", SyncProblem.SIGNED_OUT.words()) { actions.startSync() }
+    } else {
+        val last = sync.lastSynced?.let { "Last synced ${it.words()}." } ?: "Not synced yet."
+        Option("Sync now", listOfNotNull(sync.problem?.words(), last).joinToString(" ")) { actions.syncNow() }
+    }
+    line()
+    Option("Turn off syncing", "Keeps the online copy as it is.") { ask(Ask.STOP) }
+    line()
+    when {
+        sync.problem == SyncProblem.SIGNED_OUT ->
+            Option("Erase the online copy", "Your records on this phone stay.") { ask(Ask.ERASE_AFTER_SIGN_IN) }
+        sync.eraseHeld ->
+            Option("Erase anyway", "Not erased yet, because Claude's latest changes couldn't be fetched first.") { ask(Ask.ERASE_ANYWAY) }
+        else -> Option("Erase the online copy", "Your records on this phone stay.") { ask(Ask.ERASE) }
     }
 }
 

@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (savedInstanceState == null) goTo = place(intent)
+        if (savedInstanceState == null) arrive(intent)
         setContent {
             val state by model.state.collectAsStateWithLifecycle()
             RepairsTheme { AppRoot(state, model, model.messages, goTo, { goTo = null }, model::refresh) }
@@ -39,7 +39,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        arrive(intent)
+    }
+
+    /** Goes where a tapped notification points, or finishes a sign-in the browser came back from. */
+    private fun arrive(intent: Intent) {
         place(intent)?.let { goTo = it }
+        intent.data?.let(model::returnFromSignIn)
     }
 
     override fun onResume() {

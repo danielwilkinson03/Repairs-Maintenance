@@ -30,6 +30,8 @@ export async function handlePhone(request: Request, env: Env): Promise<Response>
   const snapshot = readSnapshot(sent.snapshot);
   if (!mine || !snapshot) return problem(400, "Unreadable records");
 
+  // A phone whose clock runs ahead must not block the due dates it sends once the clock is right.
+  snapshot.asOf = Math.min(snapshot.asOf, Date.now());
   await store.saveFromPhone(KINDS.flatMap((kind) => mine[kind].map((row): Change => [kind, row])), snapshot);
 
   // Answer with every row the phone lacks or has an older version of.

@@ -12,10 +12,13 @@ import app.repairs.ui.AppState
 import app.repairs.ui.Actions
 import app.repairs.ui.Place
 import app.repairs.ui.RepairsTheme
+import app.repairs.sync.SyncProblem
+import app.repairs.sync.SyncState
 import app.repairs.viewer.modelSurface
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.lang.reflect.Proxy
+import java.time.Instant
 import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Before
 import org.junit.Rule
@@ -39,9 +42,9 @@ class ScreenshotTest {
 
     @Before fun setUp() { modelSurface = surface }
 
-    private fun show(records: Records = Sample.records, at: Place.OneThing? = null, remindersOn: Boolean = true) {
+    private fun show(records: Records = Sample.records, at: Place.OneThing? = null, remindersOn: Boolean = true, sync: SyncState = SyncState()) {
         val catalog = App.loadCatalog(ApplicationProvider.getApplicationContext<android.content.Context>().assets)
-        val state = AppState(catalog, records, StatusEngine.evaluateAll(catalog, records, Sample.today), Sample.today, remindersOn, null)
+        val state = AppState(catalog, records, StatusEngine.evaluateAll(catalog, records, Sample.today), Sample.today, remindersOn, null, sync)
         compose.setContent { Screen(state, at) }
         compose.waitForIdle()
     }
@@ -84,9 +87,38 @@ class ScreenshotTest {
         compose.onNodeWithText("Change").performClick()
         shoot("thing-form-schedule")
     }
-    @Test fun settings() {
-        show()
+    private fun settings(name: String, sync: SyncState) {
+        show(sync = sync)
         compose.onNode(androidx.compose.ui.test.hasContentDescription("Settings")).performClick()
-        shoot("settings")
+        shoot(name)
+    }
+    private val synced = SyncState(available = true, on = true, lastSynced = Instant.parse("2026-06-15T15:05:00Z"))
+
+    @Test fun settings() = settings("settings", SyncState(available = true))
+    @Test fun settingsSyncing() = settings("settings-syncing", synced)
+    @Test fun settingsSyncProblem() {
+        RuntimeEnvironment.setFontScale(1.6f)
+        settings("settings-sync-problem", synced.copy(problem = SyncProblem.OFFLINE))
+    }
+    @Test fun settingsSignedOut() {
+        RuntimeEnvironment.setQualifiers("+night")
+        settings("settings-signed-out", synced.copy(problem = SyncProblem.SIGNED_OUT))
+    }
+    @Test fun settingsAskToSync() {
+        settings("settings", SyncState(available = true))
+        compose.onNodeWithText("Sync with Claude").performClick()
+        shoot("settings-ask-to-sync")
+    }
+    @Test fun settingsEraseHeld() = settings("settings-erase-held", synced.copy(problem = SyncProblem.TROUBLE, eraseHeld = true))
+    @Test fun settingsErasing() = settings("settings-erasing", synced.copy(problem = SyncProblem.OFFLINE, erasing = true))
+    @Test fun settingsCopyLeft() {
+        settings("settings-copy-left", SyncState(available = true, copyLeft = true))
+        compose.onNodeWithText("Erase the online copy").performClick()
+        shoot("settings-ask-to-erase-later")
+    }
+    @Test fun settingsAskToErase() {
+        settings("settings-syncing", synced)
+        compose.onNodeWithText("Erase the online copy").performClick()
+        shoot("settings-ask-to-erase")
     }
 }

@@ -3,12 +3,13 @@
 Lets Claude and Claude Duet read what is due, record appointments and log finished work. Code is in `connector/`.
 
 ## Where it stands
-- **Private version (`upkeep`):** built and tested, not online yet. It needs the setup below, then syncing in the phone app.
+- **Private version (`upkeep`):** online since 2026-12-30, and it goes online again by itself after each merge to `main`. The phone app syncs from version 0.4.
 - **Test version (`upkeep-connector`):** online with made-up data and no sign-in. Daniel confirmed on 2026-12-30 that Duet can use it. Its code is in this repo's history. Delete it once the private version works.
 
 ## How it works
 - The phone keeps its own records and stays in charge. It sends changes to `/mcp/phone` and gets back what Claude added. The newest version of each row wins, as in `core/.../Merge.kt`.
 - With each sync the phone also sends the names, schedules and due dates it worked out, so the rules for what is due live only in `core/`. A change by Claude is marked pending until the phone has taken it into account, and the old due date isn't shown meanwhile. So after merging a reply that changed something, the app must sync once more.
+- The app syncs a few seconds after a change, when it is opened, and about every hour (`app/.../sync/`). To run the app's code against the real Worker on a computer: `node test/with-phone-app.mjs` in `connector/`.
 - Claude uses `/mcp`. Its tools can read, add and cancel. None can delete.
 - Every replaced version of a row stays in the `history` table.
 
@@ -32,5 +33,7 @@ Leave every other Worker in the account alone. The Worker's address is not recor
 2. On GitHub, create an OAuth app at https://github.com/settings/applications/new. The homepage is the Worker's address, and the callback is the same address with `/callback` on the end.
 3. In the Worker's **Settings**, under **Variables and Secrets**, add `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` as type **Secret**. Until both are there, nobody can sign in.
 4. In Claude, add a custom connector with the Worker's address and `/mcp` on the end.
+
+The app is told the Worker's address when it is built, by `RM_SYNC_ADDRESS` (`https://` and the host, no path). A build without it has no syncing.
 
 A new file in `migrations/` must be applied to the online database before the code that needs it is merged.
