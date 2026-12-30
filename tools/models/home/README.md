@@ -5,7 +5,7 @@ Makes `content/home/two_story_house/model.glb`. The house and its systems are mo
 Needs Python 3.13. Work in a folder outside the repo:
 
 ```
-python3 -m venv v && v/bin/pip install bpy==5.3.1 pillow numpy
+python3 -m venv v && v/bin/pip install bpy==5.3.1 pillow==13.0.0 numpy==2.6.0
 v/bin/python <repo>/tools/models/home/fetch_sources.py dl
 v/bin/python <repo>/tools/models/home/make_textures.py dl/tex tx
 v/bin/python <repo>/tools/models/home/build_house.py tx dl/models <repo>/content/home/two_story_house/model.glb
@@ -15,3 +15,5 @@ The last step takes about 4 minutes, mostly for contact shadows. Add `--no-ao` t
 `render_views.py` draws check pictures with Blender. The app's own preview tool is closer to what the phone shows.
 
 After adding or renaming a part in `house.py`, change `model.json` to match.
+
+`check_visible.py <model folder>` confirms that every part with a camera view can really be seen in it. Run it after moving walls, parts or views.

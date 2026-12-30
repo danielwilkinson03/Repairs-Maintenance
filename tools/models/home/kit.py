@@ -23,10 +23,12 @@ def to_b(p):
     return Vector((p[0], -p[2], p[1]))
 
 
-def _image(name, data=False):
+def _image(name, data=False, optional=False):
     path = f"{TEX}/{name}.jpg"
     if not os.path.exists(path):
-        return None
+        if optional:
+            return None
+        raise FileNotFoundError(path)
     im = bpy.data.images.load(path, check_existing=True)
     if data:
         im.colorspace_settings.name = "Non-Color"
@@ -52,7 +54,7 @@ def material(name, color=(1, 1, 1), rough=0.6, metal=0.0, tex=None, size=1.0, no
         t = nt.nodes.new("ShaderNodeTexImage")
         t.image = _image(tex + "_col")
         nt.links.new(t.outputs[0], b.inputs["Base Color"])
-        im = _image(tex + "_nor", True)
+        im = _image(tex + "_nor", True, optional=True)
         if im and nor:
             t = nt.nodes.new("ShaderNodeTexImage")
             t.image = im

@@ -349,8 +349,8 @@ def roof():
         y = yz(z)
         hexa("black_metal", [(vx - 0.2, yz(z + .2) + 0.05, z + 0.2), (vx + 0.2, yz(z + .2) + 0.05, z + 0.2), (vx + 0.2, yz(z - .2) + 0.05, z - 0.2), (vx - 0.2, yz(z - .2) + 0.05, z - 0.2)],
              [(vx - 0.15, yz(z + .2) + 0.17, z + 0.16), (vx + 0.15, yz(z + .2) + 0.17, z + 0.16), (vx + 0.15, yz(z - .2) + 0.13, z - 0.16), (vx - 0.15, yz(z - .2) + 0.13, z - 0.16)], 0.012)
-    # gable vent, left side
-    louver("x", X0, -1, -0.35, 0.35, 6.75, 7.4)
+    # gable vent, garage side; the chimney covers the other gable
+    louver("x", X1 + 0.02, 1, -0.3, 0.3, 6.9, 7.45)
 
 
 def louver(axis, c, s, u0, u1, v0, v1):
@@ -619,7 +619,7 @@ def grounds():
     for i in range(3):
         box("concrete", -1.3 + i * 1.2 + 0.006, -1.3 + (i + 1) * 1.2 - 0.006, -0.05, 0.03, 6.5, 7.5, 0.008)
     for i in range(2):
-        box("concrete", -2.7, -1.3, -0.05, 0.03, 5.6 + i * 1.15 + 0.006, 5.6 + (i + 1) * 1.15 - 0.006, 0.008)
+        box("concrete", -2.7, -1.3, -0.05, 0.03, 5.6 + i * 1.0 + 0.006, 5.6 + (i + 1) * 1.0 - 0.006, 0.008)
 
     use("body_beds")
     box("mulch", -6.45, -3.75, -0.02, 0.055, 3.6, 4.4, 0.03)
@@ -634,7 +634,7 @@ def grounds():
     box("block", X0 + t, X1 - t, -0.05, F1 - 0.036, ZB + 0.01, ZB + t)
     for a, b, p, q in ((X2 - t, X2 - 0.01, ZB + 0.01, ZG - 0.01), (X1, X2 - t, ZB + 0.01, ZB + t), (X1, 2.65, ZG - t, ZG - 0.01), (5.75, X2 - t, ZG - t, ZG - 0.01)):
         box("block", a, b, -0.05, 0.25 if b != X2 - t or p == ZG - t else 0.07, p, q)
-    for x in (-5.6, 0.6):  # crawl-space vents
+    for x in (-5.6, -4.3):  # crawl-space vents
         louver("z", ZF - 0.01, 1, x - 0.2, x + 0.2, 0.17, 0.34)
     use("part_garage_floor")
     box("slab", X1, X2 - t, 0.0, 0.08, ZB + 0.02, ZG - 0.02)
