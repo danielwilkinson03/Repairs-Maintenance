@@ -1,9 +1,69 @@
 {
   "tasks": [
-    { "id": "doctor_checkup", "part": "checkup", "name": "Doctor's checkup", "action": "visit" },
-    { "id": "dental_checkup", "part": "teeth", "name": "Dental checkup", "action": "visit" },
-    { "id": "teeth_cleaning", "part": "teeth", "name": "Teeth cleaning", "action": "visit" },
-    { "id": "eye_exam", "part": "eyes", "name": "Eye exam", "action": "visit" },
-    { "id": "haircut", "part": "hair", "name": "Haircut", "action": "visit" }
+    {
+      "id": "doctor_checkup",
+      "part": "checkup",
+      "name": "Doctor's checkup",
+      "action": "visit"
+    },
+    {
+      "id": "dental_checkup",
+      "part": "teeth",
+      "name": "Dental checkup",
+      "action": "visit",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "MedlinePlus: Health screenings for men ages 18 to 39 (says once or twice a year)",
+          "url": "https://medlineplus.gov/ency/article/007464.htm",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "dentist_visit"
+    },
+    {
+      "id": "teeth_cleaning",
+      "part": "teeth",
+      "name": "Teeth cleaning",
+      "action": "visit",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "MedlinePlus: Dental care - adult",
+          "url": "https://medlineplus.gov/ency/article/001957.htm",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "dentist_visit"
+    },
+    {
+      "id": "eye_exam",
+      "part": "eyes",
+      "name": "Eye exam",
+      "action": "visit",
+      "suggested": {
+        "every": {
+          "count": 2,
+          "unit": "years"
+        },
+        "source": {
+          "title": "American Optometric Association: Comprehensive eye exams (ages 18 to 64, low risk)",
+          "url": "https://www.aoa.org/healthy-eyes/caring-for-your-eyes/eye-exams",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "haircut",
+      "part": "hair",
+      "name": "Haircut",
+      "action": "visit"
+    }
   ]
 }
