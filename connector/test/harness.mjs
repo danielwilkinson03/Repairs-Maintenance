@@ -9,8 +9,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 export const CLAUDE = "https://claude.ai/api/mcp/auth_callback";
-export const PHONE = "app.repairs:/signin";
+/** Stands for the phone app's address, which is on the Worker's own site. */
+export const PHONE = "/app/signin";
 export const OWNER = 1001;
+const READY = "\n--- ready ---\n";
 const s256 = (text) => createHash("sha256").update(text).digest("base64url");
 const environment = { ...process.env, WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true", CI: "1" };
 
@@ -51,7 +53,7 @@ export async function start({ secrets = true } = {}) {
   execFileSync("npx", ["wrangler", "d1", "migrations", "apply", "DB", "--local", "--persist-to", dir], { env: environment, stdio: "pipe" });
   const vars = { OWNER_GITHUB_ID: OWNER, GITHUB_WEB: github.url, GITHUB_API: github.url };
   if (secrets) Object.assign(vars, { GITHUB_CLIENT_ID: "test-id", GITHUB_CLIENT_SECRET: "test-secret" });
-  const args = ["wrangler", "dev", "--port", port, "--inspector-port", await freePort(), "--persist-to", dir, "--log-level", "error"];
+  const args = ["wrangler", "dev", "--port", port, "--inspector-port", await freePort(), "--persist-to", dir, "--log-level", "log"];
   const child = spawn("npx", [...args, ...Object.entries(vars).flatMap(([k, v]) => ["--var", `${k}:${v}`])].map(String), {
     env: environment, stdio: ["ignore", "pipe", "pipe"], detached: true,
   });
@@ -63,9 +65,20 @@ export async function start({ secrets = true } = {}) {
     if (i > 150) throw new Error(`The Worker did not start:\n${log}`);
     await new Promise((r) => setTimeout(r, 200));
   }
+  log += READY;
   return {
-    base, github: github.state, log: () => log,
+    base, github: github.state,
+    /** What the Worker itself logged, without wrangler's own lines about requests and startup. */
+    log: () => log.split(READY).at(-1).split("\n").filter((l) => l.trim() && !/^\[wrangler:/.test(l.replace(/\x1b\[[0-9;]*m/g, ""))).join("\n"),
     sql: (command) => JSON.parse(execFileSync("npx", ["wrangler", "d1", "execute", "DB", "--local", "--persist-to", dir, "--json", "--command", command], { env: environment, stdio: ["ignore", "pipe", "pipe"] }))[0].results,
+    /** Makes one sign-in token an hour out of date. */
+    expire(token) {
+      const kv = (...args) => execFileSync("npx", ["wrangler", "kv", "key", ...args, "--binding", "OAUTH_KV", "--local", "--persist-to", dir], { env: environment, stdio: ["ignore", "pipe", "pipe"] }).toString();
+      const [user, grant] = token.split(":");
+      for (const { name } of JSON.parse(kv("list", "--prefix", `token:${user}:${grant}:`))) {
+        kv("put", name, JSON.stringify({ ...JSON.parse(kv("get", name)), expiresAt: Math.floor(Date.now() / 1000) - 3600 }));
+      }
+    },
     async stop() {
       process.kill(-child.pid, "SIGTERM");
       await once(child, "exit");
@@ -87,8 +100,9 @@ export async function register(base, redirect) {
 }
 
 /** Goes through the whole sign-in as a browser would. Options let a test go wrong at one step. */
-export async function signIn(server, redirect, { decision = "approve", dropCookie = false, code = "good", scope } = {}) {
+export async function signIn(server, to, { decision = "approve", dropCookie = false, code = "good", scope } = {}) {
   const { base, github } = server;
+  const redirect = new URL(to, base).href;
   const { body: client } = await register(base, redirect);
   const verifier = randomBytes(32).toString("base64url");
   const query = new URLSearchParams({

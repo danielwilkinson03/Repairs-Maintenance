@@ -4,7 +4,7 @@ import { type Change, KINDS, keyOf, readRecords, readSnapshot, type Records, Sto
 // What the phone app calls. Format and version match RecordsJson in core/.../Merge.kt.
 const FORMAT = "repairs-maintenance";
 const VERSION = 1;
-const MAX_BYTES = 1_500_000; // One database value holds at most 2 MB.
+const MAX_BYTES = 1_500_000;
 
 const problem = (status: number, error: string) => Response.json({ error }, { status });
 
@@ -30,7 +30,7 @@ export async function handlePhone(request: Request, env: Env): Promise<Response>
   const snapshot = readSnapshot(sent.snapshot);
   if (!mine || !snapshot) return problem(400, "Unreadable records");
 
-  await store.save(KINDS.flatMap((kind) => mine[kind].map((row): Change => [kind, row])), snapshot);
+  await store.saveFromPhone(KINDS.flatMap((kind) => mine[kind].map((row): Change => [kind, row])), snapshot);
 
   // Answer with every row the phone lacks or has an older version of.
   const { records } = await store.load();
@@ -40,5 +40,5 @@ export async function handlePhone(request: Request, env: Env): Promise<Response>
       return [kind, records[kind].filter((row) => have.get(keyOf(kind, row)) !== JSON.stringify(row))];
     }),
   ) as Records;
-  return Response.json({ format: FORMAT, version: VERSION, records: news });
+  return Response.json({ format: FORMAT, version: VERSION, exportedAt: new Date().toISOString(), records: news });
 }

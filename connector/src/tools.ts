@@ -85,7 +85,9 @@ class View {
   readonly today: string;
   private readonly things: Map<string, Thing>;
 
-  constructor(private readonly records: Records, private readonly snapshot: Snapshot, readonly now: number) {
+  constructor(
+    private readonly records: Records, private readonly pending: Set<string>, private readonly snapshot: Snapshot, readonly now: number,
+  ) {
     this.today = new Intl.DateTimeFormat("en-CA", { timeZone: snapshot.zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
     this.things = new Map((records.things as Thing[]).filter((t) => !t.deleted).map((t) => [t.id, t]));
   }
@@ -117,8 +119,8 @@ class View {
     const last = history.find((e) => e.action === item.action || e.action === "replace");
     const visits = this.booked(item).sort((a, b) => a.date.localeCompare(b.date));
     const visit = visits.find((a) => a.date >= this.today) ?? visits.at(-1);
-    // Work added after the phone's last sync: the phone hasn't worked out the new due date yet.
-    const stale = history.some((e) => e.updatedAt > this.snapshot.asOf);
+    // The work that restarts the countdown is newer than the phone's due date, which is therefore wrong.
+    const stale = last !== undefined && this.pending.has(last.id);
     const status = stale ? "Updated; the phone works out the next due date when it syncs" : this.status(item);
     return {
       id: `${item.thingId}/${item.taskId}`,
@@ -141,18 +143,34 @@ class View {
     const due = item.dueDate;
     if (due && due < this.today) return "Overdue";
     if (due === this.today) return "Due today";
-    if (item.status === "Due now") return item.status;
+    const miles = this.miles(item.thingId);
+    if (item.status === "Due now" || (item.dueMiles !== null && miles !== null && miles >= item.dueMiles)) return "Due now";
     const warnFrom = addDays(this.today, item.warnDays);
     if ((due && due <= warnFrom) || (item.estimatedDate && item.estimatedDate <= warnFrom)) return "Due soon";
     return item.status;
+  }
+
+  /** The latest known mileage, chosen as in core/.../Status.kt. */
+  private miles(thingId: string): number | null {
+    const points = [...this.records.mileage, ...this.records.entries]
+      .filter((r) => !r.deleted && r.thingId === thingId && typeof r.miles === "number")
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.updatedAt - b.updatedAt);
+    return (points.at(-1)?.miles as number | undefined) ?? null;
+  }
+
+  /** When a change to a row is made now, even if the row's last change is dated later. */
+  stamp(id: string): number {
+    const old = [...this.records.entries, ...this.records.appointments].find((r) => r.id === id);
+    return old ? Math.max(this.now, old.updatedAt + 1) : this.now;
   }
 
   lastSync() { return new Date(this.snapshot.asOf).toISOString(); }
 }
 
 type Args = Record<string, unknown>;
+type Result = { answer: object; changes?: Change[] };
 
-const TOOL_CODE: Record<string, (view: View, args: Args) => { answer: object; changes?: Change[] }> = {
+const TOOL_CODE: Record<string, (view: View, args: Args) => Result | Promise<Result>> = {
   list_upkeep_items(view, { due_soon_only }) {
     if (due_soon_only !== undefined && typeof due_soon_only !== "boolean") throw new Refused("due_soon_only must be true or false.");
     const items = view.items.map((i) => view.describe(i));
@@ -165,7 +183,7 @@ const TOOL_CODE: Record<string, (view: View, args: Args) => { answer: object; ch
     return { answer: { item: view.name(item), history: work } };
   },
 
-  add_appointment(view, { item_id, date, time, calendar_event_id }) {
+  async add_appointment(view, { item_id, date, time, calendar_event_id }) {
     const item = view.item(item_id);
     if (!isRealDate(date)) throw new Refused("date must be a real date written YYYY-MM-DD.");
     if (date < view.today) throw new Refused("date is in the past. Check the year.");
@@ -174,14 +192,19 @@ const TOOL_CODE: Record<string, (view: View, args: Args) => { answer: object; ch
 
     const open = view.booked(item);
     const answer = { saved: true, item: view.name(item), appointment: { date, time: time ?? null } };
-    if (open.length === 1 && open[0].date === date && (open[0].time ?? null) === (time ?? null)) {
-      return { answer: { ...answer, note: "This was already recorded." } };
+    const same = open.find((a) => a.date === date && (a.time ?? null) === (time ?? null));
+    const others = close(open.filter((a) => a !== same), "cancelled", view.now);
+    if (same) {
+      const event = calendar_event_id ?? same.outsideRef;
+      if (event === same.outsideRef && others.length === 0) return { answer: { ...answer, note: "This was already recorded." } };
+      return { answer, changes: [...others, ["appointments", { ...same, outsideRef: event, updatedAt: view.stamp(same.id) }]] };
     }
+    const id = await idFor("visit", item, date, time ?? "");
     const visit: Appointment = {
-      id: crypto.randomUUID(), thingId: item.thingId, taskId: item.taskId, date, time: time ?? null,
-      status: "booked", outsideRef: calendar_event_id ?? null, updatedAt: view.now, deleted: false,
+      id, thingId: item.thingId, taskId: item.taskId, date, time: time ?? null,
+      status: "booked", outsideRef: calendar_event_id ?? null, updatedAt: view.stamp(id), deleted: false,
     };
-    return { answer, changes: [...close(open, "cancelled", view.now), ["appointments", visit]] };
+    return { answer, changes: [...others, ["appointments", visit]] };
   },
 
   cancel_appointment(view, { item_id }) {
@@ -191,7 +214,7 @@ const TOOL_CODE: Record<string, (view: View, args: Args) => { answer: object; ch
     return { answer: { saved: true, item: view.name(item), cancelled: open.map((a) => a.date) }, changes: close(open, "cancelled", view.now) };
   },
 
-  log_completed_work(view, { item_id, date, action = undefined, miles, note = "" }) {
+  async log_completed_work(view, { item_id, date, action = undefined, miles, note = "" }) {
     const item = view.item(item_id);
     if (!isRealDate(date)) throw new Refused("date must be a real date written YYYY-MM-DD.");
     if (date > view.today) throw new Refused("date is in the future. Use add_appointment for work that isn't done yet.");
@@ -201,28 +224,40 @@ const TOOL_CODE: Record<string, (view: View, args: Args) => { answer: object; ch
     if (typeof note !== "string" || note.length > 500) throw new Refused("note must be 500 characters or fewer.");
 
     const answer = { saved: true, item: view.name(item), done: { date, action: did } };
-    if (view.history(item).some((e) => e.date === date && e.action === did)) return { answer: { ...answer, note: "This was already recorded." } };
+    const old = view.history(item).find((e) => e.date === date && e.action === did);
+    const id = old?.id ?? (await idFor("work", item, date, did));
     const entry: Entry = {
-      id: crypto.randomUUID(), thingId: item.thingId, taskId: item.taskId, action: did, date,
-      miles: (miles as number | undefined) ?? null, note: note.trim(), updatedAt: view.now, deleted: false,
+      ...old, id, thingId: item.thingId, taskId: item.taskId, action: did, date,
+      miles: (miles as number | undefined) ?? old?.miles ?? null, note: note.trim() || old?.note || "", updatedAt: view.stamp(id), deleted: false,
     };
+    const isNew = !old || entry.miles !== (old.miles ?? null) || entry.note !== (old.note ?? "");
     // Work is sometimes done a little before its booked day, so a visit soon after counts as this one, unless it was only a repair.
     const upTo = did === "repair" ? date : addDays(date, EARLY_DAYS);
-    return { answer, changes: [["entries", entry], ...close(view.booked(item).filter((a) => a.date <= upTo), "done", view.now)] };
+    const closed = close(view.booked(item).filter((a) => a.date <= upTo), "done", view.now);
+    if (!isNew && closed.length === 0) return { answer: { ...answer, note: "This was already recorded." } };
+    return { answer, changes: isNew ? [["entries", entry], ...closed] : closed };
   },
 };
 
 const close = (visits: Appointment[], status: Appointment["status"], now: number): Change[] =>
   visits.map((a) => ["appointments", { ...a, status, updatedAt: Math.max(now, a.updatedAt + 1) }]);
 
+/** The same id for the same request, so a repeated or doubled call can't save it twice. Written like the phone's ids. */
+async function idFor(what: string, item: Item, date: string, detail: string): Promise<string> {
+  const text = JSON.stringify([what, item.thingId, item.taskId, date, detail]);
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+  const hex = [...hash.slice(0, 16)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+}
+
 /** Runs a tool, or returns null when there is no tool with that name. */
 export async function callTool(name: unknown, args: Args, now: number, store: Store): Promise<object | null> {
   if (typeof name !== "string" || !Object.hasOwn(TOOL_CODE, name)) return null;
   try {
-    const { records, snapshot } = await store.load();
+    const { records, pending, snapshot } = await store.load();
     if (!snapshot) throw new Refused("Nothing has been synced from the phone yet. Ask the user to turn on syncing in the app's settings.");
-    const { answer, changes } = TOOL_CODE[name](new View(records, snapshot, now), args);
-    if (changes) await store.save(changes);
+    const { answer, changes } = await TOOL_CODE[name](new View(records, pending, snapshot, now), args);
+    if (changes) await store.saveFromClaude(changes);
     return content(answer);
   } catch (error) {
     if (error instanceof Refused) return { ...content({ error: error.message }), isError: true };

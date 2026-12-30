@@ -5,7 +5,9 @@ import { CLAUDE_SCOPE, type Env, isObject, PHONE_SCOPE } from "./env";
 
 /** Where an approval may be sent. Anything else is refused, so nobody can trick the owner into approving their own app. */
 export const CLAUDE_REDIRECTS = ["https://claude.ai/api/mcp/auth_callback", "https://claude.com/api/mcp/auth_callback"];
-export const PHONE_REDIRECT = "app.repairs:/signin";
+/** On this site, and opened by Android only in the app signed with our key (see /.well-known/assetlinks.json). */
+const PHONE_PATH = "/app/signin";
+export const allowedRedirects = (origin: string) => [...CLAUDE_REDIRECTS, origin + PHONE_PATH];
 
 const escape = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -13,7 +15,7 @@ function page(title: string, body: string, status = 200, headers = new Headers()
   headers.set("Content-Type", "text/html; charset=utf-8");
   headers.set("Cache-Control", "no-store");
   headers.set("Referrer-Policy", "no-referrer");
-  if (!headers.has("Content-Security-Policy")) headers.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'");
+  headers.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'");
   return new Response(
     `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>${escape(title)}</title><style>
@@ -31,9 +33,9 @@ const redirect = (to: string, headers = new Headers()) => {
 };
 
 /** The one scope a request gets, decided by where the approval goes and never by what the client asks for. */
-function scopeFor(request: AuthRequest): string {
-  if (request.redirectUri === PHONE_REDIRECT) return PHONE_SCOPE;
-  if (CLAUDE_REDIRECTS.includes(request.redirectUri)) return CLAUDE_SCOPE;
+function scopeFor(asked: AuthRequest, origin: string): string {
+  if (asked.redirectUri === origin + PHONE_PATH) return PHONE_SCOPE;
+  if (CLAUDE_REDIRECTS.includes(asked.redirectUri)) return CLAUDE_SCOPE;
   throw new AuthorizationError("invalid_request", { description: "Only Claude and the Repairs & Maintenance app can connect." });
 }
 
@@ -42,7 +44,7 @@ const base64url = (bytes: ArrayBuffer) =>
 
 async function showApproval(request: Request, env: Env): Promise<Response> {
   const asked = await env.OAUTH_PROVIDER.parseAuthRequest(request);
-  const phone = scopeFor(asked) === PHONE_SCOPE;
+  const phone = scopeFor(asked, new URL(request.url).origin) === PHONE_SCOPE;
   const { handle, headers } = await env.OAUTH_PROVIDER.beginConsent(asked);
   return page(
     phone ? "Turn on syncing for this phone?" : "Let Claude use your upkeep records?",
@@ -114,7 +116,7 @@ async function finish(request: Request, env: Env): Promise<Response> {
     request: asked,
     userId: "owner",
     metadata: {},
-    scope: [scopeFor(asked)],
+    scope: [scopeFor(asked, new URL(request.url).origin)],
     props: {},
   });
   return redirect(redirectTo, headers);
@@ -122,8 +124,15 @@ async function finish(request: Request, env: Env): Promise<Response> {
 
 /** Everything that isn't behind the sign-in. */
 export async function handlePublic(request: Request, env: Env): Promise<Response> {
-  const { pathname } = new URL(request.url);
+  const { origin, pathname } = new URL(request.url);
   if (pathname === "/") return page("Repairs & Maintenance connector", "<p>This is private. It works through Claude and the phone app.</p>");
+  if (pathname === "/.well-known/assetlinks.json") {
+    return Response.json([{
+      relation: ["delegate_permission/common.handle_all_urls"],
+      target: { namespace: "android_app", package_name: "app.repairs", sha256_cert_fingerprints: [env.APP_CERT_SHA256] },
+    }]);
+  }
+  if (pathname === PHONE_PATH) return page("Open the app to finish", "<p>This page should have opened in the Repairs & Maintenance app. Go back to the app and try again.</p>");
   if (pathname !== "/authorize" && pathname !== "/callback") return page("Not found", "", 404);
   if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET || !env.OWNER_GITHUB_ID) {
     return page("Sign-in isn't set up yet", "<p>Nobody can sign in until setup is finished.</p>", 503);
@@ -135,7 +144,7 @@ export async function handlePublic(request: Request, env: Env): Promise<Response
     return page("Not found", "", 405);
   } catch (error) {
     if (error instanceof AuthorizationError && error.redirectTo) {
-      const known = [...CLAUDE_REDIRECTS, PHONE_REDIRECT].some((uri) => error.redirectTo!.startsWith(`${uri}?`));
+      const known = allowedRedirects(origin).some((uri) => error.redirectTo!.startsWith(`${uri}?`));
       if (known) return redirect(error.redirectTo);
     }
     if (error instanceof AuthorizationError || error instanceof CimdFetchError) {

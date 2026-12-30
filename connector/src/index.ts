@@ -2,11 +2,13 @@ import { insufficientScope, OAuthProvider, type OAuthResourceContext } from "@cl
 import { CLAUDE_SCOPE, type Env, PHONE_SCOPE, readBody } from "./env";
 import { handleRpc, VERSIONS } from "./mcp";
 import { handlePhone } from "./phone";
-import { CLAUDE_REDIRECTS, handlePublic, PHONE_REDIRECT } from "./signin";
+import { allowedRedirects, handlePublic } from "./signin";
 import { Store } from "./store";
 
 const MAX_RPC_BYTES = 64 * 1024;
 const DAY_SECONDS = 86_400;
+// Anyone can start a sign-in, and each start uses storage that the free plan limits to 1,000 writes a day.
+const MAX_ATTEMPTS_A_DAY = 200;
 
 /** Browsers send Origin. Only this site and Claude's own pages may call from one. */
 function originAllowed(request: Request): boolean {
@@ -52,7 +54,6 @@ function build(origin: string) {
     tokenEndpoint: "/token",
     clientRegistrationEndpoint: "/register",
     clientIdMetadataDocumentEnabled: true,
-    allowPrivateUseRedirectUris: true,
     scopesSupported: [CLAUDE_SCOPE, PHONE_SCOPE, "offline_access"],
     requiredScopes: [CLAUDE_SCOPE],
     resourceMetadata: { resource: `${origin}/mcp`, authorization_servers: [origin] },
@@ -62,7 +63,7 @@ function build(origin: string) {
     // Strangers can reach the registration address, so it stores nothing for apps that could never be approved.
     clientRegistrationCallback({ clientMetadata }) {
       const uris = clientMetadata.redirect_uris;
-      const allowed = [...CLAUDE_REDIRECTS, PHONE_REDIRECT];
+      const allowed = allowedRedirects(origin);
       if (!Array.isArray(uris) || uris.length === 0 || !uris.every((uri) => allowed.includes(uri))) {
         return { code: "invalid_redirect_uri", description: "Only Claude and the Repairs & Maintenance app can connect." };
       }
@@ -75,8 +76,12 @@ function build(origin: string) {
 const providers = new Map<string, OAuthProvider<Env>>();
 
 export default {
-  fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const { origin } = new URL(request.url);
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const { origin, pathname } = new URL(request.url);
+    const starts = (pathname === "/register" && request.method === "POST") || (pathname === "/authorize" && request.method === "GET");
+    if (starts && !(await new Store(env.DB).countAttempt(Date.now(), MAX_ATTEMPTS_A_DAY))) {
+      return new Response("Too many sign-in attempts today. Try again tomorrow.\n", { status: 429 });
+    }
     let provider = providers.get(origin);
     if (!provider) providers.set(origin, (provider = build(origin)));
     return provider.fetch(request, env, ctx);

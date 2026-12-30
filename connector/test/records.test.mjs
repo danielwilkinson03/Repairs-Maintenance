@@ -87,15 +87,60 @@ test("finished work is logged once, closes the visit, and waits for the phone to
   assert.match((await call("log_completed_work", { item_id: "car/tires", date: day(0) })).note, /already/);
   const [now] = (await call("list_upkeep_items")).items;
   assert.deepEqual([now.last_done, now.due, now.appointment, now.needs_attention], [day(0), null, null, false]);
-  const news = await sync(upload({}, [item({ dueDate: day(2190) })]));
+  // The phone's next upload was worked out before it hears about the new tires, so its due date is still the old one.
+  const news = await sync(upload({}, [item({ dueDate: day(-9) })]));
   assert.deepEqual([news.entries.length, news.entries[0].miles, news.appointments[0].status], [1, 62000, "done"]);
+  assert.match((await call("list_upkeep_items")).items[0].status, /^Updated/);
+  await sync(upload({ entries: [old, ...news.entries], appointments: news.appointments }, [item({ dueDate: day(2190) })]));
   assert.equal((await call("list_upkeep_items")).items[0].status, "Good");
 });
 
 test("a repair is logged without counting as a replacement", async () => {
-  await sync(upload());
+  await sync(upload({}, [item({ dueDate: day(-1) })]));
   await call("log_completed_work", { item_id: "car/tires", date: day(0), action: "repair" });
-  assert.equal((await call("list_upkeep_items")).items[0].last_done, "2021-01-05");
+  await call("log_completed_work", { item_id: "car/tires", date: "2019-05-01" }); // older than the last replacement
+  const [tires] = (await call("list_upkeep_items", { due_soon_only: true })).items;
+  assert.deepEqual([tires.last_done, tires.status], ["2021-01-05", "Overdue"]);
+});
+
+test("details given later are added to what was already recorded", async () => {
+  await sync(upload());
+  await call("log_completed_work", { item_id: "car/tires", date: day(0), note: "Sample shop" });
+  await call("log_completed_work", { item_id: "car/tires", date: day(0), miles: 62000 });
+  await call("add_appointment", { item_id: "car/tires", date: day(20) });
+  await call("add_appointment", { item_id: "car/tires", date: day(20), calendar_event_id: "ev9" });
+  const news = await sync(upload());
+  assert.deepEqual(news.entries.map((e) => [e.miles, e.note]), [[62000, "Sample shop"]]);
+  assert.deepEqual(news.appointments.map((a) => a.outsideRef), ["ev9"]);
+});
+
+test("the same call sent twice at once saves one thing", async () => {
+  await sync(upload());
+  const twice = (name, args) => Promise.all([call(name, args), call(name, args)]);
+  await twice("add_appointment", { item_id: "car/tires", date: day(30) });
+  await twice("log_completed_work", { item_id: "car/tires", date: day(0) });
+  const news = await sync(upload());
+  assert.deepEqual([news.entries.length, news.appointments.length], [1, 1]);
+});
+
+test("a new mileage makes other work on the same car due", async () => {
+  await sync(upload({}, [item(), item({ taskId: "oil", dueDate: null, dueMiles: 60000 })]));
+  assert.equal((await call("list_upkeep_items")).items[1].status, "Good");
+  await call("log_completed_work", { item_id: "car/tires", date: day(0), miles: 62000 });
+  assert.equal((await call("list_upkeep_items")).items[1].status, "Due now");
+});
+
+test("a slow upload doesn't bring back old due dates", async () => {
+  const early = upload({}, [item({ dueDate: day(-5) })]);
+  early.snapshot.asOf -= 60_000;
+  await sync(upload());
+  await sync(early);
+  assert.equal((await call("list_upkeep_items")).items[0].due, day(10));
+});
+
+test("the reply is a complete file in the app's own format", async () => {
+  const reply = await (await phone(upload())).json();
+  assert.deepEqual([reply.format, reply.version, typeof reply.exportedAt], ["repairs-maintenance", 1, "string"]);
 });
 
 test("wrong input is refused and saves nothing", async () => {
@@ -136,6 +181,8 @@ test("a damaged upload changes nothing", async () => {
     "{oops", [], { ...good, version: 2 }, { ...good, format: "other" }, { ...good, snapshot: null }, { ...good, records: null },
     { ...good, snapshot: { ...good.snapshot, zone: "Nowhere/Land" } }, { ...good, snapshot: { ...good.snapshot, items: [{ ...item(), dueDate: "soon" }] } },
     upload({ things: [{ name: "no id", updatedAt: 5000 }] }), upload({ things: [car({ updatedAt: "later" })] }), upload({ entries: "none" }),
+    upload({ entries: [{ ...old, date: undefined }] }), upload({ entries: [{ ...old, note: "x".repeat(6000) }] }),
+    { ...good, snapshot: { ...good.snapshot, asOf: 9e15 } },
     upload({ things: [car({ name: "New", updatedAt: 9000 }), null] }),
   ];
   for (const body of bad) assert.equal((await phone(body)).status, 400, JSON.stringify(body).slice(0, 90));
@@ -144,9 +191,9 @@ test("a damaged upload changes nothing", async () => {
 });
 
 test("ten years of heavy use still fits", async () => {
-  const entries = Array.from({ length: 3000 }, (_, i) => ({ ...old, id: crypto.randomUUID(), date: day(-i), note: "Sample note" }));
+  const entries = Array.from({ length: 6000 }, (_, i) => ({ ...old, id: crypto.randomUUID(), date: day(-i), note: "Sample note" }));
   await sync(upload({ entries }));
-  assert.equal((await call("get_item_history", { item_id: "car/tires" })).history.length, 3000);
+  assert.equal((await call("get_item_history", { item_id: "car/tires" })).history.length, 6000);
 });
 
 test("erasing leaves nothing behind", async () => {
@@ -156,3 +203,5 @@ test("erasing leaves nothing behind", async () => {
   const [left] = server.sql("SELECT (SELECT count(*) FROM records) + (SELECT count(*) FROM history) + (SELECT count(*) FROM snapshot) AS n");
   assert.equal(left.n, 0);
 });
+
+test("no records are written to the log", () => assert.equal(server.log(), ""));

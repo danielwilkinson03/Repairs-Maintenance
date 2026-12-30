@@ -8,15 +8,16 @@ Lets Claude and Claude Duet read what is due, record appointments and log finish
 
 ## How it works
 - The phone keeps its own records and stays in charge. It sends changes to `/mcp/phone` and gets back what Claude added. The newest version of each row wins, as in `core/.../Merge.kt`.
-- With each sync the phone also sends the names, schedules and due dates it worked out, so the rules for what is due live only in `core/`.
+- With each sync the phone also sends the names, schedules and due dates it worked out, so the rules for what is due live only in `core/`. A change by Claude is marked pending until the phone has taken it into account, and the old due date isn't shown meanwhile. So after merging a reply that changed something, the app must sync once more.
 - Claude uses `/mcp`. Its tools can read, add and cancel. None can delete.
 - Every replaced version of a row stays in the `history` table.
 
 ## Sign-in
 - Only one GitHub account gets in: the number in `OWNER_GITHUB_ID` (`wrangler.jsonc`). GitHub is asked who is signing in and gives no access to repositories.
-- Only Claude and the phone app can ask to connect, because approvals are only ever sent to their addresses (`src/signin.ts`).
+- Only Claude and the phone app can ask to connect, because approvals are only ever sent to their addresses (`src/signin.ts`). The phone's address is an Android App Link on the Worker's own site, which Android opens only in the app signed with our key.
 - Claude's sign-in can't sync or erase. The phone's can't use Claude's tools.
 - Each sign-in lasts 90 days after its last use.
+- At most 200 sign-in attempts a day are accepted, so a flood of them can't use up the storage that existing connections need. It could stop a new sign-in until the next day.
 - Tokens are handled by [Cloudflare's OAuth library](https://github.com/cloudflare/workers-oauth-provider), which stores them only as hashes.
 
 ## Hosting: Cloudflare Workers

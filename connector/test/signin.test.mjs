@@ -63,7 +63,7 @@ test("the approval can't be forged, framed, declined through or reused", async (
   const before = server.github.tokenRequests;
   const forged = await signIn(server, CLAUDE, { dropCookie: true });
   assert.equal(forged.approved.status, 400);
-  assert.match(forged.page.headers.get("Content-Security-Policy"), /frame-ancestors 'none'/);
+  assert.match(forged.page.headers.get("Content-Security-Policy"), /default-src 'none'.*frame-ancestors 'none'/);
   const declined = await signIn(server, CLAUDE, { decision: "deny" });
   assert.match(declined.approved.headers.get("Location"), /error=access_denied/);
   assert.equal(server.github.tokenRequests, before);
@@ -78,4 +78,43 @@ test("other websites and unknown protocol versions are refused even with a sign-
   assert.equal((await post("/mcp", token, { "MCP-Protocol-Version": "1999-01-01" })).status, 400);
 });
 
-test("nothing is written to the log", () => assert.equal(server.log().replace(/.*(WARNING|roxy env).*/g, "").trim(), ""));
+test("the phone's sign-in goes only to an app signed with our key", async () => {
+  const [link] = await (await fetch(`${server.base}/.well-known/assetlinks.json`)).json();
+  assert.equal(link.target.package_name, "app.repairs");
+  assert.match(link.target.sha256_cert_fingerprints[0], /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
+  assert.equal((await register(server.base, "app.repairs:/signin")).status, 400);
+  assert.match(await (await fetch(`${server.base}/app/signin?code=x`)).text(), /Open the app to finish/);
+});
+
+test("odd requests get a clear refusal", async () => {
+  const { token } = await signIn(server, CLAUDE);
+  const headers = { Authorization: `Bearer ${token}` };
+  const send = (body) => fetch(`${server.base}/mcp`, { method: "POST", headers, body });
+  const code = async (m) => (await (await send(JSON.stringify(m))).json()).error?.code;
+  assert.equal((await fetch(`${server.base}/mcp`, { headers })).status, 405);
+  assert.equal((await send("x".repeat(70_000))).status, 413);
+  assert.equal((await send("{oops")).status, 400);
+  assert.equal(await code([]), -32600);
+  assert.equal(await code({ jsonrpc: "2.0", id: 1, method: "nope" }), -32601);
+  assert.equal((await send(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }))).status, 202);
+  assert.equal((await fetch(`${server.base}/nope`)).status, 404);
+});
+
+test("an expired sign-in is refused", async () => {
+  const { token } = await signIn(server, CLAUDE);
+  assert.equal((await post("/mcp", token)).status, 200);
+  server.expire(token);
+  // A new connection, because the old one went quiet for too long to reuse.
+  assert.equal((await post("/mcp", token, { Connection: "close" })).status, 401);
+});
+
+test("a flood of sign-in attempts is cut off without breaking connections that exist", async () => {
+  const { tokens, client } = await signIn(server, CLAUDE);
+  server.sql("UPDATE attempts SET count = 200");
+  assert.equal((await register(server.base, CLAUDE).catch(() => ({ status: 429 }))).status, 429);
+  const renewed = await (await fetch(`${server.base}/token`, form({ grant_type: "refresh_token", refresh_token: tokens.refresh_token, client_id: client.client_id }))).json();
+  assert.equal((await post("/mcp", renewed.access_token)).status, 200);
+  server.sql("DELETE FROM attempts");
+});
+
+test("nothing is written to the log", () => assert.equal(server.log(), ""));

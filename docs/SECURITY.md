@@ -33,5 +33,6 @@ How the connector meets these is in `CONNECTOR.md`. The sign-in is tested in `co
 
 ## Accepted risks
 - Claude, and Anthropic as its provider, sees the records it looks up through the connector. The hosting company holds the encryption keys.
+- After the online copy is erased, Cloudflare can still restore it for [7 days on the free plan](https://developers.cloudflare.com/d1/reference/time-travel/), for anyone with access to Daniel's Cloudflare account. The app must say so where it offers to erase.
 - The export file isn't encrypted. The app says so where it is saved.
 - Anyone who can unlock the phone can read the records in the app. <!-- verify -->
