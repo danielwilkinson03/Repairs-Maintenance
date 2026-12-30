@@ -5,12 +5,13 @@
       "part": "tire_front_left",
       "name": "Replace front left tire",
       "action": "replace",
-      "batch": "tires"
+      "batch": "tires",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
     },
     {
       "id": "rotate_tire_front_left",
       "part": "tire_front_left",
-      "name": "Rotate front left tire",
+      "name": "Rotate front left tire, if the car's manual allows it",
       "action": "service",
       "suggested": {
         "miles": 5000,
@@ -20,7 +21,8 @@
           "checked": "2026-12-30"
         }
       },
-      "batch": "tire_rotation"
+      "batch": "tire_rotation",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
     },
     {
       "id": "check_pressure_front_left",
@@ -50,10 +52,9 @@
           "count": 12,
           "unit": "months"
         },
-        "miles": 12000,
         "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "title": "Bosch Car Service: Brake Service",
+          "url": "https://www.boschcarservice.com/ie/en/services/brake-service/brake-repair/",
           "checked": "2026-12-30"
         }
       },
@@ -70,10 +71,9 @@
           "count": 12,
           "unit": "months"
         },
-        "miles": 12000,
         "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "title": "Bosch Car Service: Brake Service",
+          "url": "https://www.boschcarservice.com/ie/en/services/brake-service/brake-repair/",
           "checked": "2026-12-30"
         }
       },
@@ -101,12 +101,13 @@
       "part": "tire_front_right",
       "name": "Replace front right tire",
       "action": "replace",
-      "batch": "tires"
+      "batch": "tires",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
     },
     {
       "id": "rotate_tire_front_right",
       "part": "tire_front_right",
-      "name": "Rotate front right tire",
+      "name": "Rotate front right tire, if the car's manual allows it",
       "action": "service",
       "suggested": {
         "miles": 5000,
@@ -116,7 +117,8 @@
           "checked": "2026-12-30"
         }
       },
-      "batch": "tire_rotation"
+      "batch": "tire_rotation",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
     },
     {
       "id": "check_pressure_front_right",
@@ -146,10 +148,9 @@
           "count": 12,
           "unit": "months"
         },
-        "miles": 12000,
         "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "title": "Bosch Car Service: Brake Service",
+          "url": "https://www.boschcarservice.com/ie/en/services/brake-service/brake-repair/",
           "checked": "2026-12-30"
         }
       },
@@ -166,10 +167,9 @@
           "count": 12,
           "unit": "months"
         },
-        "miles": 12000,
         "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "title": "Bosch Car Service: Brake Service",
+          "url": "https://www.boschcarservice.com/ie/en/services/brake-service/brake-repair/",
           "checked": "2026-12-30"
         }
       },
@@ -197,12 +197,13 @@
       "part": "tire_rear_left",
       "name": "Replace rear left tire",
       "action": "replace",
-      "batch": "tires"
+      "batch": "tires",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
     },
     {
       "id": "rotate_tire_rear_left",
       "part": "tire_rear_left",
-      "name": "Rotate rear left tire",
+      "name": "Rotate rear left tire, if the car's manual allows it",
       "action": "service",
       "suggested": {
         "miles": 5000,
@@ -212,7 +213,8 @@
           "checked": "2026-12-30"
         }
       },
-      "batch": "tire_rotation"
+      "batch": "tire_rotation",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
     },
     {
       "id": "check_pressure_rear_left",
@@ -242,10 +244,9 @@
           "count": 12,
           "unit": "months"
         },
-        "miles": 12000,
         "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "title": "Bosch Car Service: Brake Service",
+          "url": "https://www.boschcarservice.com/ie/en/services/brake-service/brake-repair/",
           "checked": "2026-12-30"
         }
       },
@@ -262,10 +263,9 @@
           "count": 12,
           "unit": "months"
         },
-        "miles": 12000,
         "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "title": "Bosch Car Service: Brake Service",
+          "url": "https://www.boschcarservice.com/ie/en/services/brake-service/brake-repair/",
           "checked": "2026-12-30"
         }
       },
@@ -293,12 +293,13 @@
       "part": "tire_rear_right",
       "name": "Replace rear right tire",
       "action": "replace",
-      "batch": "tires"
+      "batch": "tires",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
     },
     {
       "id": "rotate_tire_rear_right",
       "part": "tire_rear_right",
-      "name": "Rotate rear right tire",
+      "name": "Rotate rear right tire, if the car's manual allows it",
       "action": "service",
       "suggested": {
         "miles": 5000,
@@ -308,7 +309,8 @@
           "checked": "2026-12-30"
         }
       },
-      "batch": "tire_rotation"
+      "batch": "tire_rotation",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
     },
     {
       "id": "check_pressure_rear_right",
@@ -338,10 +340,9 @@
           "count": 12,
           "unit": "months"
         },
-        "miles": 12000,
         "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "title": "Bosch Car Service: Brake Service",
+          "url": "https://www.boschcarservice.com/ie/en/services/brake-service/brake-repair/",
           "checked": "2026-12-30"
         }
       },
@@ -358,10 +359,9 @@
           "count": 12,
           "unit": "months"
         },
-        "miles": 12000,
         "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "title": "Bosch Car Service: Brake Service",
+          "url": "https://www.boschcarservice.com/ie/en/services/brake-service/brake-repair/",
           "checked": "2026-12-30"
         }
       },
@@ -423,6 +423,17 @@
       "part": "brake_fluid",
       "name": "Replace brake fluid",
       "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 24,
+          "unit": "months"
+        },
+        "source": {
+          "title": "Bosch Car Service: Brake Service",
+          "url": "https://www.boschcarservice.com/ie/en/services/brake-service/brake-repair/",
+          "checked": "2026-12-30"
+        }
+      },
       "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
     },
     {
@@ -480,25 +491,6 @@
       "batch": "fluid_levels"
     },
     {
-      "id": "check_brake_fluid_level",
-      "part": "brake_fluid",
-      "name": "Check brake fluid level",
-      "action": "inspect",
-      "suggested": {
-        "every": {
-          "count": 1,
-          "unit": "months"
-        },
-        "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
-          "checked": "2026-12-30"
-        }
-      },
-      "batch": "fluid_levels",
-      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
-    },
-    {
       "id": "replace_transmission_fluid",
       "part": "transmission_fluid",
       "name": "Replace transmission fluid",
@@ -516,7 +508,8 @@
       "id": "replace_coolant",
       "part": "coolant",
       "name": "Replace coolant",
-      "action": "replace"
+      "action": "replace",
+      "professional": "Hot coolant is under pressure and can scald you. Never open the system while the engine is hot. If you aren't sure of the work, have a repair shop do it."
     },
     {
       "id": "replace_engine_air_filter",
@@ -535,17 +528,6 @@
       "part": "battery_12v",
       "name": "Replace 12-volt battery",
       "action": "replace",
-      "suggested": {
-        "every": {
-          "count": 5,
-          "unit": "years"
-        },
-        "source": {
-          "title": "AAA: 10 Car Maintenance Tips to Help Prevent Major Repairs",
-          "url": "https://www.aaa.com/autorepair/articles/10-car-maintenance-tips-to-help-prevent-major-repairs",
-          "checked": "2026-12-30"
-        }
-      },
       "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
     },
     {
@@ -564,7 +546,8 @@
       "id": "replace_water_pump",
       "part": "water_pump",
       "name": "Replace water pump",
-      "action": "replace"
+      "action": "replace",
+      "professional": "Hot coolant is under pressure and can scald you. Never open the system while the engine is hot. If you aren't sure of the work, have a repair shop do it."
     },
     {
       "id": "replace_alternator",
@@ -577,13 +560,15 @@
       "id": "replace_radiator",
       "part": "radiator",
       "name": "Replace radiator",
-      "action": "replace"
+      "action": "replace",
+      "professional": "Hot coolant is under pressure and can scald you. Never open the system while the engine is hot. If you aren't sure of the work, have a repair shop do it."
     },
     {
       "id": "replace_radiator_hoses",
       "part": "radiator_hoses",
       "name": "Replace radiator hoses",
-      "action": "replace"
+      "action": "replace",
+      "professional": "Hot coolant is under pressure and can scald you. Never open the system while the engine is hot. If you aren't sure of the work, have a repair shop do it."
     },
     {
       "id": "test_battery",
@@ -596,8 +581,8 @@
           "unit": "months"
         },
         "source": {
-          "title": "AAA: 10 Car Maintenance Tips to Help Prevent Major Repairs",
-          "url": "https://www.aaa.com/autorepair/articles/10-car-maintenance-tips-to-help-prevent-major-repairs",
+          "title": "Interstate Batteries: FAQs",
+          "url": "https://www.interstatebatteries.com/support/faqs",
           "checked": "2026-12-30"
         }
       },
@@ -776,17 +761,6 @@
       "part": "headlight_left",
       "name": "Check left headlight works",
       "action": "inspect",
-      "suggested": {
-        "every": {
-          "count": 1,
-          "unit": "months"
-        },
-        "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
-          "checked": "2026-12-30"
-        }
-      },
       "batch": "light_check"
     },
     {
@@ -794,17 +768,6 @@
       "part": "taillight_left",
       "name": "Check left taillight works",
       "action": "inspect",
-      "suggested": {
-        "every": {
-          "count": 1,
-          "unit": "months"
-        },
-        "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
-          "checked": "2026-12-30"
-        }
-      },
       "batch": "light_check"
     },
     {
@@ -950,17 +913,6 @@
       "part": "headlight_right",
       "name": "Check right headlight works",
       "action": "inspect",
-      "suggested": {
-        "every": {
-          "count": 1,
-          "unit": "months"
-        },
-        "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
-          "checked": "2026-12-30"
-        }
-      },
       "batch": "light_check"
     },
     {
@@ -968,17 +920,6 @@
       "part": "taillight_right",
       "name": "Check right taillight works",
       "action": "inspect",
-      "suggested": {
-        "every": {
-          "count": 1,
-          "unit": "months"
-        },
-        "source": {
-          "title": "AAA: Time-Stamped Car Maintenance Checklist",
-          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
-          "checked": "2026-12-30"
-        }
-      },
       "batch": "light_check"
     },
     {
@@ -1076,14 +1017,14 @@
           "checked": "2026-12-30"
         }
       },
-      "professional": "An airbag can go off and injure you. Only a trained technician should work on it."
+      "professional": "You can look up recalls yourself. Leave any airbag repair to a trained technician, because an airbag can go off and injure you."
     },
     {
       "id": "inspect_seat_belts",
       "part": "seat_belts",
       "name": "Check seat belts for wear",
       "action": "inspect",
-      "professional": "Seat belts hold small explosive charges on many cars. Have a trained technician replace them."
+      "professional": "You can look the belts over yourself. Leave replacing them to a trained technician, because many hold small explosive charges."
     },
     {
       "id": "renew_registration",
