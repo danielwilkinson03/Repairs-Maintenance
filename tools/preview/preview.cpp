@@ -201,9 +201,13 @@ int main(int argc, char** argv) {
     float radius = std::max(length(box.extent()), 0.1f) * 1.8f;
     static const uint32_t indices[] = { 0, 1, 2, 2, 1, 3 };
     float3 corners[] = { { -radius, 0, -radius }, { -radius, 0, radius }, { radius, 0, -radius }, { radius, 0, radius } };
-    auto* vb = VertexBuffer::Builder().vertexCount(4).bufferCount(1)
-        .attribute(VertexAttribute::POSITION, 0, VertexBuffer::AttributeType::FLOAT3).build(*engine);
+    auto* vb = VertexBuffer::Builder().vertexCount(4).bufferCount(2)
+        .attribute(VertexAttribute::POSITION, 0, VertexBuffer::AttributeType::FLOAT3)
+        .attribute(VertexAttribute::TANGENTS, 1, VertexBuffer::AttributeType::FLOAT4).build(*engine);
     vb->setBufferAt(*engine, 0, { corners, sizeof(corners) });
+    const float q = 0.70710678f;
+    static const float4 up[] = { { -q, 0, 0, q }, { -q, 0, 0, q }, { -q, 0, 0, q }, { -q, 0, 0, q } };
+    vb->setBufferAt(*engine, 1, { up, sizeof(up) });
     auto* ib = IndexBuffer::Builder().indexCount(6).build(*engine);
     ib->setBuffer(*engine, { indices, sizeof(indices) });
     MaterialInstance* groundInstance = groundMaterial->createInstance();

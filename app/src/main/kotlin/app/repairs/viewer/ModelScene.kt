@@ -373,9 +373,13 @@ class ModelScene(private val surface: TextureView, private val state: ModelViewS
     private fun floorUnder(box: Bounds): Floor {
         val radius = max(box.radius * 2, 0.1f) * 1.8f
         val corners = floatArrayOf(-radius, 0f, -radius, -radius, 0f, radius, radius, 0f, -radius, radius, 0f, radius)
-        val vertices = VertexBuffer.Builder().vertexCount(4).bufferCount(1)
-            .attribute(VertexBuffer.VertexAttribute.POSITION, 0, VertexBuffer.AttributeType.FLOAT3).build(engine)
+        val vertices = VertexBuffer.Builder().vertexCount(4).bufferCount(2)
+            .attribute(VertexBuffer.VertexAttribute.POSITION, 0, VertexBuffer.AttributeType.FLOAT3)
+            .attribute(VertexBuffer.VertexAttribute.TANGENTS, 1, VertexBuffer.AttributeType.FLOAT4).build(engine)
         vertices.setBufferAt(engine, 0, ByteBuffer.allocateDirect(48).order(ByteOrder.nativeOrder()).apply { asFloatBuffer().put(corners) })
+        // Four times the turn that points a flat surface straight up.
+        val up = FloatArray(16) { i -> when (i % 4) { 0 -> -HALF_ROOT; 3 -> HALF_ROOT; else -> 0f } }
+        vertices.setBufferAt(engine, 1, ByteBuffer.allocateDirect(64).order(ByteOrder.nativeOrder()).apply { asFloatBuffer().put(up) })
         val indices = IndexBuffer.Builder().indexCount(6).bufferType(IndexBuffer.Builder.IndexType.USHORT).build(engine)
         indices.setBuffer(
             engine,
@@ -437,6 +441,7 @@ class ModelScene(private val surface: TextureView, private val state: ModelViewS
 
     private companion object {
         const val SETTLE_FRAMES = 4
+        const val HALF_ROOT = 0.70710678f
 
         init { Utils.init() }
 
