@@ -1,0 +1,15 @@
+{
+  "tasks": [
+    { "id": "replace_tire_front", "part": "tire_front", "name": "Replace front tire", "action": "replace", "batch": "tires" },
+    { "id": "replace_tire_rear", "part": "tire_rear", "name": "Replace rear tire", "action": "replace", "batch": "tires" },
+    { "id": "service_brake_front", "part": "brake_front", "name": "Service front brake", "action": "service", "batch": "brakes", "professional": "Brakes stop you. If you aren't sure of the work, have a bike shop do it." },
+    { "id": "service_brake_rear", "part": "brake_rear", "name": "Service rear brake", "action": "service", "batch": "brakes", "professional": "Brakes stop you. If you aren't sure of the work, have a bike shop do it." },
+    { "id": "clean_chain", "part": "chain", "name": "Clean and oil chain", "action": "clean" },
+    { "id": "replace_chain", "part": "chain", "name": "Replace chain", "action": "replace" },
+    { "id": "inspect_sprockets", "part": "sprockets", "name": "Check sprockets for wear", "action": "inspect" },
+    { "id": "inspect_saddle", "part": "saddle", "name": "Check saddle bolts", "action": "inspect" },
+    { "id": "replace_grips", "part": "grips", "name": "Replace grips", "action": "replace" },
+    { "id": "inspect_light", "part": "light", "name": "Check front light", "action": "inspect" },
+    { "id": "restock_kit", "part": "repair_kit", "name": "Restock repair kit", "action": "service" }
+  ]
+}

@@ -12,8 +12,8 @@ The source code is public, so anyone can read everything in this repo, including
 
 ## What could go wrong, and the rule for each
 - **Private details published:** use made-up data in code, tests, screenshots, and commit messages. Check the full diff for personal details before every push.
-- **Signing key published:** keep signing keys and their passwords out of the repo and out of build logs.
-- **Records leave the phone:** send them only to the approved online copy, and never write them to logs. Decide Android's cloud backup setting on purpose, and state it here. <!-- verify: backup not decided -->
+- **Signing key published:** keep signing keys and their passwords out of the repo and out of build logs. The app's key is in the project's private files under `signing/`. Every build Daniel installs must use it: Android refuses an update signed with another key, and uninstalling first would erase his records.
+- **Records leave the phone:** send them only to the approved online copy, and never write them to logs. Android's cloud backup is turned off for the app (`data_extraction_rules.xml`). Moving directly to a new phone by cable or Wi-Fi is allowed.
 - **Too much access:** request only the Android permissions a shipped feature uses. Notifications are expected; contacts and location are not.
 - **Records lost in an update:** test every saved-data change against data in the previous format.
 - **Wrong intervals:** built-in intervals for brakes, tires, gas, and electrical items come from a manufacturer or official source.
@@ -33,4 +33,5 @@ The test connector in `connector/` has no sign-in, so it must hold only made-up 
 
 ## Accepted risks
 - Claude, and Anthropic as its provider, sees the records it looks up through the connector. The hosting company holds the encryption keys.
+- The export file isn't encrypted. The app says so where it is saved.
 - Anyone who can unlock the phone can read the records in the app. <!-- verify -->

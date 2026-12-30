@@ -17,3 +17,7 @@ build/
 node_modules/
 .wrangler/
 .dev.vars
+
+# Local
+__pycache__/
+preview.png

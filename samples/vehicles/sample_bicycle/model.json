@@ -1,0 +1,28 @@
+{
+  "id": "sample_bicycle",
+  "name": "Sample bicycle",
+  "tracksMileage": true,
+  "parts": [
+    { "id": "tire_front", "name": "Front tire", "group": "Wheels" },
+    { "id": "tire_rear", "name": "Rear tire", "group": "Wheels" },
+    { "id": "brake_front", "name": "Front brake", "group": "Brakes" },
+    { "id": "brake_rear", "name": "Rear brake", "group": "Brakes" },
+    { "id": "chain", "name": "Chain", "group": "Drivetrain", "hiddenBy": ["chain_guard"] },
+    { "id": "sprockets", "name": "Sprockets", "group": "Drivetrain", "view": "drivetrain", "hiddenBy": ["chain_guard"] },
+    { "id": "saddle", "name": "Saddle", "group": "Seat and controls" },
+    { "id": "grips", "name": "Handlebar grips", "group": "Seat and controls" },
+    { "id": "light", "name": "Front light", "group": "Seat and controls" },
+    { "id": "repair_kit", "name": "Repair kit", "group": "Rear box", "hiddenBy": ["box_lid"] }
+  ],
+  "covers": [
+    { "id": "chain_guard", "name": "Chain guard" },
+    { "id": "box_lid", "name": "Box lid" }
+  ],
+  "views": [
+    { "id": "drivetrain", "name": "Drivetrain", "target": [-0.05, 0.33, -0.28], "distance": 1.9, "yaw": -90, "pitch": 8 },
+    { "id": "rear_box", "name": "Rear box", "target": [0.0, 0.85, -0.5], "distance": 1.6, "yaw": 35, "pitch": 40 }
+  ],
+  "credits": [
+    { "title": "Sample bicycle model", "author": "Made for this project (tools/models/samples/bicycle.py)", "license": "Original work", "retrieved": "2026-12-30" }
+  ]
+}
