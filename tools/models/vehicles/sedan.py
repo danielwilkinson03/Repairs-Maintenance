@@ -61,16 +61,16 @@ NEW_MATERIALS = {
 }
 
 
-def fetch(work):
-    path = work / "source.glb"
+def fetch(work, source=SOURCE, sha=SHA256, name="source.glb"):
+    path = work / name
     if not path.exists():
-        print("Downloading the source car (about 100 MB)")
-        with urllib.request.urlopen(SOURCE) as r:
+        print("Downloading a source car")
+        with urllib.request.urlopen(source) as r:
             data = r.read()
-        if hashlib.sha256(data).hexdigest() != SHA256:
+        if hashlib.sha256(data).hexdigest() != sha:
             raise SystemExit("The downloaded car is not the expected file; stopping.")
         path.write_bytes(data)
-    elif hashlib.sha256(path.read_bytes()).hexdigest() != SHA256:
+    elif hashlib.sha256(path.read_bytes()).hexdigest() != sha:
         raise SystemExit(f"{path} is not the expected file. Delete it and run again.")
     return path
 
@@ -394,6 +394,14 @@ def roll_away(o, out, along):
     o.location, o.rotation_euler = home, (0, 0, 0)
 
 
+def export(path):
+    bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_yup=True,
+                              export_image_format="JPEG", export_jpeg_quality=86, export_animation_mode="ACTIONS",
+                              export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_skins=False, export_morph=False,
+                              export_optimize_animation_size=False, export_apply=False, export_frame_range=False)
+    print(f"{path.name} {path.stat().st_size / 1e6:.1f} MB")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", default="/tmp/sedan-build"); ap.add_argument("--out", default=str(OUT))
@@ -452,13 +460,9 @@ def main():
     tris = sum(len(p.vertices) - 2 for o in nodes.values() for p in o.data.polygons)
     print(f"{len(nodes)} nodes, {tris} triangles, {len({m for o in nodes.values() for m in o.data.materials})} materials")
     bpy.ops.wm.save_as_mainfile(filepath=str(work / "sedan.blend"))
-    bpy.ops.export_scene.gltf(filepath=str(out / "model.glb"), export_format="GLB", export_yup=True,
-                              export_image_format="JPEG", export_jpeg_quality=86, export_animation_mode="ACTIONS",
-                              export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_skins=False, export_morph=False,
-                              export_optimize_animation_size=False, export_apply=False, export_frame_range=False)
+    export(out / "model.glb")
     (out / "upkeep.json").write_text(sedan_info.upkeep())
     (out / "model.json").write_text(json.dumps(sedan_info.info(nodes), indent=2, ensure_ascii=False) + "\n")
-    print(f"model.glb {(out / 'model.glb').stat().st_size / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

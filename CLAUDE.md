@@ -19,7 +19,7 @@ Native Android app. Target device: Pixel 9 Pro.
 - `core/`: plain Kotlin with no Android: due dates, colors, reminder rules, backup format, content checks.
 - `app/`: the Android app. `data/` saves records, `viewer/` draws models, `remind/` notifies, `ui/` is the screens.
 - `tools/preview/`: draws a model on a computer with the app's 3D engine. `preview.cpp` mirrors `viewer/ModelScene.kt`; change both together. After editing `app/src/main/materials/`, run `tools/preview/setup.sh --update-app`.
-- `tools/models/vehicles/`: scripts that build the car model in `content/vehicles/`. Rebuild: `python3 sedan.py --out <folder>` (needs `bpy`, Blender's Python package). Check: `python3 check_tappable.py <folder>`.
+- `tools/models/vehicles/`: scripts that build the car models in `content/vehicles/`. Rebuild: `python3 suv.py --out <folder>` or `sedan.py`; the SUV reuses the sedan's parts (needs `bpy`, Blender's Python package). Check: `python3 check_tappable.py <folder>`.
 
 ## Rules
 - Every built-in service interval has a source and the date it was last checked.
