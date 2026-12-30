@@ -275,6 +275,8 @@ fun ScheduleForm(status: TaskStatus, actions: Actions, onClose: () -> Unit) {
 @Composable
 fun VisitForm(status: TaskStatus, actions: Actions, onClose: () -> Unit) {
     val booked = status.appointment
+    val mates = status.template.batchMates(status.task)
+    var also by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val start = booked?.date?.takeIf { it >= status.today } ?: status.today.plusDays(7)
     var date by rememberSaveable(stateSaver = DateSaver) { mutableStateOf(start) }
     var time by rememberSaveable(stateSaver = TimeSaver) { mutableStateOf(booked?.time) }
@@ -282,7 +284,7 @@ fun VisitForm(status: TaskStatus, actions: Actions, onClose: () -> Unit) {
     var pickingTime by rememberSaveable { mutableStateOf(false) }
     FormDialog(
         if (booked == null) "Add the appointment" else "Change the appointment", onClose,
-        onSave = { actions.book(status.thing.id, status.task.id, date, time); onClose() },
+        onSave = { (listOf(status.task.id) + also).forEach { actions.book(status.thing.id, it, date, time) }; onClose() },
         extra = {
             if (booked != null) {
                 TextButton({ actions.cancelVisit(status.thing.id, status.task.id); onClose() }) { Text("Remove it") }
@@ -293,6 +295,14 @@ fun VisitForm(status: TaskStatus, actions: Actions, onClose: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(true, { pickingDate = true }, { Text(date.words()) }, colors = chipColors())
             FilterChip(time != null, { if (time == null) pickingTime = true else time = null }, { Text(time?.words() ?: "Add a time") }, colors = chipColors())
+        }
+        if (mates.isNotEmpty()) {
+            Label("Same appointment for these too?")
+            Column {
+                mates.forEach { m ->
+                    CheckRow(m.name, m.id in also) { on -> also = if (on) also + m.id else also - m.id }
+                }
+            }
         }
     }
     if (pickingDate) DayPicker(date, { it >= status.today }, { pickingDate = false }) { date = it; pickingDate = false }

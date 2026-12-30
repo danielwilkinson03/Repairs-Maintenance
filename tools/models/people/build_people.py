@@ -574,12 +574,18 @@ def build(model_id, spec, source, out_root):
                   {"id": "teeth", "name": "Teeth", "target": at("part_teeth"), "distance": .26, "yaw": 0, "pitch": 0},
                   {"id": "checkup", "name": "Upper body", "target": at("part_checkup"), "distance": 1.5, "yaw": 15, "pitch": 3}],
         "credits": [{"title": f"Microsoft Rocketbox avatar library, {spec['avatar']} (changed: posed, smoothed, new eyes and teeth, split into parts)",
-                     "author": "Microsoft (originally Rocketbox Studios)", "license": "MIT, Copyright (c) 2020 Microsoft. Full text in tools/models/people/ROCKETBOX_LICENSE.md",
+                     "author": "Microsoft (originally Rocketbox Studios)", "license": license_text(),
                      "url": "https://github.com/microsoft/Microsoft-Rocketbox", "retrieved": "2026-12-30"},
                     {"title": "Eyes and teeth", "author": "Made for this project", "license": "Original work", "url": "", "retrieved": "2026-12-30"}]}
     with open(f"{folder}/model.json", "w") as f:
         json.dump(info, f, indent=2); f.write("\n")
     print(f"{model_id}: {total} triangles, {os.path.getsize(folder + '/model.glb') / 1e6:.1f} MB", {k: [len(t['P']) for t, _ in v] for k, v in parts.items()})
+
+
+def license_text():
+    """The whole MIT notice, one line per paragraph. It has to travel with the models, and the app shows this text."""
+    text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ROCKETBOX_LICENSE.md")).read()
+    return "\n\n".join(" ".join(p.split()) for p in text.strip().split("\n\n"))
 
 
 if __name__ == "__main__":

@@ -123,12 +123,21 @@ class FlowTest {
 
         compose.runOnIdle { surface.tap(Tapped.Part("teeth")) }
         compose.waitUntilAtLeastOneExists(hasText("Log visit"), 10_000)
+        val repository = App.of(compose.activity).repository
+
+        // One appointment can cover both, so that booking it quiets the reminders for both.
+        compose.onAllNodesWithText("I booked it").onFirst().performClick()
+        wait("Same appointment for these too?")
+        compose.onNode(androidx.compose.ui.test.isToggleable()).performClick()
+        tap("Save")
+        compose.waitUntil(10_000) { kotlinx.coroutines.runBlocking { repository.everything().appointments.map { it.taskId }.toSet() == setOf("dental_checkup", "teeth_cleaning") } }
+        compose.waitUntilDoesNotExist(hasText("Same appointment for these too?"), 10_000)
+
         compose.onAllNodesWithText("Log visit").onFirst().performClick()
         wait("Done at the same time?")
         // Leaving halfway: turning the phone must neither lose the form nor save anything.
         compose.activityRule.scenario.recreate()
         wait("Done at the same time?")
-        val repository = App.of(compose.activity).repository
         check(kotlinx.coroutines.runBlocking { repository.everything().entries.isEmpty() })
 
         compose.onNode(androidx.compose.ui.test.isToggleable()).performClick()
