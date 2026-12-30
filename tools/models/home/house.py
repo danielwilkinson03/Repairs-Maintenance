@@ -1,17 +1,17 @@
-"""The generic two-storey house: every shape, grouped into tappable parts."""
+"""A generic side-by-side duplex. The right-hand home is modelled in full and grouped into tappable parts;
+the left-hand home is a reflection of its outside only."""
 import math
 import random
 
-from kit import box, cbox, cyl, extrude, hexa, import_model, lathe, material, rects, solid, triangles, tube, use
+import kit
+from kit import box, cbox, cyl, extrude, hexa, import_model, lathe, material, mirrored, rects, solid, triangles, tube, use
 
-# Main block, garage and levels, in metres
-X0, X1, X2 = -6.5, 1.9, 6.5
-ZB, ZF, ZG = -3.5, 3.5, 4.6
+# The modelled home and its levels, in metres. X0 is the wall shared with the other home.
+X0, X1 = -6.5, 1.9
+ZB, ZF = -3.5, 3.5
 F1, C1, F2, C2, EAVE = 0.5, 3.1, 3.4, 5.9, 6.0
 PITCH, OVER = 0.6, 0.45
 RIDGE = EAVE + 3.5 * PITCH
-GE, GRZ = 2.9, 0.55
-GR = GE + (ZG - GRZ) * PITCH
 WT = 0.16
 CG = -4.3  # centre of the small front gable
 P1, P2 = -0.9, -1.5  # partitions, ground and upper floor
@@ -20,14 +20,13 @@ PU, PB = 0.2, 0.6  # rear faces of the utility and bathroom back partitions
 # openings: u0, u1, v0, v1
 FRONT = [(-5.5, -3.9, 1.3, 2.75), (-2.5, -1.5, F1, 2.65), (0.0, 1.1, 1.45, 2.75), (-5.2, -3.4, 4.2, 5.6), (-0.5, 0.7, 4.4, 5.6)]
 BACK = [(-4.9, -2.9, F1 + 0.02, 2.65), (0.0, 0.9, 1.6, 2.7), (-4.8, -3.2, 4.2, 5.6), (-0.2, 0.7, 4.5, 5.6)]
-LEFT = [(-2.7, -1.7, 1.4, 2.75), (1.6, 2.6, 4.2, 5.6)]
-GFRONT = [(2.65, 5.75, 0.08, 2.35)]
-GRIGHT = [(-0.4, 0.8, 1.3, 2.2)]
+RIGHT = [(1.2, 2.2, 1.4, 2.75), (-2.6, -1.7, 4.4, 5.6)]
 
 
 def materials():
     M = material
     M("siding", (0.47, 0.55, 0.60), 0.55)
+    M("siding_neighbor", (0.55, 0.54, 0.51), 0.55)
     M("trim", (0.86, 0.86, 0.84), 0.45)
     M("vinyl", (0.90, 0.90, 0.89), 0.35)
     M("glass", (0.022, 0.032, 0.04), 0.03, coat=1.0)
@@ -35,7 +34,6 @@ def materials():
     M("osb", tex="osb", size=1.2, rough=0.9)
     M("lumber", tex="lumber", size=1.0, rough=0.8)
     M("block", tex="block", size=1.6, rough=0.95)
-    M("brick", tex="brick", size=1.35, rough=0.9)
     M("drywall", (0.76, 0.735, 0.68), 0.88)
     M("floor", tex="floor", size=2.0, rough=0.38, turn=True)
     M("carpet", tex="carpet", size=0.6, rough=1.0)
@@ -46,7 +44,6 @@ def materials():
     M("dirt", tex="dirt", size=1.5, rough=1.0)
     M("mulch", tex="mulch", size=0.9, rough=1.0)
     M("concrete", tex="concrete", size=2.4, rough=0.9)
-    M("slab", tex="slab", size=2.5, rough=0.6)
     M("deck", tex="deck", size=1.0, rough=0.8)
     M("doorwood", tex="doorwood", size=1.0, rough=0.35, coat=0.3)
     M("rug", tex="rug", size=1.6, rough=1.0)
@@ -70,7 +67,6 @@ def materials():
     M("fabric", (0.80, 0.79, 0.76), 0.95)
     M("blanket", (0.045, 0.075, 0.115), 0.8)
     M("mirror", (0.75, 0.78, 0.80), 0.03, 1.0)
-    M("soot", (0.03, 0.028, 0.026), 0.95)
 
 
 # ---------- shell ----------
@@ -160,67 +156,47 @@ def wall(axis, c, s, u0, u1, levels, holes, core, paint, core_from=None):
             wbox("drywall", axis, c, s, a, b, p, q, -WT, -WT + 0.013)
 
 
-def shell():
+def shell(own=True):
+    """Walls, siding and windows. own=False draws only what shows from outside."""
     B = "cover_back_structure"
     IP, BP = "part_interior_paint", "part_interior_paint/cover_back_paint"
     lev = [(F1, C1), (F2, C2)]
-    wall("z", ZF, 1, X0, X1, lev, FRONT, "body_structure", IP)
-    wall("z", ZB, -1, X0, X1, lev, BACK, B, BP)
-    wall("x", X0, -1, ZB + WT, ZF - WT, lev, LEFT, "body_structure", IP)
-    wall("x", X1, 1, ZB + WT, ZF - WT, lev, [], "body_structure", IP)
-    # garage shell
-    wall("z", ZG, 1, X1 + 0.16, X2, [(0.08, GE - 0.1)], GFRONT, "body_structure", IP, core_from=0.24)
-    wall("x", X2, 1, ZB + WT, ZG - WT, [(0.08, GE - 0.1)], GRIGHT, "body_structure", IP, core_from=0.24)
-    wall("z", ZB, -1, X1, X2, [(0.08, GE - 0.1)], [], B, BP)
-    use(IP)
-    box("drywall", X1, X1 + 0.013, 0.08, GE - 0.1, ZB + WT, ZG - WT)
-    box("drywall", X1, X2 - WT, GE - 0.115, GE - 0.1, ZB + 0.05, ZG - WT)
-    use("body_structure")
-    box("trim", X1 + 0.0, X1 + 0.16, 0.08, GE, ZF, ZG)
+    if own:
+        wall("z", ZF, 1, X0, X1, lev, FRONT, "body_structure", IP)
+        wall("z", ZB, -1, X0, X1, lev, BACK, B, BP)
+        wall("x", X0, -1, ZB + WT, ZF - WT, lev, [], "body_structure", IP)
+        wall("x", X1, 1, ZB + WT, ZF - WT, lev, RIGHT, "body_structure", IP)
 
     # siding
     use("part_siding")
     siding("z", ZF, 1, X0, X1, F1 - 0.02, EAVE, FRONT)
     siding("z", ZF, 1, CG - 1.7, CG + 1.7, EAVE, 7.3, [], span=lambda y: (CG - (7.3 - y) / 0.765, CG + (7.3 - y) / 0.765))
     gab = lambda y: (-(RIDGE - y) / PITCH, (RIDGE - y) / PITCH)
-    siding("x", X0, -1, ZB, ZF, F1 - 0.02, EAVE, LEFT)
-    siding("x", X0, -1, ZB, ZF, EAVE, RIDGE - 0.05, [], span=gab)
-    siding("x", X1, 1, ZB, ZF, GE - 0.1, EAVE, [])
+    siding("x", X1, 1, ZB, ZF, F1 - 0.02, EAVE, RIGHT)
     siding("x", X1, 1, ZB, ZF, EAVE, RIDGE - 0.05, [], span=gab)
-    siding("z", ZG, 1, X1, X2, 0.24, GE, GFRONT)
-    siding("x", X2, 1, ZB, ZG, 0.24, GE, GRIGHT)
-    siding("x", X2, 1, ZB, ZG, GE, GR - 0.05, [], span=lambda y: (GRZ - (GR - y) / PITCH, GRZ + (GR - y) / PITCH))
-    siding("x", X1, -1, ZF, ZG, 0.24, GR, [], span=lambda y: (ZF, ZG - max(0.0, (y - GE) / PITCH)))
     use("part_siding/cover_back_wall")
     siding("z", ZB, -1, X0, X1, F1 - 0.02, EAVE, BACK)
-    siding("z", ZB, -1, X1, X2, 0.24, GE, [])
-    # gable sheathing seen from the attic
+    if own:  # gable sheathing seen from the attic; on the shared wall it is the fire wall
+        use("body_structure")
+        for x in (X0, X1 - 0.02):
+            solid("osb", [(x + e, y, z) for e in (0, 0.02) for y, z in ((C2, ZB), (C2, ZF), (EAVE, ZF), (RIDGE, 0), (EAVE, ZB))],
+                  [(0, 1, 2, 3, 4), (5, 6, 7, 8, 9)] + [(i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i) for i in range(5)])
+    # corner boards, and half of the board that covers the joint between the homes
+    cb, y0, y1 = 0.11, F1 - 0.02, EAVE
     use("body_structure")
-    top = GE + (ZG - ZF) * PITCH - 0.01
-    solid("trim", [(X1 + e, y, z) for e in (0, 0.03) for y, z in ((GE - 0.02, ZF), (GE - 0.02, ZG), (top, ZF))], [(0, 1, 2), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)])
-    for x in (X0, X1 - 0.02):
-        solid("osb", [(x + e, y, z) for e in (0, 0.02) for y, z in ((C2, ZB), (C2, ZF), (EAVE, ZF), (RIDGE, 0), (EAVE, ZB))],
-              [(0, 1, 2, 3, 4), (5, 6, 7, 8, 9)] + [(i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i) for i in range(5)])
-    solid("osb", [(X2 - 0.03 + e, y, z) for e in (0, 0.02) for y, z in ((GE, ZB), (GE, ZG), (GR, GRZ))],
-          [(0, 1, 2), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)])
-    # corner boards
-    cb = 0.11
-    for x, s, y0, y1 in ((X0, 1, F1 - 0.02, EAVE), (X1, -1, GE + 0.6, EAVE), (X2, -1, 0.24, GE)):
-        z = ZG if x == X2 else ZF
-        box("trim", *sorted((x - s * 0.042, x + s * cb)), y0, y1, z, z + 0.042, 0.004)
-        box("trim", *sorted((x - s * 0.042, x)), y0, y1, z - cb, z, 0.004)
-    box("trim", X1 + 0.0, X1 + cb, 0.24, GE, ZG, ZG + 0.042, 0.004)
+    box("trim", X0, X0 + cb, y0, y1, ZF, ZF + 0.042)
+    box("trim", X1 - cb, X1 + 0.042, y0, y1, ZF, ZF + 0.042, 0.004)
+    box("trim", X1, X1 + 0.042, y0, y1, ZF - cb, ZF, 0.004)
     use(B)
-    for x, s, y0, y1 in ((X0, 1, F1 - 0.02, EAVE), (X1, -1, GE, EAVE), (X2, -1, 0.24, GE)):
-        box("trim", *sorted((x - s * 0.042, x + s * cb)), y0, y1, ZB - 0.042, ZB, 0.004)
-        box("trim", *sorted((x - s * 0.042, x)), y0, y1, ZB, ZB + cb, 0.004)
+    box("trim", X0, X0 + cb, y0, y1, ZB - 0.042, ZB)
+    box("trim", X1 - cb, X1 + 0.042, y0, y1, ZB - 0.042, ZB, 0.004)
+    box("trim", X1, X1 + 0.042, y0, y1, ZB, ZB + cb, 0.004)
 
     # windows
     for h in (FRONT[0], FRONT[2], FRONT[3], FRONT[4]):
-        window("z", ZF, 1, h, "part_windows", "body_structure", "body_structure")
-    window("x", X0, -1, LEFT[0], "part_windows", "body_structure", "body_structure")
-    window("x", X0, -1, LEFT[1], "part_windows", "body_structure", "body_structure")
-    window("x", X2, 1, GRIGHT[0], "part_windows", "body_structure", "body_structure")
+        window("z", ZF, 1, h, "part_windows", "body_structure", "body_structure" if own else None, blinds=own)
+    for h in RIGHT:
+        window("x", X1, 1, h, "part_windows", "body_structure", "body_structure" if own else None, blinds=own)
     for h in BACK[1:]:
         window("z", ZB, -1, h, "part_windows/cover_back_windows", B, None, blinds=False)
     # shutters on the front windows
@@ -260,12 +236,12 @@ def cap(p, q, drop):
             hexa("shingle", [f(A, 0, 0.055), f(E, 0, 0.055), f(E, 1, 0.055), f(A, 1, 0.055)], [f(A, 0, 0.082), f(E, 0, 0.066), f(E, 1, 0.066), f(A, 1, 0.082)])
 
 
-def roof():
+def roof(own=True):
     e, g = OVER, 0.3
     yl = EAVE - e * PITCH
     use("part_roof")
     # front slope of the main roof, with a notch where the front gable joins
-    L, R = X0 - g, X1 + g
+    L, R = X0, X1 + g
     gw, gt, gp = 1.7 + 0.25, 7.3, 0.765
     ge = gt - gw * gp  # height of the front gable eave
     zy = lambda y: ZF - (y - EAVE) / PITCH  # where the main roof reaches height y
@@ -283,30 +259,17 @@ def roof():
     roof_plane(m(CG - gw, ZF + e), m(CG + gw, ZF + e), m(CG + gw, ZF - 0.0), m(CG - gw, ZF - 0.0))
     cap((CG, gt, ZF + 0.35), (CG, gt, zt), gp)
     cap((L, RIDGE, 0), (R, RIDGE, 0), PITCH)
-    # garage front slope
-    gy = lambda z: GE + (ZG - z) * PITCH
-    roof_plane((X1 + 0.03, gy(ZG + e), ZG + e), (X2 + g, gy(ZG + e), ZG + e), (X2 + g, GR, GRZ), (X1 + 0.03, GR, GRZ))
-    roof_plane((X1 - 0.12, gy(ZG + e), ZG + e), (X1 + 0.03, gy(ZG + e), ZG + e), (X1 + 0.03, gy(ZF + 0.04), ZF + 0.04), (X1 - 0.12, gy(ZF + 0.04), ZF + 0.04))
-    cap((X2 + g, GR, GRZ), (X1 + 0.03, GR, GRZ), PITCH)
     # porch roof
     py = lambda z: 2.93 + (5.15 - z) * 0.17
     roof_plane((-3.55, py(5.15), 5.15), (X1 - 0.02, py(5.15), 5.15), (X1 - 0.02, py(ZF), ZF), (-3.55, py(ZF), ZF))
     use("part_roof/cover_back_roof")
     roof_plane((R, yl, ZB - e), (L, yl, ZB - e), (L, RIDGE, 0), (R, RIDGE, 0), deck=False)
-    by = lambda z: GR - (GRZ - z) * PITCH
-    roof_plane((X2 + g, by(ZB - e), ZB - e), (X1 + 0.03, by(ZB - e), ZB - e), (X1 + 0.03, GR, GRZ), (X2 + g, GR, GRZ), deck=False)
 
     # fascia, soffit, rakes
     use("body_structure")
     box("trim", L, R, yl - 0.17, yl + 0.02, ZF + e - 0.025, ZF + e)
     box("trim", L, R, yl - 0.17, yl - 0.155, ZF, ZF + e - 0.025)
-    for x in (L, R - 0.025):
-        rake(x, (yl, ZF + e), (RIDGE, 0))
-    rake(X2 + g - 0.025, (gy(ZG + e), ZG + e), (GR, GRZ))
-    rake(X1 - 0.12, (gy(ZG + e), ZG + e), (gy(ZF + 0.04), ZF + 0.04))
-    ygl = gy(ZG + e)
-    box("trim", X1 - 0.12, X2 + g, ygl - 0.17, ygl + 0.02, ZG + e - 0.025, ZG + e)
-    box("trim", X1 + 0.03, X2 + g, ygl - 0.17, ygl - 0.155, ZG, ZG + e - 0.025)
+    rake(R - 0.025, (yl, ZF + e), (RIDGE, 0))
     for s in (-1, 1):
         z = ZF + 0.35
         a, b = (CG + s * gw, ge), (CG, gt)
@@ -317,11 +280,9 @@ def roof():
     use("cover_back_structure")
     box("trim", L, R, yl - 0.17, yl + 0.02, ZB - e, ZB - e + 0.025)
     box("trim", L, R, yl - 0.17, yl - 0.155, ZB - e + 0.025, ZB)
-    for x in (L, R - 0.025):
-        rake(x, (yl, ZB - e), (RIDGE, 0))
-    rake(X2 + g - 0.025, (by(ZB - e), ZB - e), (GR, GRZ))
-    ygb = by(ZB - e)
-    box("trim", X1 + 0.03, X2 + g, ygb - 0.17, ygb + 0.02, ZB - e, ZB - e + 0.025)
+    rake(R - 0.025, (yl, ZB - e), (RIDGE, 0))
+    if not own:
+        return
 
     # trusses
     use("body_framing")
@@ -349,7 +310,6 @@ def roof():
         y = yz(z)
         hexa("black_metal", [(vx - 0.2, yz(z + .2) + 0.05, z + 0.2), (vx + 0.2, yz(z + .2) + 0.05, z + 0.2), (vx + 0.2, yz(z - .2) + 0.05, z - 0.2), (vx - 0.2, yz(z - .2) + 0.05, z - 0.2)],
              [(vx - 0.15, yz(z + .2) + 0.17, z + 0.16), (vx + 0.15, yz(z + .2) + 0.17, z + 0.16), (vx + 0.15, yz(z - .2) + 0.13, z - 0.16), (vx - 0.15, yz(z - .2) + 0.13, z - 0.16)], 0.012)
-    # gable vent, garage side; the chimney covers the other gable
     louver("x", X1 + 0.02, 1, -0.3, 0.3, 6.9, 7.45)
 
 
@@ -404,14 +364,11 @@ def gutter(x0, x1, y, z, s, spouts):
 
 def gutters():
     yl, e = EAVE - OVER * PITCH, OVER
-    yg = GE - OVER * PITCH
     use("part_gutters")
-    gutter(X0 - 0.28, X1 + 0.28, yl + 0.02, ZF + e, 1, [(X0 + 0.22, ZF, 0.12)])
-    gutter(X1 - 0.10, X2 + 0.28, yg + 0.02, ZG + e, 1, [(X2 - 0.16, ZG, 0.12)])
+    gutter(X0, X1 + 0.28, yl + 0.02, ZF + e, 1, [(X0 + 0.22, ZF, 0.12)])
     gutter(-3.55, X1 - 0.16, 2.96, 5.17, 1, [(-3.4, 5.06, 0.12)])
     use("part_gutters/cover_back_gutters")
-    gutter(X0 - 0.28, X1 + 0.28, yl + 0.02, ZB - e, -1, [(X0 + 0.22, ZB, 0.12)])
-    gutter(X1 + 0.05, X2 + 0.28, GR - (GRZ - ZB + e) * PITCH + 0.02, ZB - e, -1, [(X2 - 0.16, ZB, 0.12)])
+    gutter(X0, X1 + 0.28, yl + 0.02, ZB - e, -1, [(X1 - 0.24, ZB, 0.12)])
 
 
 def interior():
@@ -429,11 +386,10 @@ def interior():
     # baseboards
     h, t = 0.12, 0.014
     for y, l, r, back in ((F1, X0 + WT, P1 - 0.055, ZF - WT), (F1, P1 + 0.055, X1 - WT, PU), (F2, X0 + WT, P2 - 0.055, ZF - WT)):
-        box("trim", l, l + t, y, y + h, zb, -0.95 if (y == F1 and l < -6) else back, 0.003)
+        box("trim", l, l + t, y, y + h, zb, back, 0.003)
         box("trim", r - t, r, y, y + h, zb, back, 0.003)
         for a, b in (((l, -2.6), (-1.4, r)) if (y == F1 and l < -6) else ((l, r),)):
             box("trim", a, b, y, y + h, back - t, back, 0.003)
-    box("trim", X0 + WT, X0 + WT + t, F1, F1 + h, 1.05, ZF - WT, 0.003)
     casing("z", ZF, 1, FRONT[1], sill=False)
     # floor build-up, open at the back so the ducts and joists show
     box("osb", X0 + 0.02, X1 - 0.02, F2 - 0.035, F2 - 0.018, ZB + 0.02, ZF - 0.02)
@@ -468,8 +424,7 @@ def interior():
         x += 0.61
 
 
-def doors():
-    # front door
+def front_door():
     use("part_front_door")
     u0, u1, y0, y1 = FRONT[1]
     z = ZF
@@ -507,7 +462,8 @@ def doors():
     cyl("black_metal", (hx, y0 + 0.95, zd - 0.045), 0.03, 0.012, "-z", 20, 0.004)
     tube("black_metal", [(hx, y0 + 0.95, zd - 0.05), (hx, y0 + 0.95, zd - 0.1), (hx - 0.11, y0 + 0.95, zd - 0.1)], 0.009, 10, 0.02)
 
-    # patio sliding door, back wall
+
+def patio_door():
     use("part_patio_door/cover_patio_door")
     u0, u1, y0, y1 = BACK[0]
     s = lambda mt, a, b, c, d, e, f, bv=0.004: wbox(mt, "z", ZB, -1, a, b, c, d, e, f, bv)
@@ -524,82 +480,22 @@ def doors():
     use("part_patio_door")
     box("steel", u0, u1, F1 - 0.0, F1 + 0.02, ZB + 0.0, ZB + 0.03, 0.003)
 
-    # garage door: four raised-panel sections with a window row
-    use("part_garage_door")
-    u0, u1, y0, y1 = GFRONT[0]
-    z = ZG
-    for p in ((u0 - 0.12, u0), (u1, u1 + 0.12)):
-        box("trim", *p, y0, y1, z, z + 0.05, 0.004)
-    box("trim", u0 - 0.15, u1 + 0.15, y1, y1 + 0.17, z, z + 0.06, 0.004)
-    n, cols = 4, 4
-    hgt = (y1 - y0 - 0.02) / n
-    zd = z - 0.06
-    for i in range(n):
-        a = y0 + 0.02 + i * hgt
-        box("vinyl", u0, u1, a + 0.004, a + hgt - 0.004, zd - 0.045, zd, 0.006)
-        w = (u1 - u0) / cols
-        for k in range(cols):
-            c = u0 + k * w
-            if i == n - 1:
-                for q in ((c + 0.09, c + 0.12, a + 0.11, a + hgt - 0.11), (c + w - 0.12, c + w - 0.09, a + 0.11, a + hgt - 0.11), (c + 0.09, c + w - 0.09, a + hgt - 0.11, a + hgt - 0.08), (c + 0.09, c + w - 0.09, a + 0.08, a + 0.11), (c + w / 2 - 0.01, c + w / 2 + 0.01, a + 0.11, a + hgt - 0.11)):
-                    box("vinyl", *q, zd, zd + 0.016, 0.003)
-                box("glass", c + 0.12, c + w - 0.12, a + 0.11, a + hgt - 0.11, zd, zd + 0.006)
-            else:
-                for j in range(2):
-                    e = c + 0.07 + j * (w - 0.05) / 2
-                    f = e + (w - 0.05) / 2 - 0.09
-                    box("vinyl", e, f, a + 0.09, a + hgt - 0.09, zd - 0.01, zd + 0.014, 0.012, 1)
-    box("black_plastic", u0, u1, y1 - 0.012, y1 + 0.001, zd - 0.04, zd - 0.004)
-    box("black_plastic", u0, u1, y0 - 0.0, y0 + 0.022, zd - 0.04, zd - 0.004)
-    box("black_metal", (u0 + u1) / 2 - 0.09, (u0 + u1) / 2 + 0.09, y0 + 0.16, y0 + 0.185, zd + 0.012, zd + 0.035, 0.006)
-    for i in range(1, n):  # hinges inside
-        for k in range(cols + 1):
-            x = min(max(u0 + k * (u1 - u0) / cols, u0 + 0.05), u1 - 0.05)
-            box("galvanized", x - 0.03, x + 0.03, y0 + 0.02 + i * hgt - 0.05, y0 + 0.02 + i * hgt + 0.05, zd - 0.06, zd - 0.043, 0.003)
-    # tracks
-    use("part_garage_door_springs")
-    for x in (u0 - 0.05, u1 + 0.05):
-        tube("galvanized", [(x, y0, z - 0.2), (x, y1 - 0.02, z - 0.2), (x, y1 + 0.20, z - 0.45), (x, y1 + 0.20, 1.6)], 0, shape=(0.03, 0.055), bend=0.2, n=5)
-        box("galvanized", x - 0.015, x + 0.015, y1 + 0.20, GE - 0.1, 1.62, 1.66)
-        lathe("galvanized", [(0.012, 0), (0.07, 0.005), (0.055, 0.02), (0.055, 0.045), (0.07, 0.06), (0.012, 0.065)], (x - 0.03, y1 + 0.24, z - 0.27), "x", 20)
-    cyl("steel", (u0 - 0.1, y1 + 0.24, z - 0.27), 0.012, u1 - u0 + 0.2, "x", 10)
-    for x0 in (u0 + 0.25, (u0 + u1) / 2 + 0.12):
-        L, N = 1.05, 34
-        prof = []
-        for i in range(N * 2 + 1):
-            prof.append((0.034 if i % 2 else 0.026, i * L / (N * 2)))
-        lathe("black_metal", prof, (x0, y1 + 0.24, z - 0.27), "x", 14)
-    box("galvanized", (u0 + u1) / 2 - 0.03, (u0 + u1) / 2 + 0.03, y1 + 0.14, y1 + 0.36, z - 0.28, z - 0.16, 0.004)
-    for x in (u0 - 0.03, u1 + 0.03):
-        tube("steel", [(x, y0 + 0.1, z - 0.27), (x, y1 + 0.24, z - 0.27)], 0.004, 6)
-
-    use("part_garage_door_opener")
-    cx, y = (u0 + u1) / 2, GE - 0.42
-    box("dark_grey", cx - 0.16, cx + 0.16, y, y + 0.17, 0.35, 0.80, 0.03, 3)
-    box("lamp", cx - 0.13, cx + 0.13, y - 0.03, y + 0.03, 0.27, 0.36, 0.02)
-    box("lamp", cx - 0.13, cx + 0.13, y - 0.03, y + 0.03, 0.79, 0.88, 0.02)
-    box("steel", cx - 0.02, cx + 0.02, y + 0.10, y + 0.14, 0.8, z - 0.18, 0.003)
-    box("black_metal", cx - 0.05, cx + 0.05, y + 0.07, y + 0.10, 3.2, 3.4, 0.005)
-    tube("steel", [(cx, y + 0.08, 3.3), (cx, y1 - 0.35, zd - 0.05)], 0.012, 8)
-    tube("red_paint", [(cx + 0.03, y + 0.07, 3.28), (cx + 0.03, y - 0.22, 3.28)], 0.004, 6)
-    cyl("red_paint", (cx - 0.0, y - 0.24, 3.28), 0.012, 0.07, "x", 10, 0.003)
-    for dx in (-0.14, 0.14):
-        for zz in (0.42, 0.73):
-            box("galvanized", cx + dx - 0.012, cx + dx + 0.012, y + 0.15, GE - 0.11, zz - 0.003, zz + 0.003)
-
 
 def grounds():
     use("body_lawn")
-    x0, x1, z0, z1 = -8.2, 7.2, -6.6, 7.6
+    flip = lambda a, b, c, d: (2 * X0 - b, 2 * X0 - a, c, d)
+    both = lambda areas: areas + [flip(*r) for r in areas]
+    x1, z0, z1 = 5.9, -6.6, 7.6
+    x0 = 2 * X0 - x1
     box("dirt", x0, x1, -0.32, -0.02, z0, z1, 0.02)
-    dw = (2.3, 6.1, ZG, z1)
-    for a, b, p, q in rects(x0, x1, z0, z1, [dw, (X0 + 0.1, X2 - 0.1, ZB + 0.1, ZF), (-2.7, -1.3, 5.6, z1), (-1.3, 2.3, 6.5, 7.5)]):
+    px, pz = (2.3, 5.0), 0.5  # parking pad
+    for a, b, p, q in rects(x0, x1, z0, z1, both([(*px, pz, z1), (X0, X1 - 0.1, ZB + 0.1, ZF), (-2.7, -1.3, 5.6, z1), (-1.3, 2.3, 6.5, 7.5)])):
         box("grass", a, b, -0.02, 0.0, p, q)
     use("body_grass_blades")
     rnd = random.Random(4)
     tris = []
-    blocked = [(2.25, 6.15, ZG - 1.2, z1), (X0 - 0.75, X2 + 0.1, ZB - 2.7, ZF + 1.0), (-3.8, 2.3, 3, 5.75), (-2.75, -1.25, 5, z1), (-1.35, 2.3, 6.45, 7.55), (-7.9, X0, -3.2, -1.2)]
-    while len(tris) < 10000:
+    blocked = both([(px[0] - 0.05, px[1] + 0.05, pz - 0.05, z1), (X0, X1 + 0.1, ZB - 2.7, ZF + 1.0), (-3.8, 2.0, 3, 6.05), (-2.75, -1.25, 5, z1), (-1.35, 2.3, 6.45, 7.55), (X1, 3.3, -2.75, -1.65)])
+    while len(tris) < 13000:
         x, z = rnd.uniform(x0 + 0.02, x1 - 0.02), rnd.uniform(z0 + 0.02, z1 - 0.02)
         if any(a < x < b and c < z < d for a, b, c, d in blocked):
             continue
@@ -609,12 +505,15 @@ def grounds():
         tris.append([(x - c, -0.004, z - s), (x + c, -0.004, z + s), (x + lx, h, z + lz)])
     triangles("grass", tris)
 
+
+def approach():
+    """Driveway, walkway, beds, foundation, porch and deck of one home."""
     use("part_driveway")
-    n = 3
-    d = (z1 - ZG) / n
+    a, b, c, d = 2.3, 5.0, 0.5, 7.6
+    n, m = 4, (a + b) / 2
     for i in range(n):
-        for a, b in ((2.3, 4.19), (4.21, 6.1)):
-            box("concrete", a, b, -0.05, 0.05 - i * 0.012, ZG + i * d + 0.006, ZG + (i + 1) * d - 0.006, 0.008)
+        for p, q in ((a, m - 0.01), (m + 0.01, b)):
+            box("concrete", p, q, -0.05, 0.03, c + i * (d - c) / n + 0.006, c + (i + 1) * (d - c) / n - 0.006, 0.008)
     use("part_walkway")
     for i in range(3):
         box("concrete", -1.3 + i * 1.2 + 0.006, -1.3 + (i + 1) * 1.2 - 0.006, -0.05, 0.03, 6.5, 7.5, 0.008)
@@ -632,14 +531,8 @@ def grounds():
     box("block", X0 + 0.01, X0 + t, -0.05, F1 - 0.02, ZB + 0.01, ZF - t)
     box("block", X1 - t, X1 - 0.01, -0.05, F1 - 0.02, ZB + 0.01, ZF - t)
     box("block", X0 + t, X1 - t, -0.05, F1 - 0.036, ZB + 0.01, ZB + t)
-    for a, b, p, q in ((X2 - t, X2 - 0.01, ZB + 0.01, ZG - 0.01), (X1, X2 - t, ZB + 0.01, ZB + t), (X1, 2.65, ZG - t, ZG - 0.01), (5.75, X2 - t, ZG - t, ZG - 0.01)):
-        box("block", a, b, -0.05, 0.25 if b != X2 - t or p == ZG - t else 0.07, p, q)
     for x in (-5.6, -4.3):  # crawl-space vents
         louver("z", ZF - 0.01, 1, x - 0.2, x + 0.2, 0.17, 0.34)
-    use("part_foundation/cover_back_foundation")
-    box("block", X1, X2 - 0.01, 0.085, 0.25, ZB + 0.01, ZB + 0.05)
-    use("part_garage_floor")
-    box("slab", X1, X2 - t, 0.0, 0.08, ZB + 0.02, ZG - 0.02)
 
     # porch and steps
     use("part_porch")
@@ -685,27 +578,11 @@ def grounds():
     for x in (-4.7, -3.04):
         box("deck", x, x + 0.04, -0.02, 0.20, -6.48, -6.25)
 
-    # chimney
-    use("part_chimney")
-    a, b = -7.1, X0 - 0.035
-    box("brick", a, b, -0.05, 2.9, -0.95, 1.05)
-    hexa("brick", [(a, 2.9, -0.95), (b, 2.9, -0.95), (b, 2.9, 1.05), (a, 2.9, 1.05)], [(a, 3.5, -0.45), (b, 3.5, -0.45), (b, 3.5, 0.55), (a, 3.5, 0.55)])
-    box("brick", a, b, 3.5, 8.75, -0.45, 0.55)
-    box("brick", a - 0.04, b + 0.04, 8.45, 8.6, -0.49, 0.59)
-    box("brick", a - 0.07, b + 0.07, 8.6, 8.75, -0.52, 0.62)
-    box("concrete", a - 0.1, b + 0.1, 8.75, 8.83, -0.55, 0.65, 0.015)
-    lathe("brick", [(0.15, 0), (0.13, 0.28), (0.10, 0.28), (0.10, 0.05)], ((a + b) / 2, 8.83, 0.05), seg=24)
-    for i in range(8):
-        t = i * math.pi / 4
-        cyl("black_metal", ((a + b) / 2 + 0.115 * math.cos(t), 9.1, 0.05 + 0.115 * math.sin(t)), 0.006, 0.16, seg=6)
-    lathe("black_metal", [(0.20, 0), (0.19, 0.02), (0.0, 0.08)], ((a + b) / 2, 9.25, 0.05), seg=24)
-    box("galvanized", a - 0.01, b + 0.0, 5.55, 5.57, -0.47, 0.57)
-
 
 def outdoors():
-    # air conditioner condenser, left side at the back
+    # air conditioner condenser, right side at the back
     use("part_ac_condenser")
-    cx, cz, w, h = -7.35, -2.2, 0.74, 0.78
+    cx, cz, w, h = 2.75, -2.2, 0.74, 0.78
     box("concrete", cx - 0.47, cx + 0.47, -0.02, 0.07, cz - 0.47, cz + 0.47, 0.012)
     y = 0.09
     k = w / 2
@@ -738,18 +615,18 @@ def outdoors():
         tube("black_metal", [(cx + 0.05 * math.cos(t), top + 0.048, cz + 0.05 * math.sin(t)), (cx + 0.312 * math.cos(t), top + 0.041, cz + 0.312 * math.sin(t))], 0.004, 6)
     box("white_plastic", cx + 0.05, cx + 0.19, y + 0.60, y + 0.68, cz - k - 0.001, cz - k + 0.01)
     # line set and disconnect box
-    tube("black_plastic", [(cx + k - 0.02, 0.22, cz + 0.15), (X0 - 0.14, 0.22, cz + 0.15), (X0 - 0.14, 0.75, cz + 0.15), (X0 + 0.02, 0.75, cz + 0.15)], 0.021, 12, 0.08)
-    tube("copper", [(cx + k - 0.02, 0.17, cz + 0.20), (X0 - 0.10, 0.17, cz + 0.20), (X0 - 0.10, 0.80, cz + 0.20), (X0 + 0.02, 0.80, cz + 0.20)], 0.007, 8, 0.06)
-    box("grey_paint", X0 - 0.13, X0 - 0.02, 1.2, 1.45, cz - 0.42, cz - 0.24, 0.008)
-    tube("dark_grey", [(X0 - 0.08, 1.2, cz - 0.33), (X0 - 0.08, 0.35, cz - 0.33), (cx + k - 0.03, 0.35, cz - 0.28)], 0.011, 10, 0.12)
+    tube("black_plastic", [(cx - k + 0.02, 0.22, cz + 0.15), (X1 + 0.14, 0.22, cz + 0.15), (X1 + 0.14, 0.75, cz + 0.15), (X1 - 0.02, 0.75, cz + 0.15)], 0.021, 12, 0.08)
+    tube("copper", [(cx - k + 0.02, 0.17, cz + 0.20), (X1 + 0.10, 0.17, cz + 0.20), (X1 + 0.10, 0.80, cz + 0.20), (X1 - 0.02, 0.80, cz + 0.20)], 0.007, 8, 0.06)
+    box("grey_paint", X1 + 0.02, X1 + 0.13, 1.2, 1.45, cz - 0.42, cz - 0.24, 0.008)
+    tube("dark_grey", [(X1 + 0.08, 1.2, cz - 0.33), (X1 + 0.08, 0.35, cz - 0.33), (cx - k + 0.03, 0.35, cz - 0.28)], 0.011, 10, 0.12)
 
     # electric meter, right wall
     use("body_meter")
-    x = X2 + 0.03
-    box("grey_paint", x, x + 0.11, 1.25, 1.75, -2.2, -1.88, 0.01)
-    lathe("grey_paint", [(0.105, 0), (0.105, 0.03), (0.09, 0.035)], (x + 0.11, 1.58, -2.04), "x", 28)
-    lathe("glass", [(0.088, 0), (0.085, 0.07), (0.06, 0.095), (0, 0.10)], (x + 0.13, 1.58, -2.04), "x", 28)
-    tube("grey_paint", [(x + 0.055, 1.25, -2.04), (x + 0.055, 0.0, -2.04)], 0.03, 14)
+    x = X1 + 0.03
+    box("grey_paint", x, x + 0.11, 1.25, 1.75, 0.40, 0.72, 0.01)
+    lathe("grey_paint", [(0.105, 0), (0.105, 0.03), (0.09, 0.035)], (x + 0.11, 1.58, 0.56), "x", 28)
+    lathe("glass", [(0.088, 0), (0.085, 0.07), (0.06, 0.095), (0, 0.10)], (x + 0.13, 1.58, 0.56), "x", 28)
+    tube("grey_paint", [(x + 0.055, 1.25, 0.56), (x + 0.055, 0.0, 0.56)], 0.03, 14)
 
     # hose tap on the front of the house
     use("part_outdoor_faucet")
@@ -762,8 +639,7 @@ def outdoors():
 
     # exterior lights
     use("part_exterior_lights")
-    for x, y, z in ((-1.2, F1 + 1.75, ZF), (2.33, 2.0, ZG), (6.08, 2.0, ZG)):
-        lantern(x, y, z + 0.03)
+    lantern(-1.2, F1 + 1.75, ZF + 0.03)
     use("part_doorbell")
     box("black_plastic", -1.34, -1.29, F1 + 1.05, F1 + 1.2, ZF + 0.045, ZF + 0.07, 0.01)
     cyl("lamp", (-1.315, F1 + 1.09, ZF + 0.07), 0.013, 0.003, "z", 20)
@@ -887,7 +763,7 @@ def utility():
     for x in (a + 0.08, a + 0.19, a + 0.30):
         tube("galvanized", [(x, y1, z - 0.025), (x, C1, z - 0.025)], 0.011, 10)
 
-    # main water shutoff, on the garage-side wall
+    # main water shutoff, on the outside wall
     use("part_main_water_shutoff")
     x, zz = X1 - WT - 0.06, -1.9
     tube("copper", [(x, F1, zz), (x, F1 + 1.15, zz), (x, F1 + 1.15, zz + 0.6), (x, C1, zz + 0.6)], 0.014, 12, 0.03)
@@ -958,9 +834,15 @@ def rooms(models):
     for yy, zz, xx in ((F1 + 1.2, -2.0, x), (F2 + 1.2, -2.4, P2 - 0.055)):
         box("white_plastic", xx - 0.006, xx, yy - 0.057, yy + 0.057, zz - 0.035, zz + 0.035, 0.003)
         box("white_plastic", xx - 0.011, xx - 0.004, yy - 0.033, yy + 0.033, zz - 0.016, zz + 0.016, 0.003)
-    fireplace()
-
     use("body_living")
+    x = X0 + WT
+    box("doorwood", x + 0.02, x + 0.44, F1 + 0.12, F1 + 0.52, -0.85, 1.05, 0.008)
+    for z in (-0.78, 0.93):
+        box("black_metal", x + 0.06, x + 0.40, F1, F1 + 0.12, z, z + 0.05, 0.004)
+    for z in (-0.22, 0.42):
+        box("black_metal", x + 0.435, x + 0.442, F1 + 0.14, F1 + 0.50, z - 0.003, z + 0.003)
+    box("black_plastic", x + 0.02, x + 0.06, F1 + 0.95, F1 + 1.72, -0.58, 0.78, 0.008)
+    box("glass", x + 0.06, x + 0.063, F1 + 0.965, F1 + 1.705, -0.565, 0.765)
     box("fabric", -5.5, -3.1, F1, F1 + 0.010, -1.5, 1.7, 0.003)
     box("rug", -5.4, -3.2, F1, F1 + 0.012, -1.4, 1.6)
     use("body_bedroom")
@@ -968,61 +850,30 @@ def rooms(models):
 
     bathroom()
 
-    # garage
+    # on the utility room partition
     use("part_fire_extinguisher")
-    x, zz = X1 + 0.013, -1.6
-    c = (x + 0.10, 1.05, zz)
+    x, y, zz = P1 + 0.055, F1 - 0.08, -2.4
+    c = (x + 0.10, y + 1.05, zz)
     lathe("red_paint", [(0.0, 0), (0.06, 0.0), (0.07, 0.012), (0.07, 0.33), (0.055, 0.375), (0.022, 0.40), (0.022, 0.42)], c, seg=28)
-    box("white_plastic", c[0] + 0.05, c[0] + 0.071, 1.15, 1.30, zz - 0.035, zz + 0.035)
-    cyl("black_metal", (c[0], 1.46, zz), 0.02, 0.05, seg=14)
-    box("black_metal", c[0] - 0.012, c[0] + 0.012, 1.505, 1.52, zz - 0.13, zz + 0.03, 0.004)
-    box("black_metal", c[0] - 0.012, c[0] + 0.012, 1.55, 1.565, zz - 0.15, zz + 0.03, 0.004)
-    cyl("brass", (c[0] + 0.02, 1.485, zz), 0.016, 0.014, "x", 16)
-    tube("black_plastic", [(c[0], 1.48, zz + 0.02), (c[0], 1.48, zz + 0.10), (c[0], 1.15, zz + 0.09)], 0.011, 10, 0.05)
-    box("steel", x, x + 0.03, 1.0, 1.42, zz - 0.02, zz + 0.02, 0.003)
-    use("body_garage")
-    gx = X2 - WT
-    for i, yy in enumerate((0.45, 1.0, 1.55, 2.1)):
-        box("lumber", gx - 0.45, gx - 0.01, yy, yy + 0.03, -3.0, -0.8, 0.004)
-    for zz in (-3.0, -0.84):
-        for xx in (gx - 0.45, gx - 0.05):
-            box("black_metal", xx, xx + 0.04, 0.08, 2.2, zz, zz + 0.04)
+    box("white_plastic", c[0] + 0.05, c[0] + 0.071, y + 1.15, y + 1.30, zz - 0.035, zz + 0.035)
+    cyl("black_metal", (c[0], y + 1.46, zz), 0.02, 0.05, seg=14)
+    box("black_metal", c[0] - 0.012, c[0] + 0.012, y + 1.505, y + 1.52, zz - 0.13, zz + 0.03, 0.004)
+    box("black_metal", c[0] - 0.012, c[0] + 0.012, y + 1.55, y + 1.565, zz - 0.15, zz + 0.03, 0.004)
+    cyl("brass", (c[0] + 0.02, y + 1.485, zz), 0.016, 0.014, "x", 16)
+    tube("black_plastic", [(c[0], y + 1.48, zz + 0.02), (c[0], y + 1.48, zz + 0.10), (c[0], y + 1.15, zz + 0.09)], 0.011, 10, 0.05)
+    box("steel", x, x + 0.03, y + 1.0, y + 1.42, zz - 0.02, zz + 0.02, 0.003)
 
     I = lambda *a, **k: import_model(models, *a, **k)
     I("ceiling_fan", "part_ceiling_fan", (-4.0, C1, -0.9), 20, ratio=0.45, anchor="ceiling")
     I("sofa_02", "body_sofa", (-3.1, F1 + 0.012, 0.1), -90, 1.08)
     I("modern_coffee_table_01", "body_coffee_table", (-4.45, F1 + 0.012, 0.1), 0, 0.9, ratio=0.5)
     I("modern_arm_chair_01", "body_arm_chair", (-5.35, F1, 2.2), 150, 0.95, ratio=0.4)
-    I("cardboard_box_01", "body_box_1", (gx - 0.24, 0.48, -2.5), 90, 1.0, ratio=0.06, tex=256)
-    I("cardboard_box_01", "body_box_2", (gx - 0.24, 1.58, -1.4), 84, 0.95, ratio=0.06, tex=256)
-    I("metal_tool_chest", "body_tool_chest", (gx - 0.24, 1.03, -1.75), 90, 0.8, ratio=0.35)
     I("garden_hose_wall_mounted_01", "body_garden_hose", (-6.12, 0.46, ZF + 0.18), 0, 0.85, ratio=0.35, anchor="center")
     I("potted_plant_04", "body_plant_small", (-5.98, F2 + 0.6, 2.15), 0, 1.0, ratio=0.3, tex=256)
     spots = [(-5.75, 4.02, 1.75), (-5.05, 4.0, 1.6), (-4.35, 4.03, 1.75), (-0.75, 5.55, 1.55), (0.2, 5.6, 1.7), (1.15, 5.55, 1.6)]
+    spots += [(2 * X0 - x, z, s) for x, z, s in spots]
     for i, (x, z, s) in enumerate(spots):
-        I("shrub_04", f"body_shrub_{i + 1}", (x, 0.03, z), 47 * i, s * 1.35, ratio=0.13, tex=512, keep=None)
-
-
-def fireplace():
-    use("part_fireplace")
-    x = X0 + WT
-    a, b = -0.85, 0.95
-    m = (a + b) / 2
-    for z0, z1, y0, y1 in ((a, m - 0.45, F1, F1 + 1.15), (m + 0.45, b, F1, F1 + 1.15), (m - 0.45, m + 0.45, F1 + 0.75, F1 + 1.15)):
-        box("brick", x, x + 0.22, y0, y1, z0, z1)
-    box("brick", x - 0.0, x + 0.5, F1, F1 + 0.05, a - 0.05, b + 0.05, 0.006)
-    box("soot", x, x + 0.02, F1 + 0.05, F1 + 0.75, m - 0.45, m + 0.45)
-    box("trim", x, x + 0.30, F1 + 1.15, F1 + 1.22, a - 0.08, b + 0.08, 0.01)
-    box("trim", x, x + 0.25, F1 + 1.09, F1 + 1.15, a - 0.03, b + 0.03, 0.008)
-    # grate and logs
-    for i in range(5):
-        z = m - 0.24 + i * 0.12
-        tube("black_metal", [(x + 0.05, F1 + 0.13, z), (x + 0.24, F1 + 0.13, z), (x + 0.26, F1 + 0.2, z)], 0.008, 8, 0.02)
-    for dx, y, r, dz in ((0.09, 0.19, 0.05, 0), (0.19, 0.19, 0.055, 0.02), (0.14, 0.275, 0.048, -0.02)):
-        cyl("doorwood", (x + dx, F1 + y, m - 0.28 + dz), r, 0.56, "z", 12, 0.008)
-    # screen frame
-    for z0, z1, y0, y1 in ((m - 0.47, m - 0.44, F1 + 0.05, F1 + 0.77), (m + 0.44, m + 0.47, F1 + 0.05, F1 + 0.77), (m - 0.47, m + 0.47, F1 + 0.74, F1 + 0.77)):
-        box("black_metal", x + 0.215, x + 0.24, y0, y1, z0, z1, 0.004)
+        I("shrub_04", f"body_shrub_{i + 1}", (x, 0.03, z), 47 * i, s * 1.35, ratio=0.10, tex=512, keep=None)
 
 
 def bed():
@@ -1149,13 +1000,24 @@ def solid_head(x, y, z):
 
 
 def make(models):
+    kit.ORIGIN_X = X0  # the shared wall is the middle of the building
     materials()
     shell()
     roof()
     gutters()
     interior()
-    doors()
+    front_door()
+    patio_door()
     grounds()
+    approach()
     outdoors()
     utility()
     rooms(models)
+    with mirrored(X0, "body_neighbor", {"siding": "siding_neighbor", "doorwood": "blanket"}):
+        shell(own=False)
+        roof(own=False)
+        gutters()
+        front_door()
+        patio_door()
+        approach()
+        lantern(-1.2, F1 + 1.75, ZF + 0.03)

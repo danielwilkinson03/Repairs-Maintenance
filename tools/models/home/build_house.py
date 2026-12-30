@@ -30,7 +30,7 @@ print("TRIANGLES", sum(tris.values()), sorted(tris.items(), key=lambda t: -t[1])
 
 if AO:
     # One shared contact-shadow map on a second UV set, so rooms and eaves look grounded on a phone.
-    skip = ("body_grass_blades", "body_shrub", "body_box")
+    skip = ("body_grass_blades", "body_shrub")
     baked = [o for o in meshes if not o.name.startswith(skip)]
     for o in baked:
         lm = o.data.uv_layers.new(name="AO")

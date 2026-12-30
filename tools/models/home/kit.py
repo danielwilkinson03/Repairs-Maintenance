@@ -1,4 +1,5 @@
 """Small modelling kit on top of Blender (bpy). House space: x right, y up, z toward the street."""
+import contextlib
 import math
 import os
 
@@ -10,17 +11,32 @@ NODES = {}  # node path -> dict(verts, faces, mats, uvs)
 MATS = {}  # name -> (bpy material, texture size in metres, rotate uv)
 IMPORTED = {}  # model name -> first object made from it
 _cur = None
+_mirror = None  # (x of the mirror line, node, material swaps) while drawing the reflected home
 TEX = None
+ORIGIN_X = 0.0  # house x that becomes 0 in the file
 
 
 def use(path):
     """Following shapes go into this node, for example 'part_roof/cover_back_roof'."""
     global _cur
+    if _mirror:
+        path = _mirror[1]
     _cur = NODES.setdefault(path, dict(verts=[], faces=[], mats=[], uvs=[], names=[]))
 
 
+@contextlib.contextmanager
+def mirrored(x, node, swap):
+    """Shapes drawn inside are reflected about a vertical line and all go into one node."""
+    global _mirror
+    _mirror = (x, node, swap)
+    try:
+        yield
+    finally:
+        _mirror = None
+
+
 def to_b(p):
-    return Vector((p[0], -p[2], p[1]))
+    return Vector((p[0] - ORIGIN_X, -p[2], p[1]))
 
 
 def _image(name, data=False, optional=False):
@@ -84,14 +100,17 @@ def _emit(bm, mat, smooth=True, xf=None):
     bm.normal_update()
     base = len(_cur["verts"])
     bm.verts.index_update()
+    if _mirror:
+        mat = _mirror[2].get(mat, mat)
     _, size, turn = MATS[mat]
     for v in bm.verts:
-        _cur["verts"].append(to_b(v.co))
+        _cur["verts"].append(to_b((2 * _mirror[0] - v.co.x, v.co.y, v.co.z) if _mirror else v.co))
     for f in bm.faces:
-        # to_b is a rotation, so winding is unchanged
-        _cur["faces"].append([base + v.index for v in f.verts])
+        # to_b keeps the winding; a reflection reverses it
+        vs = list(reversed(f.verts)) if _mirror else list(f.verts)
+        _cur["faces"].append([base + v.index for v in vs])
         _cur["mats"].append(mat)
-        _cur["uvs"].append([_uv(v.co, f.normal, size, turn) for v in f.verts])
+        _cur["uvs"].append([_uv(v.co, f.normal, size, turn) for v in vs])
     bm.free()
 
 
