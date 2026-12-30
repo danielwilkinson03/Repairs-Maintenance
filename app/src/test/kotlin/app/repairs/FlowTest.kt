@@ -110,4 +110,41 @@ class FlowTest {
         compose.runOnIdle { surface.tap(Tapped.Nothing) }
         wait("Gray means nothing is logged yet.")
     }
+
+    @Test fun `a person with a very long name, and one dentist visit logged for both tasks`() {
+        val name = "Someone With A Very Long Made Up Name ".repeat(6).trim()
+        wait("Add a person")
+        tap("Add a person")
+        compose.onAllNodesWithText("Woman", substring = true).onFirst().performClick()
+        compose.onNode(hasSetTextAction()).performTextInput(name)
+        tap("Add")
+        wait("Gray means nothing is logged yet.")
+        compose.waitUntil(10_000) { surface.state.orbit != null }
+
+        compose.runOnIdle { surface.tap(Tapped.Part("teeth")) }
+        compose.waitUntilAtLeastOneExists(hasText("Log visit"), 10_000)
+        val repository = App.of(compose.activity).repository
+
+        // One appointment can cover both, so that booking it quiets the reminders for both.
+        compose.onAllNodesWithText("I booked it").onFirst().performClick()
+        wait("Same appointment for these too?")
+        compose.onNode(androidx.compose.ui.test.isToggleable()).performClick()
+        tap("Save")
+        compose.waitUntil(10_000) { kotlinx.coroutines.runBlocking { repository.everything().appointments.map { it.taskId }.toSet() == setOf("dental_checkup", "teeth_cleaning") } }
+        compose.waitUntilDoesNotExist(hasText("Same appointment for these too?"), 10_000)
+
+        compose.onAllNodesWithText("Log visit").onFirst().performClick()
+        wait("Done at the same time?")
+        // Leaving halfway: turning the phone must neither lose the form nor save anything.
+        compose.activityRule.scenario.recreate()
+        wait("Done at the same time?")
+        check(kotlinx.coroutines.runBlocking { repository.everything().entries.isEmpty() })
+
+        compose.onNode(androidx.compose.ui.test.isToggleable()).performClick()
+        tap("Save")
+        compose.waitUntil(10_000) { kotlinx.coroutines.runBlocking { repository.everything().entries.size == 2 } }
+        val saved = kotlinx.coroutines.runBlocking { repository.everything() }
+        check(saved.entries.map { it.taskId }.toSet() == setOf("dental_checkup", "teeth_cleaning"))
+        wait("Good")
+    }
 }

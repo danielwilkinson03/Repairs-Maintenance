@@ -1,0 +1,105 @@
+{
+  "id": "adult_man_2",
+  "name": "Man, short black hair",
+  "tracksMileage": false,
+  "parts": [
+    {
+      "id": "checkup",
+      "name": "General checkup",
+      "group": "Health visits"
+    },
+    {
+      "id": "teeth",
+      "name": "Teeth",
+      "group": "Health visits"
+    },
+    {
+      "id": "eyes",
+      "name": "Eyes",
+      "group": "Health visits"
+    },
+    {
+      "id": "hair",
+      "name": "Hair",
+      "group": "Grooming"
+    }
+  ],
+  "views": [
+    {
+      "id": "head",
+      "name": "Head",
+      "target": [
+        0.0,
+        1.695,
+        0.038
+      ],
+      "distance": 0.75,
+      "yaw": 15,
+      "pitch": 3
+    },
+    {
+      "id": "hair",
+      "name": "Hair",
+      "target": [
+        0.0,
+        1.694,
+        -0.007
+      ],
+      "distance": 0.85,
+      "yaw": 145,
+      "pitch": 12
+    },
+    {
+      "id": "eyes",
+      "name": "Eyes",
+      "target": [
+        0.0,
+        1.686,
+        0.104
+      ],
+      "distance": 0.3,
+      "yaw": 0,
+      "pitch": 0
+    },
+    {
+      "id": "teeth",
+      "name": "Teeth",
+      "target": [
+        0.0,
+        1.62,
+        0.109
+      ],
+      "distance": 0.26,
+      "yaw": 0,
+      "pitch": 0
+    },
+    {
+      "id": "checkup",
+      "name": "Upper body",
+      "target": [
+        0.0,
+        1.255,
+        0.004
+      ],
+      "distance": 1.5,
+      "yaw": 15,
+      "pitch": 3
+    }
+  ],
+  "credits": [
+    {
+      "title": "Microsoft Rocketbox avatar library, Male_Adult_12 (changed: posed, smoothed, new eyes and teeth, split into parts)",
+      "author": "Microsoft (originally Rocketbox Studios)",
+      "license": "MIT License\n\nCopyright (c) 2020 Microsoft\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+      "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "retrieved": "2026-12-30"
+    },
+    {
+      "title": "Eyes and teeth",
+      "author": "Made for this project",
+      "license": "Original work",
+      "url": "",
+      "retrieved": "2026-12-30"
+    }
+  ]
+}
