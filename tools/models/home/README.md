@@ -16,4 +16,4 @@ The last step takes about 4 minutes, mostly for contact shadows. Add `--no-ao` t
 
 After adding or renaming a part in `house.py`, change `model.json` to match.
 
-`check_visible.py <model folder>` confirms that every part with a camera view can really be seen in it. Run it after moving walls, parts or views.
+`check_visible.py <model folder>` confirms that every part can really be seen when the app moves in on it. Run it after moving walls, parts or views.

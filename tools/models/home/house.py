@@ -164,7 +164,7 @@ def shell(own=True):
     if own:
         wall("z", ZF, 1, X0, X1, lev, FRONT, "body_structure", IP)
         wall("z", ZB, -1, X0, X1, lev, BACK, B, BP)
-        wall("x", X0, -1, ZB + WT, ZF - WT, lev, [], "body_structure", IP)
+        wall("x", X0, -1, ZB, ZF - WT, lev, [], "body_structure", IP)  # stays whole when the back wall fades
         wall("x", X1, 1, ZB + WT, ZF - WT, lev, RIGHT, "body_structure", IP)
 
     # siding
@@ -527,8 +527,8 @@ def approach():
 
     use("part_foundation")
     t = 0.18
-    box("block", X0 + 0.01, X1, -0.05, F1 - 0.02, ZF - t, ZF - 0.01)
-    box("block", X0 + 0.01, X0 + t, -0.05, F1 - 0.02, ZB + 0.01, ZF - t)
+    box("block", X0, X1, -0.05, F1 - 0.02, ZF - t, ZF - 0.01)
+    box("block", X0, X0 + t, -0.05, F1 - 0.02, ZB + 0.01, ZF - t)
     box("block", X1 - t, X1 - 0.01, -0.05, F1 - 0.02, ZB + 0.01, ZF - t)
     box("block", X0 + t, X1 - t, -0.05, F1 - 0.036, ZB + 0.01, ZB + t)
     for x in (-5.6, -4.3):  # crawl-space vents

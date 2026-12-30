@@ -1,4 +1,6 @@
-"""Check that each part with a camera view can be seen in it, with the covers that hide it faded.
+"""Check that each part can be seen when the app moves in on it, with the covers that hide it faded.
+
+Parts without a camera view are checked from the angle the app works out for them, starting at its opening angle.
 
 Usage: python check_visible.py <model folder>
 Prints how wide and tall the visible area is on a 1280 x 1342 viewer. Fails if any part is under 12 pixels.
@@ -6,10 +8,14 @@ Prints how wide and tall the visible area is on a 1280 x 1342 viewer. Fails if a
 import json
 import math
 import sys
+from pathlib import Path
 
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "preview"))
+from preview import best_yaw, framing  # the same sums as the app
 
 W, H, FOV, STEP = 1280, 1342, math.radians(28), 4
 folder = sys.argv[1]
@@ -27,13 +33,29 @@ def owner(o):
 
 
 solids = [(o, owner(o)) for o in bpy.data.objects if o.type == "MESH"]
+
+
+def bounds(objects):
+    """Box in the model's own axes: lowest corner, then highest."""
+    c = [o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
+    c = [(p.x, p.z, -p.y) for p in c]
+    return [min(a) for a in zip(*c)] + [max(a) for a in zip(*c)]
+
+
+def guess(part):
+    """Same as ModelViewState.showPart for a part without a view."""
+    box, b = bounds(o for o, _ in solids), bounds(o for o, p in solids if p == part)
+    yaw, pitch = best_yaw(b, box, 35), 18
+    far = framing(box[:3], box[3:], W, H, yaw, pitch)[1]
+    target, near = framing(b[:3], b[3:], W, H, yaw, pitch)
+    return dict(id="(worked out)", target=target, distance=min(far, max(near * 2.2, far * 0.15)), yaw=yaw, pitch=pitch)
+
+
 bad = []
 for p in spec["parts"]:
     if "view" in p and p["view"] not in views:
         sys.exit(f"{p['id']} points to a view that does not exist: {p['view']}")
-    v = views.get(p.get("view", p["id"]))
-    if not v:
-        continue
+    v = views.get(p.get("view", p["id"])) or guess(p["id"])
     hidden = {f"cover_{c}" for c in p.get("hiddenBy", [])}
     verts, faces, who = [], [], []
     for o, part in solids:
