@@ -21,6 +21,7 @@ Native Android app. Target device: Pixel 9 Pro.
 - `core/`: plain Kotlin with no Android: due dates, colors, reminder rules, backup format, content checks.
 - `app/`: the Android app. `data/` saves records, `viewer/` draws models, `remind/` notifies, `ui/` is the screens.
 - `tools/preview/`: draws a model on a computer with the app's 3D engine. `preview.cpp` mirrors `viewer/ModelScene.kt`; change both together. After editing `app/src/main/materials/`, run `tools/preview/setup.sh --update-app`.
+- `tools/models/appliances/`: scripts that build the 3D models in `content/appliances/`. Read its README before changing a model.
 
 ## Rules
 - Every built-in service interval has a source and the date it was last checked.

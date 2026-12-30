@@ -1,0 +1,108 @@
+{
+  "id": "washer",
+  "name": "Washing machine",
+  "tracksMileage": false,
+  "parts": [
+    {
+      "id": "leveling_feet",
+      "name": "Leveling feet",
+      "group": "Cabinet"
+    },
+    {
+      "id": "drum",
+      "name": "Drum (tub)",
+      "group": "Wash",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "door_gasket",
+      "name": "Door seal (gasket)",
+      "group": "Wash",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "detergent_drawer",
+      "name": "Detergent drawer",
+      "group": "Wash"
+    },
+    {
+      "id": "drain_pump_filter",
+      "name": "Drain pump filter",
+      "group": "Drain",
+      "hiddenBy": [
+        "filter_door"
+      ]
+    },
+    {
+      "id": "inlet_hoses",
+      "name": "Hot and cold water hoses",
+      "group": "Back"
+    },
+    {
+      "id": "drain_hose",
+      "name": "Drain hose",
+      "group": "Back"
+    }
+  ],
+  "covers": [
+    {
+      "id": "door",
+      "name": "Door"
+    },
+    {
+      "id": "filter_door",
+      "name": "Pump filter door"
+    }
+  ],
+  "views": [
+    {
+      "id": "door",
+      "name": "Door and drum",
+      "target": [
+        0,
+        0.53,
+        0.35
+      ],
+      "distance": 1.0,
+      "yaw": 12,
+      "pitch": 8
+    },
+    {
+      "id": "filter",
+      "name": "Drain pump filter",
+      "target": [
+        0.225,
+        0.125,
+        0.37
+      ],
+      "distance": 0.55,
+      "yaw": 0,
+      "pitch": 14
+    },
+    {
+      "id": "back",
+      "name": "Hoses",
+      "target": [
+        0,
+        0.55,
+        -0.38
+      ],
+      "distance": 1.4,
+      "yaw": 180,
+      "pitch": 10
+    }
+  ],
+  "credits": [
+    {
+      "title": "Washing machine model and textures",
+      "author": "Made for this project",
+      "license": "Original work",
+      "url": "",
+      "retrieved": "2026-12-30"
+    }
+  ]
+}

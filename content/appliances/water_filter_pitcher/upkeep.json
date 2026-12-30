@@ -1,0 +1,21 @@
+{
+  "tasks": [
+    {
+      "id": "replace_filter",
+      "part": "filter",
+      "name": "Replace filter (long-life filters last longer, see the box)",
+      "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 2,
+          "unit": "months"
+        },
+        "source": {
+          "title": "Brita: Replacement Filters FAQ (standard filter)",
+          "url": "https://www.brita.com/support/faq/replacement-filters/",
+          "checked": "2026-12-30"
+        }
+      }
+    }
+  ]
+}
