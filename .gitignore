@@ -1,0 +1,14 @@
+# Private: never commit
+*.jks
+*.keystore
+keystore.properties
+local.properties
+.env
+.env.*
+
+# Generated
+.gradle/
+build/
+.idea/
+*.iml
+.DS_Store
