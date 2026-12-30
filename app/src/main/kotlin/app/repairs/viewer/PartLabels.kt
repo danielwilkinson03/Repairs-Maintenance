@@ -10,6 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +53,7 @@ fun PartLabels(
             val behind = (model.parts[p.id]?.center ?: return@filter false).minus(whole.center) dot orbit.outward
             p.id == selected || summaries[p.id]?.level?.needsAttention == true || behind > -whole.radius * 0.2f
         }
+    val place = remember(selected) { SelectedPlace() }
     Layout({
         showing.forEach { p ->
             val s = summaries.getValue(p.id)
@@ -79,8 +81,10 @@ fun PartLabels(
                 val at = model.parts[showing[i].id]?.let { orbit.project(it.center, limits.maxWidth, limits.maxHeight) } ?: return@forEachIndexed
                 if (at.first !in 0f..limits.maxWidth.toFloat() || at.second !in 0f..limits.maxHeight.toFloat()) return@forEachIndexed
                 if (showing[i].id == selected) {
+                    val middle = Offset(at.first, at.second)
                     val part = outline(model.parts.getValue(selected), orbit, limits.maxWidth, limits.maxHeight)
-                    val spot = spotBeside(part, Size(label.width.toFloat(), label.height.toFloat()), Rect(gap, top, limits.maxWidth - gap, bottom), gap)
+                    val area = Rect(gap, top, limits.maxWidth - gap, bottom)
+                    val spot = place.beside(part, middle, Size(label.width.toFloat(), label.height.toFloat()), area, gap)
                     label.place(spot.left.roundToInt(), spot.top.roundToInt())
                     return@forEachIndexed
                 }
@@ -98,26 +102,39 @@ fun PartLabels(
     }
 }
 
-/** The area a part covers on screen, a little generous because it's measured from the box around the part. */
-internal fun outline(part: Bounds, orbit: Orbit, width: Int, height: Int): Rect {
-    val points = part.corners().map { orbit.project(it, width, height) ?: return Rect(0f, 0f, width.toFloat(), height.toFloat()) }
+/**
+ * The area a part covers on screen, a little generous because it's measured from the box around the part.
+ * Null when the camera is so close that some of the part is behind it.
+ */
+internal fun outline(part: Bounds, orbit: Orbit, width: Int, height: Int): Rect? {
+    val points = part.corners().map { orbit.project(it, width, height) ?: return null }
     return Rect(points.minOf { it.first }, points.minOf { it.second }, points.maxOf { it.first }, points.maxOf { it.second })
 }
 
-/** Above the part, or else below, left or right of it. On its middle if it's too big to leave room beside it. */
-internal fun spotBeside(part: Rect, label: Size, area: Rect, gap: Float): Rect {
-    val middle = part.center - Offset(label.width / 2, label.height / 2)
-    fun onScreen(at: Offset) = Rect(
-        Offset(
-            at.x.coerceIn(area.left, maxOf(area.left, area.right - label.width)),
-            at.y.coerceIn(area.top, maxOf(area.top, area.bottom - label.height)),
-        ),
-        label,
-    )
-    return listOf(
-        Offset(middle.x, part.top - gap - label.height),
-        Offset(middle.x, part.bottom + gap),
-        Offset(part.left - gap - label.width, middle.y),
-        Offset(part.right + gap, middle.y),
-    ).map(::onScreen).firstOrNull { !it.overlaps(part) } ?: onScreen(middle)
+/** Where the selected part's label goes. Keeps to one side of the part while it fits, so it doesn't jump about as the model turns. */
+internal class SelectedPlace {
+    private var side = 0
+
+    /** Above the part, or else below, left or right of it. On its [middle] if it's too big to leave room beside it. */
+    fun beside(part: Rect?, middle: Offset, label: Size, area: Rect, gap: Float): Rect {
+        fun onScreen(x: Float, y: Float) = Rect(
+            Offset(
+                x.coerceIn(area.left, maxOf(area.left, area.right - label.width)),
+                y.coerceIn(area.top, maxOf(area.top, area.bottom - label.height)),
+            ),
+            label,
+        )
+        val x = middle.x - label.width / 2
+        val y = middle.y - label.height / 2
+        if (part == null) return onScreen(x, y)
+        val sides = listOf(
+            onScreen(x, part.top - gap - label.height),
+            onScreen(x, part.bottom + gap),
+            onScreen(part.left - gap - label.width, y),
+            onScreen(part.right + gap, y),
+        )
+        val best = (listOf(side) + sides.indices).firstOrNull { !sides[it].overlaps(part) } ?: return onScreen(x, y)
+        side = best
+        return sides[best]
+    }
 }
