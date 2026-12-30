@@ -51,6 +51,8 @@ data class TaskStatus(
     val needsMileage: Boolean,
     val appointment: Appointment?,
     val remind: Boolean,
+    /** Days of warning Daniel chose, or null for the standard. */
+    val warnSetting: Int?,
     val today: LocalDate,
 ) {
     val key: String get() = "${thing.id}/${task.id}"
@@ -191,7 +193,7 @@ object StatusEngine {
         }
         return TaskStatus(
             thing, template, task, plan, level, wear, last, history, dueDate, dueMiles, estimate,
-            needsMileage, appointment, setting?.remind ?: true, today,
+            needsMileage, appointment, setting?.remind ?: true, setting?.warnDays, today,
         )
     }
 

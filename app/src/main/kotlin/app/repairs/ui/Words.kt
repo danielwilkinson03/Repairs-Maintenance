@@ -1,0 +1,52 @@
+package app.repairs.ui
+
+import app.repairs.core.TaskStatus
+import app.repairs.core.withCommas
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+
+private val DATE = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)
+private val TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
+
+fun LocalDate.words(): String = format(DATE)
+fun LocalTime.words(): String = format(TIME)
+
+/** "in 3 days", "today", "5 months ago". Rounded down, so it never overstates. */
+fun relative(date: LocalDate, today: LocalDate): String {
+    val days = ChronoUnit.DAYS.between(today, date)
+    if (days == 0L) return "today"
+    if (days == 1L) return "tomorrow"
+    if (days == -1L) return "yesterday"
+    val (from, to) = if (days > 0) today to date else date to today
+    val n = ChronoUnit.DAYS.between(from, to)
+    val months = ChronoUnit.MONTHS.between(from, to)
+    val text = when {
+        n < 14 -> "$n days"
+        n < 60 || months < 2 -> "${n / 7} weeks"
+        months < 24 -> "$months months"
+        else -> "${months / 12} years"
+    }
+    return if (days > 0) "in $text" else "$text ago"
+}
+
+/** One line on when a task is due, in the words that matter most first. */
+fun dueText(s: TaskStatus): String {
+    val date = s.dueDate?.let { if (it < s.today) "Was due ${it.words()}" else "Due ${it.words()}" }
+    val miles = s.dueMiles?.let { target ->
+        val guess = s.estimatedDate?.takeIf { it > s.today }?.let { ", around ${it.words()}" }.orEmpty()
+        "at ${target.withCommas()} miles$guess"
+    }
+    return when {
+        date != null && miles != null -> "$date, or $miles"
+        date != null -> date
+        miles != null -> "Due $miles"
+        s.needsMileage -> "Add a mileage to see when it's due"
+        s.lastDone == null -> "Log the last time to start tracking"
+        else -> "Set how often to see when it's due"
+    }
+}
+
+fun plural(n: Int, one: String, many: String = one + "s") = if (n == 1) "1 $one" else "$n $many"

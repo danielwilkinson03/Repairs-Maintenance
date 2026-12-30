@@ -1,0 +1,146 @@
+package app.repairs.data
+
+import androidx.room.withTransaction
+import app.repairs.core.Action
+import app.repairs.core.Appointment
+import app.repairs.core.AppointmentStatus
+import app.repairs.core.Merge
+import app.repairs.core.MileageReading
+import app.repairs.core.Records
+import app.repairs.core.ReminderMark
+import app.repairs.core.ReminderStage
+import app.repairs.core.SavedRecord
+import app.repairs.core.ServiceEntry
+import app.repairs.core.TaskSetting
+import app.repairs.core.Thing
+import java.time.LocalDate
+import java.time.LocalTime
+import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.json.Json
+
+/** The only way records are read or changed: by the screens, the reminders, and any later sync. */
+class RecordsRepository(private val db: AppDatabase, private val now: () -> Long = System::currentTimeMillis) {
+    private val dao = db.records()
+
+    /** Everything not deleted, again after every change. */
+    val live: Flow<Records> = dao.watch().map { decode(it).live() }
+
+    /** Everything, including rows marked deleted. */
+    suspend fun everything(): Records = decode(dao.all())
+
+    suspend fun addThing(templateId: String, name: String): Thing =
+        Thing(newId(), templateId, name.trim(), now()).also { save(it) }
+
+    suspend fun renameThing(id: String, name: String) =
+        change { r -> r.things.filter { it.id == id }.map { it.copy(name = name.trim(), updatedAt = after(it)) } }
+
+    suspend fun deleteThing(id: String) =
+        change { r -> r.things.filter { it.id == id }.map { it.copy(deleted = true, updatedAt = after(it)) } }
+
+    /** Records finished work on one or more tasks, and closes any visit booked for them up to that day. */
+    suspend fun log(thingId: String, taskIds: Collection<String>, action: Action, date: LocalDate, miles: Int?, note: String) =
+        change { r ->
+            taskIds.map { ServiceEntry(newId(), thingId, it, action, date, miles, note.trim(), now()) } +
+                r.appointments.filter {
+                    it.thingId == thingId && it.taskId in taskIds && !it.deleted &&
+                        it.status == AppointmentStatus.BOOKED && it.date <= date
+                }.map { it.copy(status = AppointmentStatus.DONE, updatedAt = after(it)) }
+        }
+
+    suspend fun updateEntry(entry: ServiceEntry) =
+        change { r -> r.entries.filter { it.id == entry.id }.map { entry.copy(updatedAt = after(it)) } }
+
+    suspend fun deleteEntry(id: String) =
+        change { r -> r.entries.filter { it.id == id }.map { it.copy(deleted = true, updatedAt = after(it)) } }
+
+    suspend fun saveSetting(setting: TaskSetting) = change { r ->
+        val old = r.settings.firstOrNull { it.key == setting.key }
+        listOf(setting.copy(updatedAt = old?.let(::after) ?: now(), deleted = false))
+    }
+
+    /** Books a visit, replacing one already booked for the same task. */
+    suspend fun book(thingId: String, taskId: String, date: LocalDate, time: LocalTime?, outsideRef: String? = null) =
+        change { r ->
+            openVisits(r, thingId, taskId).map { it.copy(status = AppointmentStatus.CANCELLED, updatedAt = after(it)) } +
+                Appointment(newId(), thingId, taskId, date, time, AppointmentStatus.BOOKED, outsideRef, now())
+        }
+
+    suspend fun cancelVisit(thingId: String, taskId: String) = change { r ->
+        openVisits(r, thingId, taskId).map { it.copy(status = AppointmentStatus.CANCELLED, updatedAt = after(it)) }
+    }
+
+    suspend fun addMileage(thingId: String, date: LocalDate, miles: Int) =
+        save(MileageReading(newId(), thingId, date, miles, now()))
+
+    /** Takes in changes made elsewhere; the newest version of each row wins. Returns how many rows changed. */
+    suspend fun merge(incoming: Records): Int = change { Merge.changes(it, incoming).all() }
+
+    /** Brings back a backup. Nothing already on the phone is removed. Returns how many rows changed. */
+    suspend fun restore(backup: Records): Int = change { mine ->
+        val newest = mine.all().maxOfOrNull { it.updatedAt } ?: 0
+        Merge.restore(mine, backup, maxOf(now(), newest + 1)).all()
+    }
+
+    suspend fun marks(): Map<String, ReminderMark> = dao.marks().associate { row ->
+        row.key to ReminderMark(
+            row.key, row.stage?.let(ReminderStage::valueOf), row.sentOn?.let(LocalDate::parse), row.cycle,
+            row.snoozedUntil?.let(LocalDate::parse),
+        )
+    }
+
+    suspend fun saveMarks(marks: List<ReminderMark>) = dao.saveMarks(
+        marks.map { ReminderRow(it.key, it.stage?.name, it.sentOn?.toString(), it.cycle, it.snoozedUntil?.toString()) },
+    )
+
+    private fun openVisits(r: Records, thingId: String, taskId: String) = r.appointments.filter {
+        it.thingId == thingId && it.taskId == taskId && !it.deleted && it.status == AppointmentStatus.BOOKED
+    }
+
+    private suspend fun save(vararg records: SavedRecord) { change { records.toList() } }
+
+    private suspend fun change(edit: (Records) -> List<SavedRecord>): Int = db.withTransaction {
+        val rows = edit(everything()).map(::encode)
+        dao.save(rows)
+        rows.size
+    }
+
+    /** Later than the row it replaces, even if the phone's clock was set back. */
+    private fun after(old: SavedRecord) = maxOf(now(), old.updatedAt + 1)
+
+    private companion object {
+        val json = Json { ignoreUnknownKeys = true }
+        const val THING = "thing"
+        const val ENTRY = "entry"
+        const val SETTING = "setting"
+        const val APPOINTMENT = "appointment"
+        const val MILEAGE = "mileage"
+
+        fun newId() = UUID.randomUUID().toString()
+
+        fun encode(r: SavedRecord): RecordRow {
+            val (kind, body) = when (r) {
+                is Thing -> THING to json.encodeToString(Thing.serializer(), r)
+                is ServiceEntry -> ENTRY to json.encodeToString(ServiceEntry.serializer(), r)
+                is TaskSetting -> SETTING to json.encodeToString(TaskSetting.serializer(), r)
+                is Appointment -> APPOINTMENT to json.encodeToString(Appointment.serializer(), r)
+                is MileageReading -> MILEAGE to json.encodeToString(MileageReading.serializer(), r)
+            }
+            return RecordRow(kind, r.key, body, r.updatedAt, r.deleted)
+        }
+
+        fun decode(rows: List<RecordRow>): Records {
+            val byKind = rows.groupBy { it.kind }
+            fun <T> read(kind: String, s: KSerializer<T>) = byKind[kind].orEmpty().map { json.decodeFromString(s, it.body) }
+            return Records(
+                read(THING, Thing.serializer()),
+                read(ENTRY, ServiceEntry.serializer()),
+                read(SETTING, TaskSetting.serializer()),
+                read(APPOINTMENT, Appointment.serializer()),
+                read(MILEAGE, MileageReading.serializer()),
+            )
+        }
+    }
+}

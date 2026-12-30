@@ -4,7 +4,6 @@ kotlin = "2.4.0"
 ksp = "2.3.16"
 composeBom = "2026.12.00"
 activity = "1.13.1"
-navigation = "2.10.2"
 lifecycle = "2.11.1"
 room = "2.8.5"
 work = "2.12.0"
@@ -20,7 +19,6 @@ roborazzi = "1.85.0"
 androidx-core = { module = "androidx.core:core-ktx", version.ref = "core" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidx-lifecycle-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
-androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
 androidx-work = { module = "androidx.work:work-runtime", version.ref = "work" }
 androidx-work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }

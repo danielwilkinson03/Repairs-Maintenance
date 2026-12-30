@@ -117,7 +117,7 @@ def main():
     for i, p in enumerate(parts):
         if o.status or p == o.select:
             c = linear(rgb(i / max(1, len(parts) - 1)))
-            base.append(f"coat {p} {c[0]} {c[1]} {c[2]} 0.45 {int(p == o.select)}")
+            base.append(f"coat {p} {c[0]} {c[1]} {c[2]} 0.58 {int(p == o.select)}")
 
     box = bounds["__model__"]
     yaw, pitch = o.yaw, o.pitch

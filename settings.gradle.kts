@@ -15,4 +15,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "repairs-maintenance"
-include(":core")
+include(":core", ":app")
