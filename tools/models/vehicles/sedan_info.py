@@ -97,46 +97,93 @@ SHOP = {
 }
 
 
+def every(count, unit="months", miles=None):
+    return {**({"every": {"count": count, "unit": unit}} if count else {}), **({"miles": miles} if miles else {})}
+
+
+def says(title, url, interval, checked="2026-12-30"):
+    return {**interval, "source": {"title": title, "url": url, "checked": checked}}
+
+
+# Advice that holds for cars in general. Where a source gives a range, the shorter end is used.
+# Left without an interval because it depends on the exact car (its manual decides) or no source was found: oil and
+# other fluid changes, filters, spark plugs, belts, water pump, fuel filter, and wear parts replaced on condition.
+NHTSA_TIRES = ("NHTSA: Tire Safety Ratings and Awareness", "https://www.nhtsa.gov/vehicle-safety/tires")
+AAA_LIST = ("AAA: Time-Stamped Car Maintenance Checklist", "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist")
+AAA_TIPS = ("AAA: 10 Car Maintenance Tips to Help Prevent Major Repairs",
+            "https://www.aaa.com/autorepair/articles/10-car-maintenance-tips-to-help-prevent-major-repairs")
+SUGGESTED = {
+    "tire_check": says(*NHTSA_TIRES, every(1)),  # pressure of all tires and the spare, and tread, at least monthly
+    "tire_rotation": says(*NHTSA_TIRES, every(None, miles=5000)),  # 5,000 to 8,000 miles
+    "monthly": says(*AAA_LIST, every(1)),  # fluid levels and lights
+    "yearly": says(*AAA_LIST, every(12, miles=12000)),  # brakes, suspension, steering, alignment; 12,000 to 15,000 miles
+    "belts_hoses": says(*AAA_TIPS, every(6)),  # twice a year
+    "battery_test": says(*AAA_TIPS, every(6)),  # twice a year
+    "battery": says(*AAA_TIPS, every(5, "years")),  # about every five years
+    "air_filter": says(*AAA_TIPS, every(None, miles=7500)),  # inspect about every 7,500 miles
+    "wipers": says("Car Care Council: Vehicle Systems Overview", "https://carcare.org/car-care-resource/vehicle-systems-overview",
+                   every(6)),  # check and change about every six months
+    "exhaust": says("CDC: Carbon Monoxide Poisoning Basics", "https://www.cdc.gov/carbon-monoxide/about/index.html",
+                    every(12)),  # have a mechanic check it every year
+    "recalls": says("NHTSA: Vehicle Safety Recalls Week", "https://www.nhtsa.gov/recalls/vehicle-safety-recalls-week",
+                    every(6)),  # at least twice a year
+}
+
+
 def upkeep():
-    """What to track on each part. No intervals: each needs a reliable source first (see docs/MODELS.md)."""
+    """What to track on each part. Only sourced intervals are filled in (see docs/MODELS.md)."""
     tasks = []
 
-    def task(id, part, name, action, batch=None, pro=None):
+    def task(id, part, name, action, batch=None, pro=None, due=None):
         tasks.append({"id": id, "part": part, "name": name, "action": action,
+                      **({"suggested": SUGGESTED[due]} if due else {}),
                       **({"batch": batch} if batch else {}), **({"professional": pro} if pro else {})})
     names = {p["id"]: p["name"] for p in PARTS}
     low = lambda part: names[part][0].lower() + names[part][1:]
     for s, _ in SIDES:
         task(f"replace_tire_{s}", f"tire_{s}", f"Replace {low('tire_' + s)}", "replace", "tires")
-        task(f"rotate_tire_{s}", f"tire_{s}", f"Rotate {low('tire_' + s)}", "service", "tire_rotation")
-        task(f"check_pressure_{s}", f"tire_{s}", f"Check {low('tire_' + s)} pressure", "inspect", "tire_pressure")
+        task(f"rotate_tire_{s}", f"tire_{s}", f"Rotate {low('tire_' + s)}", "service", "tire_rotation", due="tire_rotation")
+        task(f"check_pressure_{s}", f"tire_{s}", f"Check {low('tire_' + s)} pressure and tread", "inspect", "tire_pressure", due="tire_check")
+        for part in ("brake_pads", "brake_rotor"):
+            task(f"inspect_{part}_{s}", f"{part}_{s}", f"Check {low(f'{part}_{s}')}", "inspect", "brake_check", BRAKES, "yearly")
         task(f"replace_brake_pads_{s}", f"brake_pads_{s}", f"Replace {low('brake_pads_' + s)}", "replace", "brake_pads", BRAKES)
         task(f"replace_brake_rotor_{s}", f"brake_rotor_{s}", f"Replace {low('brake_rotor_' + s)}", "replace", "brake_discs", BRAKES)
-    task("inspect_spare_tire", "spare_tire", "Check spare tire pressure and condition", "inspect")
+    task("inspect_spare_tire", "spare_tire", "Check spare tire pressure and condition", "inspect", "tire_pressure", due="tire_check")
     task("change_engine_oil", "engine_oil", "Change engine oil", "replace", "oil_change", SHOP["lift"])
     task("replace_oil_filter", "oil_filter", "Replace oil filter", "replace", "oil_change", SHOP["lift"])
     task("replace_brake_fluid", "brake_fluid", "Replace brake fluid", "replace", None, BRAKES)
-    task("refill_washer_fluid", "washer_fluid", "Refill washer fluid", "service")
+    task("refill_washer_fluid", "washer_fluid", "Check and refill washer fluid", "service", "fluid_levels", due="monthly")
+    task("check_engine_oil_level", "engine_oil", "Check engine oil level", "inspect", "fluid_levels", due="monthly")
+    task("check_coolant_level", "coolant", "Check coolant level, with the engine off and cool", "inspect", "fluid_levels", due="monthly")
+    task("check_brake_fluid_level", "brake_fluid", "Check brake fluid level", "inspect", "fluid_levels", BRAKES, "monthly")
     task("replace_transmission_fluid", "transmission_fluid", "Replace transmission fluid", "replace", None, SHOP["lift"])
     task("replace_fuel_filter", "fuel_filter", "Replace fuel filter", "replace", None, SHOP["fuel"])
     for id in ("coolant", "engine_air_filter", "cabin_air_filter", "battery_12v", "spark_plugs", "drive_belt",
                "water_pump", "alternator", "radiator", "radiator_hoses"):
         task(f"replace_{id}", id, f"Replace {low(id)}", "replace",
-             pro=SHOP["electrical"] if id in ("battery_12v", "alternator") else None)
+             pro=SHOP["electrical"] if id in ("battery_12v", "alternator") else None,
+             due="battery" if id == "battery_12v" else None)
+    task("test_battery", "battery_12v", "Test 12-volt battery", "inspect", None, SHOP["electrical"], "battery_test")
+    task("inspect_engine_air_filter", "engine_air_filter", "Check engine air filter", "inspect", due="air_filter")
+    task("inspect_drive_belt", "drive_belt", "Check drive belt", "inspect", "belts_and_hoses", due="belts_hoses")
+    task("inspect_radiator_hoses", "radiator_hoses", "Check radiator hoses", "inspect", "belts_and_hoses", due="belts_hoses")
     task("replace_timing_belt", "timing_belt", "Replace timing belt", "replace", None, SHOP["timing_belt"])
     task("replace_ac_compressor", "ac_compressor", "Replace air conditioning compressor", "replace", None, SHOP["ac_compressor"])
     for s in ("left", "right"):
         task(f"replace_front_strut_{s}", f"front_strut_{s}", f"Replace {low('front_strut_' + s)}", "replace", "front_struts", SHOP["spring"])
         task(f"replace_rear_shock_{s}", f"rear_shock_{s}", f"Replace {low('rear_shock_' + s)}", "replace", "rear_shocks", SHOP["lift"])
-        for id, batch in (("front_suspension", "suspension_check"), ("rear_suspension", "suspension_check"), ("cv_axle", "axle_check")):
-            task(f"inspect_{id}_{s}", f"{id}_{s}", f"Check {low(f'{id}_{s}')}", "inspect", batch, SHOP["lift"])
+        for id in ("front_strut", "rear_shock", "front_suspension", "rear_suspension"):
+            task(f"inspect_{id}_{s}", f"{id}_{s}", f"Check {low(f'{id}_{s}')}", "inspect", "suspension_check", SHOP["lift"], "yearly")
+        task(f"inspect_cv_axle_{s}", f"cv_axle_{s}", f"Check {low('cv_axle_' + s)}", "inspect", "axle_check", SHOP["lift"])
+        for id in ("headlight", "taillight"):
+            task(f"check_{id}_{s}", f"{id}_{s}", f"Check {low(f'{id}_{s}')} works", "inspect", "light_check", due="monthly")
         task(f"replace_headlight_{s}", f"headlight_{s}", f"Replace {low('headlight_' + s)}", "replace", "headlights", SHOP["electrical"])
         task(f"replace_taillight_{s}", f"taillight_{s}", f"Replace {low('taillight_' + s)}", "replace", "taillights", SHOP["electrical"])
-        task(f"replace_wiper_{s}", f"wiper_{s}", f"Replace {low('wiper_' + s)}", "replace", "wipers")
-    task("align_wheels", "steering", "Align wheels", "service", None, SHOP["steering"])
-    task("inspect_exhaust", "exhaust", "Check exhaust and muffler", "inspect", None, SHOP["lift"])
+        task(f"replace_wiper_{s}", f"wiper_{s}", f"Replace {low('wiper_' + s)}", "replace", "wipers", due="wipers")
+    task("check_steering", "steering", "Check steering and wheel alignment", "inspect", "suspension_check", SHOP["steering"], "yearly")
+    task("inspect_exhaust", "exhaust", "Check exhaust and muffler", "inspect", None, SHOP["lift"], "exhaust")
     task("replace_catalytic_converter", "catalytic_converter", "Replace catalytic converter", "replace", None, SHOP["lift"])
-    task("inspect_airbags", "airbags", "Check for airbag recalls", "inspect", None, SHOP["airbags"])
+    task("inspect_airbags", "airbags", "Check for airbag recalls", "inspect", None, SHOP["airbags"], "recalls")
     task("inspect_seat_belts", "seat_belts", "Check seat belts for wear", "inspect", None, SHOP["seat_belts"])
     task("renew_registration", "license_plate", "Renew registration", "service")
     task("state_inspection", "license_plate", "Pass vehicle inspection", "inspect")

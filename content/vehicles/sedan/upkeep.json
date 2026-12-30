@@ -12,14 +12,73 @@
       "part": "tire_front_left",
       "name": "Rotate front left tire",
       "action": "service",
+      "suggested": {
+        "miles": 5000,
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "tire_rotation"
     },
     {
       "id": "check_pressure_front_left",
       "part": "tire_front_left",
-      "name": "Check front left tire pressure",
+      "name": "Check front left tire pressure and tread",
       "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "tire_pressure"
+    },
+    {
+      "id": "inspect_brake_pads_front_left",
+      "part": "brake_pads_front_left",
+      "name": "Check front left brake pads",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "inspect_brake_rotor_front_left",
+      "part": "brake_rotor_front_left",
+      "name": "Check front left brake disc",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
     },
     {
       "id": "replace_brake_pads_front_left",
@@ -49,14 +108,73 @@
       "part": "tire_front_right",
       "name": "Rotate front right tire",
       "action": "service",
+      "suggested": {
+        "miles": 5000,
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "tire_rotation"
     },
     {
       "id": "check_pressure_front_right",
       "part": "tire_front_right",
-      "name": "Check front right tire pressure",
+      "name": "Check front right tire pressure and tread",
       "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "tire_pressure"
+    },
+    {
+      "id": "inspect_brake_pads_front_right",
+      "part": "brake_pads_front_right",
+      "name": "Check front right brake pads",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "inspect_brake_rotor_front_right",
+      "part": "brake_rotor_front_right",
+      "name": "Check front right brake disc",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
     },
     {
       "id": "replace_brake_pads_front_right",
@@ -86,14 +204,73 @@
       "part": "tire_rear_left",
       "name": "Rotate rear left tire",
       "action": "service",
+      "suggested": {
+        "miles": 5000,
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "tire_rotation"
     },
     {
       "id": "check_pressure_rear_left",
       "part": "tire_rear_left",
-      "name": "Check rear left tire pressure",
+      "name": "Check rear left tire pressure and tread",
       "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "tire_pressure"
+    },
+    {
+      "id": "inspect_brake_pads_rear_left",
+      "part": "brake_pads_rear_left",
+      "name": "Check rear left brake pads",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "inspect_brake_rotor_rear_left",
+      "part": "brake_rotor_rear_left",
+      "name": "Check rear left brake disc",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
     },
     {
       "id": "replace_brake_pads_rear_left",
@@ -123,14 +300,73 @@
       "part": "tire_rear_right",
       "name": "Rotate rear right tire",
       "action": "service",
+      "suggested": {
+        "miles": 5000,
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "tire_rotation"
     },
     {
       "id": "check_pressure_rear_right",
       "part": "tire_rear_right",
-      "name": "Check rear right tire pressure",
+      "name": "Check rear right tire pressure and tread",
       "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "tire_pressure"
+    },
+    {
+      "id": "inspect_brake_pads_rear_right",
+      "part": "brake_pads_rear_right",
+      "name": "Check rear right brake pads",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "inspect_brake_rotor_rear_right",
+      "part": "brake_rotor_rear_right",
+      "name": "Check rear right brake disc",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
     },
     {
       "id": "replace_brake_pads_rear_right",
@@ -152,7 +388,19 @@
       "id": "inspect_spare_tire",
       "part": "spare_tire",
       "name": "Check spare tire pressure and condition",
-      "action": "inspect"
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "tire_pressure"
     },
     {
       "id": "change_engine_oil",
@@ -180,8 +428,75 @@
     {
       "id": "refill_washer_fluid",
       "part": "washer_fluid",
-      "name": "Refill washer fluid",
-      "action": "service"
+      "name": "Check and refill washer fluid",
+      "action": "service",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "fluid_levels"
+    },
+    {
+      "id": "check_engine_oil_level",
+      "part": "engine_oil",
+      "name": "Check engine oil level",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "fluid_levels"
+    },
+    {
+      "id": "check_coolant_level",
+      "part": "coolant",
+      "name": "Check coolant level, with the engine off and cool",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "fluid_levels"
+    },
+    {
+      "id": "check_brake_fluid_level",
+      "part": "brake_fluid",
+      "name": "Check brake fluid level",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "fluid_levels",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
     },
     {
       "id": "replace_transmission_fluid",
@@ -220,6 +535,17 @@
       "part": "battery_12v",
       "name": "Replace 12-volt battery",
       "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 5,
+          "unit": "years"
+        },
+        "source": {
+          "title": "AAA: 10 Car Maintenance Tips to Help Prevent Major Repairs",
+          "url": "https://www.aaa.com/autorepair/articles/10-car-maintenance-tips-to-help-prevent-major-repairs",
+          "checked": "2026-12-30"
+        }
+      },
       "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
     },
     {
@@ -260,6 +586,74 @@
       "action": "replace"
     },
     {
+      "id": "test_battery",
+      "part": "battery_12v",
+      "name": "Test 12-volt battery",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: 10 Car Maintenance Tips to Help Prevent Major Repairs",
+          "url": "https://www.aaa.com/autorepair/articles/10-car-maintenance-tips-to-help-prevent-major-repairs",
+          "checked": "2026-12-30"
+        }
+      },
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
+    },
+    {
+      "id": "inspect_engine_air_filter",
+      "part": "engine_air_filter",
+      "name": "Check engine air filter",
+      "action": "inspect",
+      "suggested": {
+        "miles": 7500,
+        "source": {
+          "title": "AAA: 10 Car Maintenance Tips to Help Prevent Major Repairs",
+          "url": "https://www.aaa.com/autorepair/articles/10-car-maintenance-tips-to-help-prevent-major-repairs",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "inspect_drive_belt",
+      "part": "drive_belt",
+      "name": "Check drive belt",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: 10 Car Maintenance Tips to Help Prevent Major Repairs",
+          "url": "https://www.aaa.com/autorepair/articles/10-car-maintenance-tips-to-help-prevent-major-repairs",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "belts_and_hoses"
+    },
+    {
+      "id": "inspect_radiator_hoses",
+      "part": "radiator_hoses",
+      "name": "Check radiator hoses",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: 10 Car Maintenance Tips to Help Prevent Major Repairs",
+          "url": "https://www.aaa.com/autorepair/articles/10-car-maintenance-tips-to-help-prevent-major-repairs",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "belts_and_hoses"
+    },
+    {
       "id": "replace_timing_belt",
       "part": "timing_belt",
       "name": "Replace timing belt",
@@ -290,10 +684,62 @@
       "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
     },
     {
+      "id": "inspect_front_strut_left",
+      "part": "front_strut_left",
+      "name": "Check left front strut",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_rear_shock_left",
+      "part": "rear_shock_left",
+      "name": "Check left rear shock absorber",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
       "id": "inspect_front_suspension_left",
       "part": "front_suspension_left",
       "name": "Check left front lower arm and ball joint",
       "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "suspension_check",
       "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
     },
@@ -302,6 +748,18 @@
       "part": "rear_suspension_left",
       "name": "Check left rear suspension arms",
       "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "suspension_check",
       "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
     },
@@ -312,6 +770,42 @@
       "action": "inspect",
       "batch": "axle_check",
       "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "check_headlight_left",
+      "part": "headlight_left",
+      "name": "Check left headlight works",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "light_check"
+    },
+    {
+      "id": "check_taillight_left",
+      "part": "taillight_left",
+      "name": "Check left taillight works",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "light_check"
     },
     {
       "id": "replace_headlight_left",
@@ -334,6 +828,17 @@
       "part": "wiper_left",
       "name": "Replace left wiper blade",
       "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "Car Care Council: Vehicle Systems Overview",
+          "url": "https://carcare.org/car-care-resource/vehicle-systems-overview",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "wipers"
     },
     {
@@ -353,10 +858,62 @@
       "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
     },
     {
+      "id": "inspect_front_strut_right",
+      "part": "front_strut_right",
+      "name": "Check right front strut",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_rear_shock_right",
+      "part": "rear_shock_right",
+      "name": "Check right rear shock absorber",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
       "id": "inspect_front_suspension_right",
       "part": "front_suspension_right",
       "name": "Check right front lower arm and ball joint",
       "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "suspension_check",
       "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
     },
@@ -365,6 +922,18 @@
       "part": "rear_suspension_right",
       "name": "Check right rear suspension arms",
       "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "suspension_check",
       "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
     },
@@ -375,6 +944,42 @@
       "action": "inspect",
       "batch": "axle_check",
       "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "check_headlight_right",
+      "part": "headlight_right",
+      "name": "Check right headlight works",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "light_check"
+    },
+    {
+      "id": "check_taillight_right",
+      "part": "taillight_right",
+      "name": "Check right taillight works",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "light_check"
     },
     {
       "id": "replace_headlight_right",
@@ -397,13 +1002,37 @@
       "part": "wiper_right",
       "name": "Replace right wiper blade",
       "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "Car Care Council: Vehicle Systems Overview",
+          "url": "https://carcare.org/car-care-resource/vehicle-systems-overview",
+          "checked": "2026-12-30"
+        }
+      },
       "batch": "wipers"
     },
     {
-      "id": "align_wheels",
+      "id": "check_steering",
       "part": "steering",
-      "name": "Align wheels",
-      "action": "service",
+      "name": "Check steering and wheel alignment",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
       "professional": "Alignment needs a shop's measuring equipment, and loose steering parts are dangerous."
     },
     {
@@ -411,6 +1040,17 @@
       "part": "exhaust",
       "name": "Check exhaust and muffler",
       "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "source": {
+          "title": "CDC: Carbon Monoxide Poisoning Basics",
+          "url": "https://www.cdc.gov/carbon-monoxide/about/index.html",
+          "checked": "2026-12-30"
+        }
+      },
       "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
     },
     {
@@ -425,6 +1065,17 @@
       "part": "airbags",
       "name": "Check for airbag recalls",
       "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "NHTSA: Vehicle Safety Recalls Week",
+          "url": "https://www.nhtsa.gov/recalls/vehicle-safety-recalls-week",
+          "checked": "2026-12-30"
+        }
+      },
       "professional": "An airbag can go off and injure you. Only a trained technician should work on it."
     },
     {
