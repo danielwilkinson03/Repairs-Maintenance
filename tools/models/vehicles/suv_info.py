@@ -40,17 +40,19 @@ VIEWS = [
     {"id": "cargo", "name": "Cargo area", "target": [0.0, 0.85, -1.8], "distance": 2.8, "yaw": 180, "pitch": 30},
 ]
 
-# Where the camera goes for each part: compass angle, height angle. Tires and wheels need none.
+# Where the camera goes for each part: compass angle, height angle. Tires need none.
 LOOK = {
     "engine_oil": (30, 50), "coolant": (60, 50), "intercooler_coolant": (40, 60), "brake_fluid": (330, 45), "washer_fluid": (40, 60),
     "transmission_fluid": (210, -50), "engine_air_filter": (320, 55), "oil_filter": (60, -30), "battery_12v": (320, 55),
-    "spark_plugs": (330, 55), "drive_belt": (330, 50), "water_pump": (330, -50), "alternator": (300, -50), "ac_compressor": (300, 60),
-    "radiator": (345, 65), "radiator_hoses": (30, 65), "front_strut_left": (120, 25), "front_strut_right": (240, 25),
+    "spark_plugs": (330, 55), "drive_belt": (330, 50), "water_pump": (315, -55), "alternator": (300, -50), "ac_compressor": (300, 60),
+    "radiator": (75, 80), "radiator_hoses": (30, 65), "front_strut_left": (135, 5), "front_strut_right": (225, 5),
     "rear_shock_left": (150, -25), "rear_shock_right": (210, -25), "front_suspension_left": (60, -50), "front_suspension_right": (300, -50),
     "rear_suspension_left": (120, -50), "rear_suspension_right": (240, -50), "cv_axle_left": (180, -40), "cv_axle_right": (180, -50),
     "steering": (0, -35), "exhaust": (120, -55), "catalytic_converter": (90, -50), "brake_lines": (120, -50), "fuel_lines": (240, -50),
     "airbags": (150, 25), "cabin_air_filter": (210, 45), "key_fob": (60, 50), "spare_tire": (180, 55), "seat_belts": (60, 25),
     "wiper_left": (20, 45), "wiper_right": (340, 45), "wiper_rear": (180, 30), "license_plate": (180, 10),
+    "brake_pads_front_left": (105, 12), "brake_pads_front_right": (255, 12), "brake_pads_rear_left": (75, 12), "brake_pads_rear_right": (285, 12),
+    "brake_rotor_front_left": (105, 12), "brake_rotor_front_right": (255, 12), "brake_rotor_rear_left": (75, 12), "brake_rotor_rear_right": (285, 12),
     "headlight_left": (40, 15), "headlight_right": (320, 15), "taillight_left": (140, 15), "taillight_right": (220, 15),
 }
 

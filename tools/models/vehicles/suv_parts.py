@@ -89,7 +89,7 @@ def bay(k, hood):
             rows.append([(s * 0.735, y, top), (s * 0.70, y, top - 0.008), (s * (inner + 0.02), y, 0.83), (s * inner, y, max(foot, 0.66)), (s * inner, y, foot)])
         k.sheet(b, "bay_paint", rows, 0.003)
         k.box(b, "bay_paint", (s * 0.605, -1.42, 0.45), (0.07, 1.0, 0.11), 0.012)
-        k.lathe(b, "bay_paint", (s * 0.575, AXLE_F + 0.03, 0.66), (0, 0, 1), [(0.115, 0), (0.105, 0.19), (0.085, 0.215), (0.045, 0.215)], 28, caps=False)
+        k.lathe(b, "bay_paint", (s * 0.575, AXLE_F + 0.03, 0.66), (0, 0, 1), [(0.111, 0.10), (0.105, 0.19), (0.085, 0.215), (0.045, 0.215)], 28, caps=False)
         for i in range(3):
             a = math.radians(90 + i * 120)
             k.bolt(b, (s * 0.575 + 0.063 * math.cos(a), AXLE_F + 0.03 + 0.063 * math.sin(a), 0.874))

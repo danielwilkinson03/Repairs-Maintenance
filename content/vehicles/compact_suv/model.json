@@ -682,8 +682,8 @@
         1.436
       ],
       "distance": 1.0,
-      "yaw": 330,
-      "pitch": -50
+      "yaw": 315,
+      "pitch": -55
     },
     {
       "id": "alternator",
@@ -718,8 +718,8 @@
         2.161
       ],
       "distance": 2.3,
-      "yaw": 345,
-      "pitch": 65
+      "yaw": 75,
+      "pitch": 80
     },
     {
       "id": "radiator_hoses",
@@ -742,8 +742,8 @@
         1.34
       ],
       "distance": 1.47,
-      "yaw": 120,
-      "pitch": 25
+      "yaw": 135,
+      "pitch": 5
     },
     {
       "id": "front_strut_right",
@@ -754,8 +754,8 @@
         1.34
       ],
       "distance": 1.47,
-      "yaw": 240,
-      "pitch": 25
+      "yaw": 225,
+      "pitch": 5
     },
     {
       "id": "rear_shock_left",
@@ -1020,6 +1020,102 @@
       "distance": 1.0,
       "yaw": 180,
       "pitch": 10
+    },
+    {
+      "id": "brake_pads_front_left",
+      "name": "Front left brake pads",
+      "target": [
+        0.738,
+        0.404,
+        1.544
+      ],
+      "distance": 1.0,
+      "yaw": 105,
+      "pitch": 12
+    },
+    {
+      "id": "brake_pads_front_right",
+      "name": "Front right brake pads",
+      "target": [
+        -0.751,
+        0.404,
+        1.544
+      ],
+      "distance": 1.0,
+      "yaw": 255,
+      "pitch": 12
+    },
+    {
+      "id": "brake_pads_rear_left",
+      "name": "Rear left brake pads",
+      "target": [
+        0.738,
+        0.404,
+        -1.158
+      ],
+      "distance": 1.0,
+      "yaw": 75,
+      "pitch": 12
+    },
+    {
+      "id": "brake_pads_rear_right",
+      "name": "Rear right brake pads",
+      "target": [
+        -0.751,
+        0.404,
+        -1.158
+      ],
+      "distance": 1.0,
+      "yaw": 285,
+      "pitch": 12
+    },
+    {
+      "id": "brake_rotor_front_left",
+      "name": "Front left brake disc",
+      "target": [
+        0.754,
+        0.371,
+        1.353
+      ],
+      "distance": 2.05,
+      "yaw": 105,
+      "pitch": 12
+    },
+    {
+      "id": "brake_rotor_front_right",
+      "name": "Front right brake disc",
+      "target": [
+        -0.754,
+        0.371,
+        1.353
+      ],
+      "distance": 2.05,
+      "yaw": 255,
+      "pitch": 12
+    },
+    {
+      "id": "brake_rotor_rear_left",
+      "name": "Rear left brake disc",
+      "target": [
+        0.754,
+        0.371,
+        -1.352
+      ],
+      "distance": 2.05,
+      "yaw": 75,
+      "pitch": 12
+    },
+    {
+      "id": "brake_rotor_rear_right",
+      "name": "Rear right brake disc",
+      "target": [
+        -0.754,
+        0.371,
+        -1.352
+      ],
+      "distance": 2.05,
+      "yaw": 285,
+      "pitch": 12
     },
     {
       "id": "headlight_left",

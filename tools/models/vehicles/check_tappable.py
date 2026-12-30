@@ -4,7 +4,8 @@
 
 For each part it opens the covers listed in hiddenBy, looks from 74 directions and counts how much
 of the part is in plain view. See-through surfaces don't block, as in the app. Fails if a part
-never shows at least 1.5 square centimetres.
+never shows at least 1.5 square centimetres, or if the view the app flies to for it shows
+under 8% of its surface and under 60 square centimetres.
 """
 import json
 import math
@@ -17,6 +18,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 MIN_CM2 = 1.5
+VIEW_SHARE, VIEW_CM2 = 0.08, 60
 
 
 def main(folder):
@@ -72,22 +74,42 @@ def main(folder):
         pts = (tri[pick] * w[:, :, None]).sum(1)
         nrm = cross[pick] / np.maximum(2 * area[pick, None], 1e-12)
         best = (0, None)
-        for d in dirs:
+
+        def shown(way, reach):
+            """Square centimetres in view; `way` gives the direction from a point to the camera."""
             seen = 0
             for p, n in zip(pts, nrm):
-                facing = abs(float(n @ np.array(d)))
-                start = Vector(p) + d * 0.0015
-                if all(t.ray_cast(start, d, 12)[0] is None for _, t in scene_trees):
-                    seen += facing
-            cm2 = seen / 90 * area.sum() * 1e4
+                d = way(Vector(p))
+                if all(t.ray_cast(Vector(p) + d * 0.0015, d, reach)[0] is None for _, t in scene_trees):
+                    seen += abs(float(n @ np.array(d)))
+            return seen / 90 * area.sum() * 1e4
+        for d in dirs:
+            cm2 = shown(lambda p: d, 12)
             if cm2 > best[0]:
                 best = (cm2, d)
         yaw = round(math.degrees(math.atan2(best[1].x, -best[1].y))) % 360 if best[1] else None
         pitch = round(math.degrees(math.asin(max(-1, min(1, best[1].z))))) if best[1] else None
-        ok = best[0] >= MIN_CM2
+        view = next((v for v in spec["views"] if v["id"] == part.get("view", part["id"])), None)
+        note, ok = "", best[0] >= MIN_CM2
+        if view:
+            def eye(yaw, pitch):
+                a, b = math.radians(yaw), math.radians(pitch)
+                x, y, z = view["target"]
+                return Vector((x, -z, y)) + Vector((math.sin(a) * math.cos(b), -math.cos(a) * math.cos(b), math.sin(b))) * view["distance"]
+
+            def from_eye(yaw, pitch):
+                e = eye(yaw, pitch)
+                return shown(lambda p: (e - p).normalized(), view["distance"])
+            now = from_eye(view["yaw"], view["pitch"])
+            share = now / (area.sum() * 1e4)
+            note = f"; its own view shows {now:.1f} cm2 ({share:.0%})"
+            if share < VIEW_SHARE and now < VIEW_CM2:
+                ok = False
+                tries = sorted(((from_eye(a, b), a, b) for a in range(0, 360, 15) for b in (-55, -40, -25, -8, 5, 20, 35, 50, 65, 80)), reverse=True)
+                note += "; better: " + ", ".join(f"yaw {a} pitch {b} {c:.0f} cm2" for c, a, b in tries[:4])
         if not ok:
             bad.append(part["id"])
-        print(f"{'ok ' if ok else 'BAD'} {part['id']:28} {best[0]:8.1f} cm2 in view, best from yaw {yaw}, pitch {pitch}")
+        print(f"{'ok ' if ok else 'BAD'} {part['id']:28} {best[0]:8.1f} cm2 in view, best from yaw {yaw}, pitch {pitch}{note}")
     print(f"{len(spec['parts']) - len(bad)} of {len(spec['parts'])} parts can be tapped")
     return 1 if bad else 0
 

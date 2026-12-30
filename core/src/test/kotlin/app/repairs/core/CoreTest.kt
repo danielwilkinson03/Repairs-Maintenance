@@ -257,6 +257,12 @@ class SaveFormatTest {
 class OrbitTest {
     private val box = Bounds(Vec3(-1f, 0f, -2f), Vec3(1f, 1.5f, 2f))
 
+    @Test fun `turning a view from underneath keeps it underneath`() {
+        val start = Orbit(Vec3(0f, 0f, 0f), 2f, 0f, 20f)
+        assertEquals(-47f, start.copy(pitch = -48f).turned(5f, 1f).pitch, 0.01f)
+        assertEquals(-10f, start.turned(0f, -90f).pitch, 0.01f)
+    }
+
     @Test fun `framing keeps every corner on screen from every side`() {
         for (yaw in 0..350 step 10) for (pitch in listOf(-10f, 20f, 85f)) for ((w, h) in listOf(1280 to 1200, 600 to 1400)) {
             val o = Orbit.framing(box, w, h, yaw.toFloat(), pitch)
