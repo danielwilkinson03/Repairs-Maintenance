@@ -1121,11 +1121,11 @@
       "id": "headlight_left",
       "name": "Left headlight",
       "target": [
-        0.657,
+        0.627,
         0.841,
-        1.848
+        1.851
       ],
-      "distance": 1.69,
+      "distance": 1.68,
       "yaw": 40,
       "pitch": 15
     },
@@ -1133,11 +1133,11 @@
       "id": "headlight_right",
       "name": "Right headlight",
       "target": [
-        -0.657,
+        -0.627,
         0.841,
-        1.848
+        1.851
       ],
-      "distance": 1.69,
+      "distance": 1.68,
       "yaw": 320,
       "pitch": 15
     },

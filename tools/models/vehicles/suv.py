@@ -175,7 +175,7 @@ def main():
             head = node.startswith("head")
             t = tree(objs)
             for o in objs:
-                back = inner_skin(o, mats["lamp_dark" if head else "lamp_red"], Vector((0, 0.055, 0)) if head else Vector((-0.016 if side == "left" else 0.016, -0.006, 0)))
+                back = inner_skin(o, mats["lamp_dark" if head else "lamp_red"], Vector((-0.030 if side == "left" else 0.030, 0.050, 0)) if head else Vector((-0.016 if side == "left" else 0.016, -0.006, 0)))
                 back.data.flip_normals()
                 nodes.setdefault(f"part_{node}", []).append(back)
                 o.data.materials.append(source("Glass_headlights" if head else "Glass_Taillight"))

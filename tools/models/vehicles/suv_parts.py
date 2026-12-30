@@ -82,8 +82,8 @@ def bay(k, hood):
     lid = lambda x, y: min(1.02, top_of([hood], max(-0.66, min(0.66, x)), max(-2.10, min(-1.12, y))))
     for s in (1, -1):
         rows = []
-        for i in range(24):
-            y = -1.98 + i * 0.046
+        for i in range(21):
+            y = -1.842 + i * 0.046          # starts behind the headlight
             arch = max(0.0, 1 - ((y - AXLE_F) / 0.43) ** 2) ** 0.5
             foot, inner, top = 0.32 + 0.48 * arch, 0.645 - 0.03 * arch, lid(s * 0.66, y) - 0.045
             rows.append([(s * 0.735, y, top), (s * 0.70, y, top - 0.008), (s * (inner + 0.02), y, 0.83), (s * inner, y, max(foot, 0.66)), (s * inner, y, foot)])
