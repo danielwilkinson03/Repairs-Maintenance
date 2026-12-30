@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.util.Base64
 import app.repairs.core.Catalog
+import app.repairs.core.Records
 import app.repairs.core.RecordsJson
 import app.repairs.core.StatusEngine
 import app.repairs.core.SyncUpload
@@ -32,7 +33,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-enum class SyncProblem { OFFLINE, SIGNED_OUT, TROUBLE }
+enum class SyncProblem { OFFLINE, SIGNED_OUT, TOO_BIG, TROUBLE }
 
 data class SyncState(
     /** False in a build made without the online copy's address. */
@@ -40,6 +41,12 @@ data class SyncState(
     val on: Boolean = false,
     val lastSynced: Instant? = null,
     val problem: SyncProblem? = null,
+    /** Daniel asked to erase the online copy, and that hasn't been confirmed as done yet. Nothing is uploaded meanwhile. */
+    val erasing: Boolean = false,
+    /** An erase was held back because Claude's latest changes couldn't be fetched first. */
+    val eraseHeld: Boolean = false,
+    /** Syncing is off, but the online copy was left in place. */
+    val copyLeft: Boolean = false,
 )
 
 /**
@@ -51,19 +58,25 @@ class OnlineCopy(
     private val address: String,
     private val catalog: () -> Catalog,
     private val repository: () -> RecordsRepository,
+    /** Called with what Claude added or changed, once it is saved. */
+    private val onNews: (Records) -> Unit = {},
     private val now: () -> Instant = Instant::now,
 ) {
     // Holds the sign-in, so it is left out of every backup and phone transfer (data_extraction_rules.xml).
     private val prefs = context.getSharedPreferences("sync", Context.MODE_PRIVATE)
     private val lock = Mutex()
+    private var eraseHeld = false
     private val current = MutableStateFlow(read())
     val state: StateFlow<SyncState> = current.asStateFlow()
 
     private class Failed(val problem: SyncProblem) : Exception(problem.name)
     private class Answer(val code: Int, val text: String)
 
-    /** Prepares a sign-in and returns the page to open in the browser, or null if it can't be reached. */
-    suspend fun beginSignIn(): Uri? = lock.withLock {
+    /**
+     * Prepares a sign-in and returns the page to open in the browser, or null if it can't be reached.
+     * With [toErase], the next [sync] after it erases the online copy instead of uploading anything.
+     */
+    suspend fun beginSignIn(toErase: Boolean = false): Uri? = lock.withLock {
         try {
             val redirect = "$address$RETURN_PATH"
             val about = buildJsonObject {
@@ -77,7 +90,7 @@ class OnlineCopy(
             val client = field(answer.text, "client_id")?.takeIf { answer.code in 200..299 } ?: return null
             val verifier = random()
             val state = random()
-            prefs.edit().putString(NEW_CLIENT, client).putString(VERIFIER, verifier).putString(STATE, state).commit()
+            prefs.edit().putString(NEW_CLIENT, client).putString(VERIFIER, verifier).putString(STATE, state).putBoolean(TO_ERASE, toErase).commit()
             Uri.parse("$address/authorize").buildUpon()
                 .appendQueryParameter("response_type", "code")
                 .appendQueryParameter("client_id", client)
@@ -100,13 +113,15 @@ class OnlineCopy(
         val client = prefs.getString(NEW_CLIENT, null)
         val verifier = prefs.getString(VERIFIER, null)
         if (expected == null || client == null || verifier == null || back.getQueryParameter("state") != expected) return null
-        prefs.edit().remove(STATE).remove(VERIFIER).remove(NEW_CLIENT).commit()
+        val toErase = prefs.getBoolean(TO_ERASE, false)
+        prefs.edit().remove(TO_ERASE).remove(STATE).remove(VERIFIER).remove(NEW_CLIENT).commit()
         val code = back.getQueryParameter("code") ?: return false
         try {
             withContext(NonCancellable) {
                 keep(
                     client,
                     token("grant_type" to "authorization_code", "code" to code, "redirect_uri" to "$address$RETURN_PATH", "client_id" to client, "code_verifier" to verifier),
+                    erasing = toErase || prefs.getBoolean(ERASING, false),
                 )
             }
             true
@@ -117,19 +132,38 @@ class OnlineCopy(
         }
     }
 
-    /** Sends this phone's records and takes in Claude's changes. Returns what went wrong, or null. */
-    suspend fun sync(): SyncProblem? = lock.withLock { if (current.value.on) attempt(::exchange) else null }
+    /** Sends this phone's records and takes in Claude's changes, or finishes an erase. Returns what went wrong, or null. */
+    suspend fun sync(): SyncProblem? = lock.withLock {
+        when {
+            !current.value.on -> null
+            current.value.erasing -> finishErase()
+            else -> attempt(::exchange)
+        }
+    }
 
     /** Stops syncing and gives up this phone's sign-in. The online copy stays as it was. */
-    suspend fun turnOff() = lock.withLock { withContext(NonCancellable) { forget() } }
+    suspend fun turnOff() = lock.withLock { withContext(NonCancellable) { forget(copyLeft = true) } }
 
-    /** Deletes the online copy and turns syncing off. Returns what went wrong, or null once it is gone. */
-    suspend fun erase(): SyncProblem? = lock.withLock {
-        // Keeps what Claude added since the last sync. If that fails the copy can still be erased.
-        attempt(::exchange)
-        val problem = attempt { check(signedIn("DELETE", null)) }
-        if (problem == null) withContext(NonCancellable) { forget() }
-        problem
+    /**
+     * Deletes the online copy and turns syncing off. Returns what went wrong, or null once it is gone. First takes in
+     * what Claude added since the last sync, and stops there if that fails, unless Daniel chose to erase [anyway].
+     */
+    suspend fun erase(anyway: Boolean = false): SyncProblem? = lock.withLock {
+        if (!anyway && !current.value.erasing) {
+            val problem = attempt(::exchange)
+            if (problem != null) {
+                eraseHeld = true
+                current.value = read()
+                return problem
+            }
+        }
+        // From here on nothing is uploaded, even if the answer to the erase never arrives.
+        prefs.edit().putBoolean(ERASING, true).commit()
+        finishErase()
+    }
+
+    private suspend fun finishErase(): SyncProblem? = withContext(NonCancellable) {
+        attempt { check(signedIn("DELETE", null)) }.also { if (it == null) forget() }
     }
 
     private suspend fun exchange() {
@@ -143,7 +177,9 @@ class OnlineCopy(
                 SyncUpload.write(records, StatusEngine.evaluateAll(catalog(), records, at.atZone(zone).toLocalDate()), at.toEpochMilli(), zone.id)
             }
             val answer = check(signedIn("POST", body))
-            if (repo.merge(withContext(Dispatchers.Default) { RecordsJson.read(answer.text) }) == 0) return
+            val news = withContext(Dispatchers.Default) { RecordsJson.read(answer.text) }
+            if (repo.merge(news) == 0) return
+            onNews(news)
         }
     }
 
@@ -161,12 +197,19 @@ class OnlineCopy(
         val edit = prefs.edit().putString(PROBLEM, problem?.name)
         if (problem == null) edit.putLong(LAST, now().toEpochMilli())
         edit.apply()
+        if (problem == null) eraseHeld = false
         current.value = read()
         return problem
     }
 
     private fun check(answer: Answer): Answer =
-        if (answer.code in 200..299) answer else throw Failed(if (answer.code == 401) SyncProblem.SIGNED_OUT else SyncProblem.TROUBLE)
+        if (answer.code in 200..299) answer else throw Failed(
+            when (answer.code) {
+                401 -> SyncProblem.SIGNED_OUT
+                413 -> SyncProblem.TOO_BIG
+                else -> SyncProblem.TROUBLE
+            },
+        )
 
     /** Uses the hour-long pass, and swaps it for a new one when it has run out. */
     private suspend fun signedIn(method: String, body: String?): Answer {
@@ -190,19 +233,20 @@ class OnlineCopy(
         return check(answer).text
     }
 
-    private fun keep(client: String, tokens: String) {
+    private fun keep(client: String, tokens: String, erasing: Boolean = prefs.getBoolean(ERASING, false)) {
         val access = field(tokens, "access_token") ?: throw Failed(SyncProblem.TROUBLE)
         val refresh = field(tokens, "refresh_token") ?: throw Failed(SyncProblem.TROUBLE)
         val seconds = field(tokens, "expires_in")?.toLongOrNull() ?: 0
         prefs.edit().putString(CLIENT, client).putString(ACCESS, access).putString(REFRESH, refresh)
-            .putLong(EXPIRES, now().plusSeconds(seconds - EARLY_SECONDS).toEpochMilli()).remove(PROBLEM).commit()
+            .putLong(EXPIRES, now().plusSeconds(seconds - EARLY_SECONDS).toEpochMilli()).remove(PROBLEM).putBoolean(ERASING, erasing).commit()
         current.value = read()
     }
 
-    private suspend fun forget() {
+    private suspend fun forget(copyLeft: Boolean = false) {
         val client = prefs.getString(CLIENT, null)
         val refresh = prefs.getString(REFRESH, null)
-        prefs.edit().clear().commit()
+        prefs.edit().clear().putBoolean(COPY_LEFT, copyLeft).commit()
+        eraseHeld = false
         current.value = read()
         if (client == null || refresh == null) return
         try {
@@ -217,6 +261,9 @@ class OnlineCopy(
         on = address.isNotEmpty() && prefs.contains(REFRESH),
         lastSynced = prefs.getLong(LAST, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli),
         problem = prefs.getString(PROBLEM, null)?.let(SyncProblem::valueOf),
+        erasing = prefs.getBoolean(ERASING, false),
+        eraseHeld = eraseHeld,
+        copyLeft = prefs.getBoolean(COPY_LEFT, false),
     )
 
     private suspend fun call(method: String, path: String, body: String?, type: String, pass: String? = null): Answer = withContext(Dispatchers.IO) {
@@ -255,6 +302,9 @@ class OnlineCopy(
         const val NEW_CLIENT = "new_client"
         const val VERIFIER = "verifier"
         const val STATE = "state"
+        const val TO_ERASE = "to_erase"
+        const val ERASING = "erasing"
+        const val COPY_LEFT = "copy_left"
         const val MAX_ROUNDS = 3
         const val EARLY_SECONDS = 60L
         const val TIMEOUT_MS = 20_000

@@ -109,6 +109,13 @@ class ScreenshotTest {
         compose.onNodeWithText("Sync with Claude").performClick()
         shoot("settings-ask-to-sync")
     }
+    @Test fun settingsEraseHeld() = settings("settings-erase-held", synced.copy(problem = SyncProblem.TROUBLE, eraseHeld = true))
+    @Test fun settingsErasing() = settings("settings-erasing", synced.copy(problem = SyncProblem.OFFLINE, erasing = true))
+    @Test fun settingsCopyLeft() {
+        settings("settings-copy-left", SyncState(available = true, copyLeft = true))
+        compose.onNodeWithText("Erase the online copy").performClick()
+        shoot("settings-ask-to-erase-later")
+    }
     @Test fun settingsAskToErase() {
         settings("settings-syncing", synced)
         compose.onNodeWithText("Erase the online copy").performClick()

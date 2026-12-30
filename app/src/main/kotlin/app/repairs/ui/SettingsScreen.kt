@@ -115,6 +115,8 @@ fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (P
                 Ask.START -> actions.startSync()
                 Ask.STOP -> actions.stopSync()
                 Ask.ERASE -> actions.eraseOnline()
+                Ask.ERASE_ANYWAY -> actions.eraseOnline(anyway = true)
+                Ask.ERASE_AFTER_SIGN_IN -> actions.startSync(toErase = true)
             }
         }
     }
@@ -147,6 +149,18 @@ private enum class Ask(val title: String, val text: String, val yes: String) {
             "For 7 days, someone with access to your Cloudflare account could still bring the copy back.",
         "Erase",
     ),
+    ERASE_ANYWAY(
+        "Erase without Claude's latest changes?",
+        "Anything Claude added since the last sync would be lost for good. Everything on this phone stays, and syncing turns off.",
+        "Erase anyway",
+    ),
+    ERASE_AFTER_SIGN_IN(
+        "Sign in to erase the online copy?",
+        "Your browser opens to check it's you. Its page asks about turning on syncing, but nothing is uploaded: the copy is erased and syncing stays off.\n\n" +
+            "Anything Claude added since the last sync would be lost. Everything on this phone stays. " +
+            "For 7 days, someone with access to your Cloudflare account could still bring the copy back.",
+        "Continue",
+    ),
 }
 
 @Composable
@@ -154,6 +168,16 @@ private fun SyncOptions(sync: SyncState, actions: Actions, ask: (Ask) -> Unit) {
     val line = @Composable { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }
     if (!sync.on) {
         Option("Sync with Claude", "Off. Tap to let Claude see what's due, add appointments and log finished work.") { ask(Ask.START) }
+        if (sync.copyLeft) {
+            line()
+            Option("Erase the online copy", "Claude can still see it as it was when syncing was turned off.") { ask(Ask.ERASE_AFTER_SIGN_IN) }
+        }
+        return
+    }
+    if (sync.erasing) {
+        Option("Finish erasing the online copy", "It hasn't been confirmed as erased yet. The app keeps trying, and uploads nothing. Tap to try now.") {
+            if (sync.problem == SyncProblem.SIGNED_OUT) actions.startSync(toErase = true) else actions.eraseOnline()
+        }
         return
     }
     if (sync.problem == SyncProblem.SIGNED_OUT) {
@@ -164,9 +188,13 @@ private fun SyncOptions(sync: SyncState, actions: Actions, ask: (Ask) -> Unit) {
     }
     line()
     Option("Turn off syncing", "Keeps the online copy as it is.") { ask(Ask.STOP) }
-    if (sync.problem != SyncProblem.SIGNED_OUT) {
-        line()
-        Option("Erase the online copy", "Your records on this phone stay.") { ask(Ask.ERASE) }
+    line()
+    when {
+        sync.problem == SyncProblem.SIGNED_OUT ->
+            Option("Erase the online copy", "Your records on this phone stay.") { ask(Ask.ERASE_AFTER_SIGN_IN) }
+        sync.eraseHeld ->
+            Option("Erase anyway", "Not erased yet, because Claude's latest changes couldn't be fetched first.") { ask(Ask.ERASE_ANYWAY) }
+        else -> Option("Erase the online copy", "Your records on this phone stay.") { ask(Ask.ERASE) }
     }
 }
 

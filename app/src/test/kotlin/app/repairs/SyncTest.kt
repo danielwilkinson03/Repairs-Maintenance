@@ -44,7 +44,7 @@ private class Phone(address: String, name: String = "a") {
     val repo = RecordsRepository(db)
     val catalog = App.loadCatalog(context.assets)
     var now: Instant = Instant.now()
-    fun copy(address: String) = OnlineCopy(context, address, { catalog }, { repo }, { now })
+    fun copy(address: String) = OnlineCopy(context, address, { catalog }, { repo }, now = { now })
     var online = copy(address)
     fun forgetSignIn() { context.getSharedPreferences("sync", 0).edit().clear().commit() }
 }
@@ -58,10 +58,10 @@ class SyncTest {
     }
 
     private val requests = CopyOnWriteArrayList<Request>()
-    private var passes = 0
-    private var goodPass = ""
-    private var tokenCode = 200
-    private var phoneCode = 200
+    @Volatile private var passes = 0
+    @Volatile private var goodPass = ""
+    @Volatile private var tokenCode = 200
+    @Volatile private var phoneCode = 200
     private val replies = ArrayDeque<Records>()
 
     private val server = ServerSocket(0).also { socket ->
@@ -169,13 +169,22 @@ class SyncTest {
         assertTrue(phone.online.state.value.on)
     }
 
-    @Test fun `erasing is only called done once it is`() = runBlocking {
+    private fun count(line: String) = requests.count { it.line == line }
+
+    @Test fun `an erase waits for Claude's latest changes, and once started nothing is uploaded again`() = runBlocking {
         signIn()
         phoneCode = 500
         assertEquals(SyncProblem.TROUBLE, phone.online.erase())
-        assertTrue(phone.online.state.value.on)
+        assertTrue(phone.online.state.value.eraseHeld)
+        assertEquals(0, count("DELETE /mcp/phone"))
+        assertEquals(SyncProblem.TROUBLE, phone.online.erase(anyway = true))
+        assertTrue(phone.online.state.value.erasing)
+        // Closed and opened again, as after a lost answer. The hourly sync must finish the erase.
+        phone.online = phone.copy(address)
         phoneCode = 200
-        assertNull(phone.online.erase())
+        val uploads = count("POST /mcp/phone")
+        assertNull(phone.online.sync())
+        assertEquals(uploads, count("POST /mcp/phone"))
         assertFalse(phone.online.state.value.on)
         assertEquals("DELETE /mcp/phone", requests[requests.size - 2].line)
         assertEquals("refresh1", requests.last().form["token"])
@@ -186,6 +195,24 @@ class SyncTest {
         server.close()
         phone.online.turnOff()
         assertFalse(phone.online.state.value.on)
+        assertTrue(phone.online.state.value.copyLeft)
+    }
+
+    @Test fun `a copy left behind can be erased later without uploading`() = runBlocking {
+        signIn()
+        phone.online.turnOff()
+        val page = phone.online.beginSignIn(toErase = true)!!
+        assertEquals(true, phone.online.finishSignIn(Uri.parse("$address/app/signin?state=${page.getQueryParameter("state")}&code=c")))
+        assertNull(phone.online.sync())
+        assertEquals(0, count("POST /mcp/phone"))
+        assertEquals(1, count("DELETE /mcp/phone"))
+        assertEquals(false, phone.online.state.value.run { on || copyLeft || erasing })
+    }
+
+    @Test fun `too many records has its own words`() = runBlocking {
+        signIn()
+        phoneCode = 413
+        assertEquals(SyncProblem.TOO_BIG, phone.online.sync())
     }
 }
 

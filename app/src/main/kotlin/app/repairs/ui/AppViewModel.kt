@@ -70,10 +70,10 @@ interface Actions {
     fun addMileage(thingId: String, date: LocalDate, miles: Int)
     fun export(to: Uri)
     fun restore(from: Uri)
-    fun startSync()
+    fun startSync(toErase: Boolean = false)
     fun syncNow()
     fun stopSync()
-    fun eraseOnline()
+    fun eraseOnline(anyway: Boolean = false)
 }
 
 class AppViewModel(private val app: App) : ViewModel(), Actions {
@@ -176,8 +176,8 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
         }
     }
 
-    override fun startSync() = run {
-        val page = app.online.beginSignIn()
+    override fun startSync(toErase: Boolean) = run {
+        val page = app.online.beginSignIn(toErase)
         if (page == null) {
             said.send("The sign-in page couldn't be reached. Check your internet and try again.")
         } else {
@@ -193,8 +193,12 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
         if (!app.online.isReturn(uri)) return
         run {
             when (app.online.finishSignIn(uri)) {
-                true -> { SyncWork.hourly(app); report(app.online.sync(), "Syncing is on") }
-                false -> said.send("Sign-in didn't finish, so syncing is off. Try again.")
+                true -> {
+                    val erasing = app.online.state.value.erasing
+                    SyncWork.hourly(app)
+                    report(app.online.sync(), if (erasing) ERASED else "Syncing is on")
+                }
+                false -> said.send("Sign-in didn't finish. Try again.")
                 null -> Unit // An old link, already used.
             }
         }
@@ -208,18 +212,19 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
         said.send("Syncing is off")
     }
 
-    override fun eraseOnline() = run {
-        if (report(app.online.erase(), "The online copy is erased and syncing is off")) SyncWork.stop(app)
+    override fun eraseOnline(anyway: Boolean) = run {
+        val problem = app.online.erase(anyway)
+        if (problem == null) SyncWork.stop(app)
+        if (app.online.state.value.eraseHeld) said.send("Not erased yet, because Claude's latest changes couldn't be fetched first.")
+        else report(problem, ERASED)
     }
 
-    private suspend fun report(problem: SyncProblem?, done: String): Boolean {
-        said.send(problem?.words() ?: done)
-        return problem == null
-    }
+    private suspend fun report(problem: SyncProblem?, done: String) = said.send(problem?.words() ?: done)
 
     private fun run(work: suspend () -> Unit) { viewModelScope.launch { work() } }
 
     private companion object {
+        const val ERASED = "The online copy is erased and syncing is off"
         const val LAST_BACKUP = "last_backup"
         const val MAX_BACKUP_BYTES = 50 * 1024 * 1024
     }

@@ -18,6 +18,8 @@ import androidx.work.WorkerParameters
 import app.repairs.App
 import app.repairs.MainActivity
 import app.repairs.R
+import app.repairs.core.AppointmentStatus
+import app.repairs.core.Records
 import app.repairs.core.Reminder
 import app.repairs.core.ReminderPolicy
 import app.repairs.core.ReminderStage
@@ -80,6 +82,13 @@ object Reminders {
     /** Clears notifications about a task once Daniel has dealt with it. */
     fun clear(context: Context, thingId: String, taskIds: Collection<String>) =
         cancel(context, taskIds.mapTo(HashSet()) { "$thingId/$it" })
+
+    /** Clears notifications about work or visits that Claude just added. */
+    fun clear(context: Context, news: Records) = cancel(
+        context,
+        (news.entries.filterNot { it.deleted }.map { "${it.thingId}/${it.taskId}" } +
+            news.appointments.filter { !it.deleted && it.status == AppointmentStatus.BOOKED }.map { "${it.thingId}/${it.taskId}" }).toSet(),
+    )
 
     private fun cancel(context: Context, keys: Set<String>) {
         val manager = context.getSystemService(NotificationManager::class.java)

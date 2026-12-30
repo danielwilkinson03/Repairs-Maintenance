@@ -168,6 +168,14 @@ test("the newest version wins in both directions, a deletion wins a tie, and old
   assert.deepEqual(server.sql("SELECT json_extract(body,'$.name') AS n FROM history WHERE kind='things' ORDER BY id").map((r) => r.n), ["Second", "Third"]);
 });
 
+test("a phone clock that was ahead doesn't freeze the due dates", async () => {
+  const ahead = upload();
+  ahead.snapshot.asOf += 365 * 86_400_000;
+  await sync(ahead);
+  await sync(upload({}, [item({ dueDate: day(200) })]));
+  assert.equal((await call("list_upkeep_items")).items[0].due, day(200));
+});
+
 test("a new phone gets everything back", async () => {
   await sync(upload());
   const all = await sync({ ...upload(), records: {} });

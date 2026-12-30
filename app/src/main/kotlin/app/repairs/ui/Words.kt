@@ -21,6 +21,7 @@ fun Instant.words(): String = atZone(ZoneId.systemDefault()).let { "${it.toLocal
 fun SyncProblem.words() = when (this) {
     SyncProblem.OFFLINE -> "The online copy couldn't be reached. Check your internet."
     SyncProblem.SIGNED_OUT -> "Syncing stopped because the sign-in ran out. Nothing on this phone was lost."
+    SyncProblem.TOO_BIG -> "There are now too many records to sync at once. Nothing on this phone was lost. The connector's limit needs raising."
     SyncProblem.TROUBLE -> "The last sync didn't work. Nothing on this phone was lost."
 }
 

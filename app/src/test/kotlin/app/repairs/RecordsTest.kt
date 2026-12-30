@@ -5,11 +5,13 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import app.repairs.core.Action
+import app.repairs.core.Appointment
 import app.repairs.core.AppointmentStatus
 import app.repairs.core.Interval
 import app.repairs.core.IntervalUnit
 import app.repairs.core.Records
 import app.repairs.core.RecordsJson
+import app.repairs.core.ServiceEntry
 import app.repairs.core.TaskSetting
 import app.repairs.core.Thing
 import app.repairs.data.AppDatabase
@@ -160,6 +162,21 @@ class RemindersTest {
         Reminders.clear(app, key.substringBefore('/'), listOf("replace_chain"))
         Reminders.clear(app, key.substringBefore('/'), listOf("replace_grips"))
         assertTrue(titles().isEmpty())
+    }
+
+    @Test fun `work logged or booked through Claude clears its notification`() = runBlocking {
+        val key = prepare()
+        val (thing, task) = key.split('/')
+        for (news in listOf(
+            Records(entries = listOf(ServiceEntry("e", thing, task, Action.REPLACE, today, updatedAt = 1))),
+            Records(appointments = listOf(Appointment("v", thing, task, today.plusDays(2), updatedAt = 1))),
+        )) {
+            Reminders.check(app, today, noon)
+            assertEquals(1, titles().size)
+            Reminders.clear(app, news)
+            assertTrue(titles().isEmpty())
+            app.repository.saveMarks(app.repository.marks().values.map { it.copy(sentOn = null, stage = null) })
+        }
     }
 
     @Test fun `no permission means no crash and nothing marked as sent`() = runBlocking {

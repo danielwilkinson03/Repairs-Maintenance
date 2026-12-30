@@ -46,7 +46,9 @@ object SyncWork {
 
 class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val problem = App.of(applicationContext).online.sync()
+        val online = App.of(applicationContext).online
+        val problem = online.sync()
+        if (!online.state.value.on) SyncWork.stop(applicationContext)
         val worthRetrying = problem == SyncProblem.OFFLINE || problem == SyncProblem.TROUBLE
         return if (worthRetrying && runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
     }
