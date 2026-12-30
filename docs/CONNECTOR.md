@@ -1,9 +1,9 @@
 # Claude connector
 
-Lets Claude, and Claude Duet if it accepts custom connectors, read what is due and record appointments. Code is in `connector/`.
+Lets Claude and Claude Duet read what is due and record appointments. Code is in `connector/`.
 
 ## Where it stands
-**Test version.** Made-up data, no sign-in, and nothing is saved. Its only job is to find out whether Duet can use a custom connector: Anthropic's [custom connector guide](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors) does not mention Duet (checked 2026-12-30).
+**Test version, online.** Made-up data, no sign-in, and nothing is saved. Daniel confirmed on 2026-12-30 that Duet can use it. Next is the private version, which needs everything under "Online copy" in `SECURITY.md`.
 
 ## Hosting: Cloudflare Workers
 Checked 2026-12-30:
