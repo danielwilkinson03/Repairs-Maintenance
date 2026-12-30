@@ -147,9 +147,9 @@ def casing(axis, c, s, h, sill=True):
         wbox("trim", axis, c, s, u0 - 0.1, u1 + 0.1, v0 - 0.04, v0, -WT - 0.05, -0.08, 0.004)
 
 
-def wall(axis, c, s, u0, u1, levels, holes, core, paint):
+def wall(axis, c, s, u0, u1, levels, holes, core, paint, core_from=None):
     """Framed wall: core plus painted inside skin per storey."""
-    lo, hi = levels[0][0], levels[-1][1]
+    lo, hi = levels[0][0] if core_from is None else core_from, levels[-1][1]
     use(core)
     # walls that fade get no core: every extra layer makes the see-through view hazier
     for a, b, y0, y1 in [] if core.startswith("cover") else rects(u0, u1, lo, hi, holes):
@@ -169,8 +169,8 @@ def shell():
     wall("x", X0, -1, ZB + WT, ZF - WT, lev, LEFT, "body_structure", IP)
     wall("x", X1, 1, ZB + WT, ZF - WT, lev, [], "body_structure", IP)
     # garage shell
-    wall("z", ZG, 1, X1 + 0.16, X2, [(0.08, GE - 0.1)], GFRONT, "body_structure", IP)
-    wall("x", X2, 1, ZB + WT, ZG - WT, [(0.08, GE - 0.1)], GRIGHT, "body_structure", IP)
+    wall("z", ZG, 1, X1 + 0.16, X2, [(0.08, GE - 0.1)], GFRONT, "body_structure", IP, core_from=0.24)
+    wall("x", X2, 1, ZB + WT, ZG - WT, [(0.08, GE - 0.1)], GRIGHT, "body_structure", IP, core_from=0.24)
     wall("z", ZB, -1, X1, X2, [(0.08, GE - 0.1)], [], B, BP)
     use(IP)
     box("drywall", X1, X1 + 0.013, 0.08, GE - 0.1, ZB + WT, ZG - WT)
@@ -408,7 +408,7 @@ def gutters():
     use("part_gutters")
     gutter(X0 - 0.28, X1 + 0.28, yl + 0.02, ZF + e, 1, [(X0 + 0.22, ZF, 0.12)])
     gutter(X1 - 0.10, X2 + 0.28, yg + 0.02, ZG + e, 1, [(X2 - 0.16, ZG, 0.12)])
-    gutter(-3.55, X1 - 0.16, 2.96, 5.17, 1, [(-3.4, 4.82, 0.12)])
+    gutter(-3.55, X1 - 0.16, 2.96, 5.17, 1, [(-3.4, 5.06, 0.12)])
     use("part_gutters/cover_back_gutters")
     gutter(X0 - 0.28, X1 + 0.28, yl + 0.02, ZB - e, -1, [(X0 + 0.22, ZB, 0.12)])
     gutter(X1 + 0.05, X2 + 0.28, GR - (GRZ - ZB + e) * PITCH + 0.02, ZB - e, -1, [(X2 - 0.16, ZB, 0.12)])
@@ -636,6 +636,8 @@ def grounds():
         box("block", a, b, -0.05, 0.25 if b != X2 - t or p == ZG - t else 0.07, p, q)
     for x in (-5.6, -4.3):  # crawl-space vents
         louver("z", ZF - 0.01, 1, x - 0.2, x + 0.2, 0.17, 0.34)
+    use("part_foundation/cover_back_foundation")
+    box("block", X1, X2 - 0.01, 0.085, 0.25, ZB + 0.01, ZB + 0.05)
     use("part_garage_floor")
     box("slab", X1, X2 - t, 0.0, 0.08, ZB + 0.02, ZG - 0.02)
 

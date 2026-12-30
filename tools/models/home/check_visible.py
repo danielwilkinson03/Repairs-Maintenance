@@ -29,6 +29,8 @@ def owner(o):
 solids = [(o, owner(o)) for o in bpy.data.objects if o.type == "MESH"]
 bad = []
 for p in spec["parts"]:
+    if "view" in p and p["view"] not in views:
+        sys.exit(f"{p['id']} points to a view that does not exist: {p['view']}")
     v = views.get(p.get("view", p["id"]))
     if not v:
         continue
