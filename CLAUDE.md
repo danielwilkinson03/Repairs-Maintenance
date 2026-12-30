@@ -9,9 +9,11 @@ Native Android app. Target device: Pixel 9 Pro.
 - Run: `adb install -r <apk>` on the phone.
 - See it working: `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` draws the screens at Pixel 9 Pro size to `app/build/screenshots/`. Run `tools/preview/setup.sh` once before it, or the 3D area stays blank.
 - See one model: `python3 tools/preview/preview.py content/<category>/<model-id> --status`
+- Connector (run inside `connector/`): install `npm ci`, test `npm test`, run locally `npm run dev`.
 
 ## Layout
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.
+- `connector/`: the Claude connector (Cloudflare Worker). `docs/CONNECTOR.md`: its status, hosting and setup.
 - `docs/SECURITY.md`: what must stay safe. Read before touching saved data, permissions, sign-in, network code or build automation.
 - `docs/MODELS.md`: rules for 3D models and upkeep content. Read before adding or changing anything in `content/`.
 - `content/`: the models and their upkeep tasks, one folder each. Adding one needs no code change.

@@ -1,0 +1,17 @@
+{
+  "name": "upkeep-connector",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "tsc --noEmit && node --test test/*.test.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261227.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "typescript": "7.1.2",
+    "wrangler": "4.177.0"
+  }
+}
