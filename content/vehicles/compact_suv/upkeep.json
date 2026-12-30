@@ -1,0 +1,1248 @@
+{
+  "tasks": [
+    {
+      "id": "replace_tire_front_left",
+      "part": "tire_front_left",
+      "name": "Replace front left tire",
+      "action": "replace",
+      "batch": "tires",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
+    },
+    {
+      "id": "rotate_tire_front_left",
+      "part": "tire_front_left",
+      "name": "Rotate front left tire",
+      "action": "service",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "miles": 3750,
+        "source": {
+          "title": "Nissan: 2022 Rogue tires schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/tires/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "tire_rotation",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
+    },
+    {
+      "id": "check_pressure_front_left",
+      "part": "tire_front_left",
+      "name": "Check front left tire pressure and tread",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "tire_pressure"
+    },
+    {
+      "id": "inspect_brake_pads_front_left",
+      "part": "brake_pads_front_left",
+      "name": "Check front left brake pads",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue brake pads and rotors schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/brake-pads-rotors/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "replace_brake_pads_front_left",
+      "part": "brake_pads_front_left",
+      "name": "Replace front left brake pads",
+      "action": "replace",
+      "batch": "brake_pads",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "inspect_brake_rotor_front_left",
+      "part": "brake_rotor_front_left",
+      "name": "Check front left brake disc",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue brake pads and rotors schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/brake-pads-rotors/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "replace_brake_rotor_front_left",
+      "part": "brake_rotor_front_left",
+      "name": "Replace front left brake disc",
+      "action": "replace",
+      "batch": "brake_discs",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "replace_tire_front_right",
+      "part": "tire_front_right",
+      "name": "Replace front right tire",
+      "action": "replace",
+      "batch": "tires",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
+    },
+    {
+      "id": "rotate_tire_front_right",
+      "part": "tire_front_right",
+      "name": "Rotate front right tire",
+      "action": "service",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "miles": 3750,
+        "source": {
+          "title": "Nissan: 2022 Rogue tires schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/tires/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "tire_rotation",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
+    },
+    {
+      "id": "check_pressure_front_right",
+      "part": "tire_front_right",
+      "name": "Check front right tire pressure and tread",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "tire_pressure"
+    },
+    {
+      "id": "inspect_brake_pads_front_right",
+      "part": "brake_pads_front_right",
+      "name": "Check front right brake pads",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue brake pads and rotors schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/brake-pads-rotors/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "replace_brake_pads_front_right",
+      "part": "brake_pads_front_right",
+      "name": "Replace front right brake pads",
+      "action": "replace",
+      "batch": "brake_pads",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "inspect_brake_rotor_front_right",
+      "part": "brake_rotor_front_right",
+      "name": "Check front right brake disc",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue brake pads and rotors schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/brake-pads-rotors/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "replace_brake_rotor_front_right",
+      "part": "brake_rotor_front_right",
+      "name": "Replace front right brake disc",
+      "action": "replace",
+      "batch": "brake_discs",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "replace_tire_rear_left",
+      "part": "tire_rear_left",
+      "name": "Replace rear left tire",
+      "action": "replace",
+      "batch": "tires",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
+    },
+    {
+      "id": "rotate_tire_rear_left",
+      "part": "tire_rear_left",
+      "name": "Rotate rear left tire",
+      "action": "service",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "miles": 3750,
+        "source": {
+          "title": "Nissan: 2022 Rogue tires schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/tires/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "tire_rotation",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
+    },
+    {
+      "id": "check_pressure_rear_left",
+      "part": "tire_rear_left",
+      "name": "Check rear left tire pressure and tread",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "tire_pressure"
+    },
+    {
+      "id": "inspect_brake_pads_rear_left",
+      "part": "brake_pads_rear_left",
+      "name": "Check rear left brake pads",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue brake pads and rotors schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/brake-pads-rotors/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "replace_brake_pads_rear_left",
+      "part": "brake_pads_rear_left",
+      "name": "Replace rear left brake pads",
+      "action": "replace",
+      "batch": "brake_pads",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "inspect_brake_rotor_rear_left",
+      "part": "brake_rotor_rear_left",
+      "name": "Check rear left brake disc",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue brake pads and rotors schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/brake-pads-rotors/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "replace_brake_rotor_rear_left",
+      "part": "brake_rotor_rear_left",
+      "name": "Replace rear left brake disc",
+      "action": "replace",
+      "batch": "brake_discs",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "replace_tire_rear_right",
+      "part": "tire_rear_right",
+      "name": "Replace rear right tire",
+      "action": "replace",
+      "batch": "tires",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
+    },
+    {
+      "id": "rotate_tire_rear_right",
+      "part": "tire_rear_right",
+      "name": "Rotate rear right tire",
+      "action": "service",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "miles": 3750,
+        "source": {
+          "title": "Nissan: 2022 Rogue tires schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/tires/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "tire_rotation",
+      "professional": "The car must be safely lifted and the wheels tightened correctly. A tire shop can do it."
+    },
+    {
+      "id": "check_pressure_rear_right",
+      "part": "tire_rear_right",
+      "name": "Check rear right tire pressure and tread",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "tire_pressure"
+    },
+    {
+      "id": "inspect_brake_pads_rear_right",
+      "part": "brake_pads_rear_right",
+      "name": "Check rear right brake pads",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue brake pads and rotors schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/brake-pads-rotors/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "replace_brake_pads_rear_right",
+      "part": "brake_pads_rear_right",
+      "name": "Replace rear right brake pads",
+      "action": "replace",
+      "batch": "brake_pads",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "inspect_brake_rotor_rear_right",
+      "part": "brake_rotor_rear_right",
+      "name": "Check rear right brake disc",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue brake pads and rotors schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/brake-pads-rotors/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "brake_check",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "replace_brake_rotor_rear_right",
+      "part": "brake_rotor_rear_right",
+      "name": "Replace rear right brake disc",
+      "action": "replace",
+      "batch": "brake_discs",
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "inspect_spare_tire",
+      "part": "spare_tire",
+      "name": "Check spare tire pressure and condition",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "NHTSA: Tire Safety Ratings and Awareness",
+          "url": "https://www.nhtsa.gov/vehicle-safety/tires",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "tire_pressure"
+    },
+    {
+      "id": "change_engine_oil",
+      "part": "engine_oil",
+      "name": "Change engine oil",
+      "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue engine oil and filter schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/engine-oil-and-filter/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "oil_change",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "replace_oil_filter",
+      "part": "oil_filter",
+      "name": "Replace oil filter",
+      "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue engine oil and filter schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/engine-oil-and-filter/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "oil_change",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "check_engine_oil_level",
+      "part": "engine_oil",
+      "name": "Check engine oil level",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "fluid_levels"
+    },
+    {
+      "id": "check_coolant_level",
+      "part": "coolant",
+      "name": "Check coolant level, with the engine off and cool",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "fluid_levels"
+    },
+    {
+      "id": "replace_coolant",
+      "part": "coolant",
+      "name": "Replace coolant",
+      "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 60,
+          "unit": "months"
+        },
+        "miles": 75000,
+        "source": {
+          "title": "Nissan: 2022 Rogue engine coolant schedule. First change is at 7 years or 105,000 miles",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/engine-coolant/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "professional": "Hot coolant is under pressure and can scald you. Never open the system while the engine is hot. If you aren't sure of the work, have a repair shop do it."
+    },
+    {
+      "id": "check_intercooler_coolant",
+      "part": "intercooler_coolant",
+      "name": "Check intercooler coolant level, with the engine off and cool",
+      "action": "inspect"
+    },
+    {
+      "id": "replace_brake_fluid",
+      "part": "brake_fluid",
+      "name": "Replace brake fluid",
+      "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 24,
+          "unit": "months"
+        },
+        "miles": 15000,
+        "source": {
+          "title": "Nissan: 2022 Rogue brake fluid schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/brake-fluid/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "inspect_brake_lines",
+      "part": "brake_lines",
+      "name": "Check brake lines",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue brake lines and cables schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/brake-lines-cables/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "professional": "Brakes stop the car. Unless you are trained to work on them, have a repair shop do it."
+    },
+    {
+      "id": "refill_washer_fluid",
+      "part": "washer_fluid",
+      "name": "Check and refill washer fluid",
+      "action": "service",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "fluid_levels"
+    },
+    {
+      "id": "inspect_transmission_fluid",
+      "part": "transmission_fluid",
+      "name": "Check transmission (CVT) fluid",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue CVT fluid schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/cvt-transmission-fluid/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "replace_transmission_fluid",
+      "part": "transmission_fluid",
+      "name": "Replace transmission (CVT) fluid",
+      "action": "replace",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_fuel_lines",
+      "part": "fuel_lines",
+      "name": "Check fuel lines",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 24,
+          "unit": "months"
+        },
+        "miles": 15000,
+        "source": {
+          "title": "Nissan: 2022 Rogue fuel lines schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/fuel-lines-connections/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "professional": "Fuel lines are pressurized and can catch fire. Have a repair shop do it."
+    },
+    {
+      "id": "replace_engine_air_filter",
+      "part": "engine_air_filter",
+      "name": "Replace engine air filter",
+      "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 48,
+          "unit": "months"
+        },
+        "miles": 30000,
+        "source": {
+          "title": "Nissan: 2022 Rogue engine air filter schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/engine-air-filter/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "replace_cabin_air_filter",
+      "part": "cabin_air_filter",
+      "name": "Replace cabin air filter",
+      "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 18,
+          "unit": "months"
+        },
+        "miles": 11250,
+        "source": {
+          "title": "Nissan: 2022 Rogue in-cabin microfilter schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/in-cabin-microfilter/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "replace_spark_plugs",
+      "part": "spark_plugs",
+      "name": "Replace spark plugs",
+      "action": "replace",
+      "suggested": {
+        "miles": 105000,
+        "source": {
+          "title": "Nissan: 2022 Rogue spark plugs schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/spark-plugs/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "test_battery",
+      "part": "battery_12v",
+      "name": "Test 12-volt battery",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "Interstate Batteries: FAQs",
+          "url": "https://www.interstatebatteries.com/support/faqs",
+          "checked": "2026-12-30"
+        }
+      },
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
+    },
+    {
+      "id": "replace_battery_12v",
+      "part": "battery_12v",
+      "name": "Replace 12-volt battery",
+      "action": "replace",
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
+    },
+    {
+      "id": "inspect_drive_belt",
+      "part": "drive_belt",
+      "name": "Check drive belt",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue engine drive belts schedule. First check is at 4 years or 30,000 miles",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/engine-drive-belts/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "replace_drive_belt",
+      "part": "drive_belt",
+      "name": "Replace drive belt",
+      "action": "replace"
+    },
+    {
+      "id": "inspect_radiator_hoses",
+      "part": "radiator_hoses",
+      "name": "Check radiator hoses",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "AAA: 10 Car Maintenance Tips to Help Prevent Major Repairs",
+          "url": "https://www.aaa.com/autorepair/articles/10-car-maintenance-tips-to-help-prevent-major-repairs",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "replace_radiator_hoses",
+      "part": "radiator_hoses",
+      "name": "Replace radiator hoses",
+      "action": "replace",
+      "professional": "Hot coolant is under pressure and can scald you. Never open the system while the engine is hot. If you aren't sure of the work, have a repair shop do it."
+    },
+    {
+      "id": "replace_water_pump",
+      "part": "water_pump",
+      "name": "Replace water pump",
+      "action": "replace",
+      "professional": "Hot coolant is under pressure and can scald you. Never open the system while the engine is hot. If you aren't sure of the work, have a repair shop do it."
+    },
+    {
+      "id": "replace_radiator",
+      "part": "radiator",
+      "name": "Replace radiator",
+      "action": "replace",
+      "professional": "Hot coolant is under pressure and can scald you. Never open the system while the engine is hot. If you aren't sure of the work, have a repair shop do it."
+    },
+    {
+      "id": "replace_alternator",
+      "part": "alternator",
+      "name": "Replace alternator",
+      "action": "replace",
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
+    },
+    {
+      "id": "replace_ac_compressor",
+      "part": "ac_compressor",
+      "name": "Replace air conditioning compressor",
+      "action": "replace",
+      "professional": "The refrigerant is under high pressure and must be handled by a certified technician."
+    },
+    {
+      "id": "replace_key_fob_battery",
+      "part": "key_fob",
+      "name": "Replace key fob battery",
+      "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 18,
+          "unit": "months"
+        },
+        "miles": 11250,
+        "source": {
+          "title": "Nissan: 2022 Rogue Intelligent Key battery schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/intelligent-key-battery/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "inspect_front_strut_left",
+      "part": "front_strut_left",
+      "name": "Check left front strut",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 24,
+          "unit": "months"
+        },
+        "miles": 15000,
+        "source": {
+          "title": "Nissan: 2022 Rogue axle and suspension schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/axle-suspension-parts/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_rear_shock_left",
+      "part": "rear_shock_left",
+      "name": "Check left rear shock absorber",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 24,
+          "unit": "months"
+        },
+        "miles": 15000,
+        "source": {
+          "title": "Nissan: 2022 Rogue axle and suspension schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/axle-suspension-parts/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_front_suspension_left",
+      "part": "front_suspension_left",
+      "name": "Check left front lower arm and ball joint",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 24,
+          "unit": "months"
+        },
+        "miles": 15000,
+        "source": {
+          "title": "Nissan: 2022 Rogue axle and suspension schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/axle-suspension-parts/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_rear_suspension_left",
+      "part": "rear_suspension_left",
+      "name": "Check left rear suspension arms",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 24,
+          "unit": "months"
+        },
+        "miles": 15000,
+        "source": {
+          "title": "Nissan: 2022 Rogue axle and suspension schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/axle-suspension-parts/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "replace_front_strut_left",
+      "part": "front_strut_left",
+      "name": "Replace left front strut",
+      "action": "replace",
+      "batch": "front_struts",
+      "professional": "Springs are held under great force and can injure you. Have a repair shop do it."
+    },
+    {
+      "id": "replace_rear_shock_left",
+      "part": "rear_shock_left",
+      "name": "Replace left rear shock absorber",
+      "action": "replace",
+      "batch": "rear_shocks",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_cv_axle_left",
+      "part": "cv_axle_left",
+      "name": "Check left drive axle boots",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue drive shaft boots schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/drive-shaft-boots/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "axle_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "check_headlight_left",
+      "part": "headlight_left",
+      "name": "Check left headlight works",
+      "action": "inspect",
+      "batch": "light_check"
+    },
+    {
+      "id": "replace_headlight_left",
+      "part": "headlight_left",
+      "name": "Replace left headlight",
+      "action": "replace",
+      "batch": "headlights",
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
+    },
+    {
+      "id": "check_taillight_left",
+      "part": "taillight_left",
+      "name": "Check left taillight works",
+      "action": "inspect",
+      "batch": "light_check"
+    },
+    {
+      "id": "replace_taillight_left",
+      "part": "taillight_left",
+      "name": "Replace left taillight",
+      "action": "replace",
+      "batch": "taillights",
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
+    },
+    {
+      "id": "replace_wiper_left",
+      "part": "wiper_left",
+      "name": "Replace left wiper blade",
+      "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "Car Care Council: Vehicle Systems Overview",
+          "url": "https://carcare.org/car-care-resource/vehicle-systems-overview",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "wipers"
+    },
+    {
+      "id": "inspect_front_strut_right",
+      "part": "front_strut_right",
+      "name": "Check right front strut",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 24,
+          "unit": "months"
+        },
+        "miles": 15000,
+        "source": {
+          "title": "Nissan: 2022 Rogue axle and suspension schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/axle-suspension-parts/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_rear_shock_right",
+      "part": "rear_shock_right",
+      "name": "Check right rear shock absorber",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 24,
+          "unit": "months"
+        },
+        "miles": 15000,
+        "source": {
+          "title": "Nissan: 2022 Rogue axle and suspension schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/axle-suspension-parts/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_front_suspension_right",
+      "part": "front_suspension_right",
+      "name": "Check right front lower arm and ball joint",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 24,
+          "unit": "months"
+        },
+        "miles": 15000,
+        "source": {
+          "title": "Nissan: 2022 Rogue axle and suspension schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/axle-suspension-parts/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_rear_suspension_right",
+      "part": "rear_suspension_right",
+      "name": "Check right rear suspension arms",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 24,
+          "unit": "months"
+        },
+        "miles": 15000,
+        "source": {
+          "title": "Nissan: 2022 Rogue axle and suspension schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/axle-suspension-parts/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "replace_front_strut_right",
+      "part": "front_strut_right",
+      "name": "Replace right front strut",
+      "action": "replace",
+      "batch": "front_struts",
+      "professional": "Springs are held under great force and can injure you. Have a repair shop do it."
+    },
+    {
+      "id": "replace_rear_shock_right",
+      "part": "rear_shock_right",
+      "name": "Replace right rear shock absorber",
+      "action": "replace",
+      "batch": "rear_shocks",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_cv_axle_right",
+      "part": "cv_axle_right",
+      "name": "Check right drive axle boots",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue drive shaft boots schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/drive-shaft-boots/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "axle_check",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "check_headlight_right",
+      "part": "headlight_right",
+      "name": "Check right headlight works",
+      "action": "inspect",
+      "batch": "light_check"
+    },
+    {
+      "id": "replace_headlight_right",
+      "part": "headlight_right",
+      "name": "Replace right headlight",
+      "action": "replace",
+      "batch": "headlights",
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
+    },
+    {
+      "id": "check_taillight_right",
+      "part": "taillight_right",
+      "name": "Check right taillight works",
+      "action": "inspect",
+      "batch": "light_check"
+    },
+    {
+      "id": "replace_taillight_right",
+      "part": "taillight_right",
+      "name": "Replace right taillight",
+      "action": "replace",
+      "batch": "taillights",
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
+    },
+    {
+      "id": "replace_wiper_right",
+      "part": "wiper_right",
+      "name": "Replace right wiper blade",
+      "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "Car Care Council: Vehicle Systems Overview",
+          "url": "https://carcare.org/car-care-resource/vehicle-systems-overview",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "wipers"
+    },
+    {
+      "id": "replace_wiper_rear",
+      "part": "wiper_rear",
+      "name": "Replace rear wiper blade",
+      "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "Car Care Council: Vehicle Systems Overview",
+          "url": "https://carcare.org/car-care-resource/vehicle-systems-overview",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "wipers"
+    },
+    {
+      "id": "inspect_steering",
+      "part": "steering",
+      "name": "Check steering gear and linkage",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 24,
+          "unit": "months"
+        },
+        "miles": 15000,
+        "source": {
+          "title": "Nissan: 2022 Rogue steering gear and linkage schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/steering-gear-and-linkage/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-30"
+        }
+      },
+      "batch": "suspension_check",
+      "professional": "Alignment needs a shop's measuring equipment, and loose steering parts are dangerous."
+    },
+    {
+      "id": "check_alignment",
+      "part": "steering",
+      "name": "Check wheel alignment",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 12000,
+        "source": {
+          "title": "AAA: Time-Stamped Car Maintenance Checklist",
+          "url": "https://www.aaa.com/autorepair/articles/time-stamped-car-maintenance-checklist",
+          "checked": "2026-12-30"
+        }
+      },
+      "professional": "Alignment needs a shop's measuring equipment, and loose steering parts are dangerous."
+    },
+    {
+      "id": "inspect_exhaust",
+      "part": "exhaust",
+      "name": "Check exhaust and muffler",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "source": {
+          "title": "CDC: Carbon Monoxide Poisoning Basics",
+          "url": "https://www.cdc.gov/carbon-monoxide/about/index.html",
+          "checked": "2026-12-30"
+        }
+      },
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "replace_catalytic_converter",
+      "part": "catalytic_converter",
+      "name": "Replace catalytic converter",
+      "action": "replace",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_airbags",
+      "part": "airbags",
+      "name": "Check for airbag recalls",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "NHTSA: Vehicle Safety Recalls Week",
+          "url": "https://www.nhtsa.gov/recalls/vehicle-safety-recalls-week",
+          "checked": "2026-12-30"
+        }
+      },
+      "professional": "You can look up recalls yourself. Leave any airbag repair to a trained technician, because an airbag can go off and injure you."
+    },
+    {
+      "id": "inspect_seat_belts",
+      "part": "seat_belts",
+      "name": "Check seat belts for wear",
+      "action": "inspect",
+      "professional": "You can look the belts over yourself. Leave replacing them to a trained technician, because many hold small explosive charges."
+    },
+    {
+      "id": "renew_registration",
+      "part": "license_plate",
+      "name": "Renew registration",
+      "action": "service"
+    },
+    {
+      "id": "state_inspection",
+      "part": "license_plate",
+      "name": "Pass vehicle inspection",
+      "action": "inspect"
+    }
+  ]
+}

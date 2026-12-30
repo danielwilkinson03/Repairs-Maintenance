@@ -40,7 +40,9 @@ data class Orbit(val target: Vec3, val distance: Float, val yaw: Float, val pitc
     private val right get() = (outward * -1f cross Vec3(0f, 1f, 0f)).normalized()
     private val up get() = right cross (outward * -1f)
 
-    fun turned(dYaw: Float, dPitch: Float) = copy(yaw = yaw + dYaw, pitch = (pitch + dPitch).coerceIn(MIN_PITCH, MAX_PITCH))
+    /** Turning stops just below level, unless a view already looks from underneath: then it can go on turning down there. */
+    fun turned(dYaw: Float, dPitch: Float) =
+        copy(yaw = yaw + dYaw, pitch = (pitch + dPitch).coerceIn(if (pitch < MIN_PITCH) -MAX_PITCH else MIN_PITCH, MAX_PITCH))
 
     fun zoomed(factor: Float, model: Bounds) =
         copy(distance = (distance / factor).coerceIn(model.radius * 0.15f, model.radius * 8f))
