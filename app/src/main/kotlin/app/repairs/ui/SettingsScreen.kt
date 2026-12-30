@@ -1,0 +1,173 @@
+package app.repairs.ui
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import app.repairs.core.Catalog
+import app.repairs.core.Credit
+import app.repairs.core.Source
+import java.time.LocalDate
+
+@Composable
+private fun Page(title: String, back: () -> Unit, content: LazyListScope.() -> Unit) {
+    val safe = WindowInsets.safeDrawing.asPaddingValues()
+    LazyColumn(
+        contentPadding = PaddingValues(16.dp, safe.calculateTopPadding() + 4.dp, 16.dp, safe.calculateBottomPadding() + 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(back) { Icon(Icons.Back, "Back") }
+                Text(title, Modifier.padding(start = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            }
+        }
+        content()
+    }
+}
+
+@Composable
+private fun Option(title: String, text: String, onClick: (() -> Unit)? = null) = Column(
+    Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(16.dp, 14.dp),
+    Arrangement.spacedBy(2.dp),
+) {
+    Text(title, style = MaterialTheme.typography.titleMedium)
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (Place) -> Unit, turnOnReminders: () -> Unit) {
+    var confirming by rememberSaveable { mutableStateOf(false) }
+    val saveTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { it?.let(actions::export) }
+    // Some file apps label a .json file as plain text or unknown, so any file can be picked and is checked when read.
+    val openFrom = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(actions::restore) }
+    Page("Settings", back) {
+        item {
+            Panel {
+                Option(
+                    "Notifications",
+                    if (state.remindersOn) "On. You'll hear when something is due soon, due, or overdue." else "Off. Tap to turn them on.",
+                    turnOnReminders,
+                )
+            }
+        }
+        item { SectionTitle("Backup", Modifier.padding(top = 8.dp)) }
+        item {
+            Text(
+                "Your records are saved only on this phone. Save a backup file somewhere safe, so a lost phone doesn't lose your history.",
+                style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        item {
+            Panel {
+                Option(
+                    "Save a backup",
+                    state.lastBackup?.let { "Last saved ${it.words()}. The file isn't locked, so keep it private." }
+                        ?: "Never saved. The file isn't locked, so keep it private.",
+                ) { saveTo.launch("repairs-backup-${LocalDate.now()}.json") }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Option("Restore a backup", "Bring records back from a backup file.") { confirming = true }
+            }
+        }
+        item { SectionTitle("About", Modifier.padding(top = 8.dp)) }
+        item { Panel { Option("Sources and licenses", "Where the models, pictures and suggested schedules come from.") { open(Place.Credits) } } }
+    }
+    if (confirming) {
+        ConfirmDialog(
+            "Restore a backup?",
+            "Records in the file are added to what's here, including any you deleted since. Nothing on this phone is removed.",
+            "Choose file", { confirming = false },
+        ) { confirming = false; openFrom.launch(arrayOf("*/*")) }
+    }
+}
+
+/** Parts of the app itself that came from outside. Models list their own in model.json. */
+private val appCredits = listOf(
+    Credit("Monochrome Studio 02 (lighting around the models)", "Grzegorz Wronkowski, Poly Haven", "CC0", "https://polyhaven.com/a/monochrome_studio_02", "2026-12-30"),
+    Credit("Filament 3D engine", "Google", "Apache License 2.0", "https://github.com/google/filament", "2026-12-30"),
+    Credit("Material Icons", "Google", "Apache License 2.0", "https://github.com/google/material-design-icons", "2026-12-30"),
+    Credit("AndroidX, Jetpack Compose and Kotlin", "Google and JetBrains", "Apache License 2.0", "https://developer.android.com/jetpack", "2026-12-30"),
+)
+
+@Composable
+fun CreditsScreen(catalog: Catalog, back: () -> Unit) = Page("Sources and licenses", back) {
+    item { SectionTitle("The app") }
+    item { Panel { CreditList(appCredits) } }
+    items(catalog.templates, key = { it.id }) { t ->
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionTitle(t.model.name, Modifier.padding(top = 8.dp))
+            Panel { CreditList(t.model.credits) }
+            val sources = t.tasks.filter { it.suggested != null }
+            if (sources.isNotEmpty()) {
+                Panel {
+                    Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
+                        sources.forEach { task ->
+                            Column {
+                                Text(task.name, style = MaterialTheme.typography.titleMedium)
+                                SourceLine(task.suggested!!.source)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CreditList(credits: List<Credit>) = Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
+    credits.forEach { c ->
+        Column {
+            LinkText(c.title, c.url)
+            Text(
+                listOf(c.author, c.license).joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+fun SourceLine(source: Source) = Column {
+    LinkText("Source: ${source.title}", source.url)
+    val checked = runCatching { LocalDate.parse(source.checked).words() }.getOrDefault(source.checked)
+    Text("Checked $checked", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun LinkText(text: String, url: String) {
+    val links = LocalUriHandler.current
+    if (url.isBlank()) Text(text, style = MaterialTheme.typography.bodyMedium)
+    else Text(
+        text, Modifier.clickable(onClickLabel = "Open in browser") { runCatching { links.openUri(url) } }.padding(vertical = 3.dp),
+        style = MaterialTheme.typography.bodyMedium.copy(textDecoration = TextDecoration.Underline), color = MaterialTheme.colorScheme.primary,
+    )
+}

@@ -1,0 +1,20 @@
+// Invisible floor that only catches the model's shadow.
+material {
+    name : ground,
+    shadingModel : unlit,
+    blending : transparent,
+    shadowMultiplier : true,
+    transparentShadow : true,
+    depthWrite : false,
+    culling : none,
+    variantFilter : [ skinning, fog, stereo ],
+    parameters : [ { type : float, name : strength }, { type : float, name : radius } ]
+}
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        float d = length(getWorldPosition().xz + getWorldOffset().xz) / materialParams.radius;
+        float fade = 1.0 - smoothstep(0.55, 1.0, d);
+        material.baseColor = vec4(0.0, 0.0, 0.0, materialParams.strength * fade);
+    }
+}

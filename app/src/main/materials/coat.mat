@@ -1,0 +1,31 @@
+// The status color, drawn as a translucent coat over a part so its own texture stays visible.
+material {
+    name : coat,
+    shadingModel : lit,
+    blending : transparent,
+    transparency : default,
+    depthWrite : false,
+    depthCulling : true,
+    culling : back,
+    variantFilter : [ skinning, fog, stereo ],
+    parameters : [
+        { type : float3, name : tint },
+        { type : float, name : strength },
+        { type : float, name : highlight }
+    ]
+}
+fragment {
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        float facing = clamp(dot(getWorldNormalVector(), getWorldViewVector()), 0.0, 1.0);
+        float rim = pow(1.0 - facing, 2.5);
+        float alpha = clamp(materialParams.strength + rim * (0.25 + 0.5 * materialParams.highlight), 0.0, 0.95);
+        material.baseColor = vec4(materialParams.tint * alpha, alpha);
+        material.metallic = 0.0;
+        material.roughness = 0.55;
+        material.reflectance = 0.2;
+        // Keeps the color readable on black parts such as tires, and in shadow.
+        material.emissive = vec4(materialParams.tint * alpha * (0.35 + 0.45 * materialParams.highlight), 0.0);
+        material.postLightingColor = vec4(0.0);
+    }
+}
