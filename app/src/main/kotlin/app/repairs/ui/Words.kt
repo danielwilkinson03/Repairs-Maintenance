@@ -2,8 +2,11 @@ package app.repairs.ui
 
 import app.repairs.core.TaskStatus
 import app.repairs.core.withCommas
+import app.repairs.sync.SyncProblem
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
@@ -13,6 +16,13 @@ private val TIME = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
 
 fun LocalDate.words(): String = format(DATE)
 fun LocalTime.words(): String = format(TIME)
+fun Instant.words(): String = atZone(ZoneId.systemDefault()).let { "${it.toLocalDate().words()} at ${it.toLocalTime().words()}" }
+
+fun SyncProblem.words() = when (this) {
+    SyncProblem.OFFLINE -> "The online copy couldn't be reached. Check your internet."
+    SyncProblem.SIGNED_OUT -> "Syncing stopped because the sign-in ran out. Nothing on this phone was lost."
+    SyncProblem.TROUBLE -> "The last sync didn't work. Nothing on this phone was lost."
+}
 
 /** "in 3 days", "today", "5 months ago". Rounded down, so it never overstates. */
 fun relative(date: LocalDate, today: LocalDate): String {

@@ -21,8 +21,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
-/** The only way records are read or changed: by the screens, the reminders, and any later sync. */
-class RecordsRepository(private val db: AppDatabase, private val now: () -> Long = System::currentTimeMillis) {
+/** The only way records are read or changed: by the screens, the reminders, and syncing. */
+class RecordsRepository(
+    private val db: AppDatabase,
+    /** Called after each change made on this phone, but not after [merge]. */
+    private val onChanged: () -> Unit = {},
+    private val now: () -> Long = System::currentTimeMillis,
+) {
     private val dao = db.records()
 
     /** Everything not deleted, again after every change. */
@@ -79,7 +84,7 @@ class RecordsRepository(private val db: AppDatabase, private val now: () -> Long
         save(MileageReading(newId(), thingId, date, miles, now()))
 
     /** Takes in changes made elsewhere; the newest version of each row wins. Returns how many rows changed. */
-    suspend fun merge(incoming: Records): Int = change { Merge.changes(it, incoming).all() }
+    suspend fun merge(incoming: Records): Int = write { Merge.changes(it, incoming).all() }
 
     /** Brings back a backup. Nothing already on the phone is removed. Returns how many rows changed. */
     suspend fun restore(backup: Records): Int = change { mine ->
@@ -104,7 +109,9 @@ class RecordsRepository(private val db: AppDatabase, private val now: () -> Long
 
     private suspend fun save(vararg records: SavedRecord) { change { records.toList() } }
 
-    private suspend fun change(edit: (Records) -> List<SavedRecord>): Int = db.withTransaction {
+    private suspend fun change(edit: (Records) -> List<SavedRecord>): Int = write(edit).also { if (it > 0) onChanged() }
+
+    private suspend fun write(edit: (Records) -> List<SavedRecord>): Int = db.withTransaction {
         val rows = edit(everything()).map(::encode)
         dao.save(rows)
         rows.size

@@ -36,11 +36,12 @@ class RecordsTest {
     private var now = 1000L
     private lateinit var db: AppDatabase
     private lateinit var repo: RecordsRepository
+    private var changes = 0
     private val day = LocalDate.parse("2026-06-15")
 
     @Before fun open() {
         db = Room.databaseBuilder(context, AppDatabase::class.java, "test.db").allowMainThreadQueries().build()
-        repo = RecordsRepository(db) { now }
+        repo = RecordsRepository(db, onChanged = { changes++ }) { now }
     }
     @After fun close() = db.close()
 
@@ -107,6 +108,7 @@ class RecordsTest {
         assertEquals(2, changed)
         assertEquals(setOf("Renamed", "New"), repo.everything().things.map { it.name }.toSet())
         assertEquals(0, repo.merge(Records(listOf(bike))))
+        assertEquals("only the change made here asks for a sync", 1, changes)
     }
 }
 

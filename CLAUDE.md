@@ -4,7 +4,7 @@ Native Android app. Target device: Pixel 9 Pro.
 
 ## Commands
 - Install: JDK 21 and the Android SDK (`ANDROID_HOME`, or `sdk.dir` in `local.properties`). Gradle fetches the rest.
-- Build: `./gradlew :app:assembleRelease`, giving `app/build/outputs/apk/release/app-release.apk`. For a build Daniel installs, set `RM_KEYSTORE_FILE` and `RM_KEYSTORE_PASSWORD` first (docs/SECURITY.md) and raise `versionCode`.
+- Build: `./gradlew :app:assembleRelease`, giving `app/build/outputs/apk/release/app-release.apk`. For a build Daniel installs, set `RM_KEYSTORE_FILE`, `RM_KEYSTORE_PASSWORD` (docs/SECURITY.md) and `RM_SYNC_ADDRESS` (docs/CONNECTOR.md) first, and raise `versionCode`.
 - Test: `./gradlew :core:test :app:testDebugUnitTest` (run before every commit)
 - Run: `adb install -r <apk>` on the phone.
 - See it working: `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` draws the screens at Pixel 9 Pro size to `app/build/screenshots/`. Run `tools/preview/setup.sh` once before it, or the 3D area stays blank.
@@ -19,7 +19,7 @@ Native Android app. Target device: Pixel 9 Pro.
 - `content/`: the models and their upkeep tasks, one folder each. Adding one needs no code change.
 - `samples/`: a sample model for tests, offered in the app only until `content/` has a real one.
 - `core/`: plain Kotlin with no Android: due dates, colors, reminder rules, backup format, content checks.
-- `app/`: the Android app. `data/` saves records, `viewer/` draws models, `remind/` notifies, `ui/` is the screens.
+- `app/`: the Android app. `data/` saves records, `viewer/` draws models, `remind/` notifies, `sync/` keeps the online copy up to date, `ui/` is the screens.
 - `tools/preview/`: draws a model on a computer with the app's 3D engine. `preview.cpp` mirrors `viewer/ModelScene.kt`; change both together. After editing `app/src/main/materials/`, run `tools/preview/setup.sh --update-app`.
 - `tools/models/vehicles/`: scripts that build the car in `content/vehicles/`. Rebuild: `python3 suv.py --out <folder>`; it reuses parts from `sedan.py`, a second car that is not in the app (needs `bpy`, Blender's Python package). Check: `python3 check_tappable.py <folder>`.
 - `tools/models/appliances/`: scripts that build the 3D models in `content/appliances/`. Read its README before changing a model.

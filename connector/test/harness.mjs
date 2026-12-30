@@ -32,6 +32,11 @@ async function fakeGithub() {
     let body = "";
     for await (const chunk of req) body += chunk;
     const send = (data, status = 200) => res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(data));
+    if (req.url.startsWith("/login/oauth/authorize?")) {
+      const asked = new URL(req.url, "http://localhost").searchParams;
+      state.challenge = asked.get("code_challenge");
+      return res.writeHead(302, { Location: `${asked.get("redirect_uri")}?${new URLSearchParams({ code: "good", state: asked.get("state") })}` }).end();
+    }
     if (req.url === "/login/oauth/access_token") {
       state.tokenRequests++;
       const form = new URLSearchParams(body);
