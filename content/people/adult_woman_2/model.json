@@ -1,0 +1,105 @@
+{
+  "id": "adult_woman_2",
+  "name": "Woman, brown bob",
+  "tracksMileage": false,
+  "parts": [
+    {
+      "id": "checkup",
+      "name": "General checkup",
+      "group": "Health visits"
+    },
+    {
+      "id": "teeth",
+      "name": "Teeth",
+      "group": "Health visits"
+    },
+    {
+      "id": "eyes",
+      "name": "Eyes",
+      "group": "Health visits"
+    },
+    {
+      "id": "hair",
+      "name": "Hair",
+      "group": "Grooming"
+    }
+  ],
+  "views": [
+    {
+      "id": "head",
+      "name": "Head",
+      "target": [
+        0.004,
+        1.589,
+        -0.019
+      ],
+      "distance": 0.75,
+      "yaw": 15,
+      "pitch": 3
+    },
+    {
+      "id": "hair",
+      "name": "Hair",
+      "target": [
+        0.003,
+        1.616,
+        -0.047
+      ],
+      "distance": 0.85,
+      "yaw": 145,
+      "pitch": 12
+    },
+    {
+      "id": "eyes",
+      "name": "Eyes",
+      "target": [
+        0.0,
+        1.617,
+        0.038
+      ],
+      "distance": 0.3,
+      "yaw": 0,
+      "pitch": 0
+    },
+    {
+      "id": "teeth",
+      "name": "Teeth",
+      "target": [
+        -0.0,
+        1.553,
+        0.038
+      ],
+      "distance": 0.26,
+      "yaw": 0,
+      "pitch": 0
+    },
+    {
+      "id": "checkup",
+      "name": "Upper body",
+      "target": [
+        0.0,
+        1.214,
+        -0.013
+      ],
+      "distance": 1.5,
+      "yaw": 15,
+      "pitch": 3
+    }
+  ],
+  "credits": [
+    {
+      "title": "Microsoft Rocketbox avatar library, Female_Adult_14 (changed: posed, smoothed, new eyes and teeth, split into parts)",
+      "author": "Microsoft (originally Rocketbox Studios)",
+      "license": "MIT, Copyright (c) 2020 Microsoft. Full text in tools/models/people/ROCKETBOX_LICENSE.md",
+      "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "retrieved": "2026-12-30"
+    },
+    {
+      "title": "Eyes and teeth",
+      "author": "Made for this project",
+      "license": "Original work",
+      "url": "",
+      "retrieved": "2026-12-30"
+    }
+  ]
+}

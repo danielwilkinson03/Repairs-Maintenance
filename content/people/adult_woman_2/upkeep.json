@@ -1,0 +1,9 @@
+{
+  "tasks": [
+    { "id": "doctor_checkup", "part": "checkup", "name": "Doctor's checkup", "action": "visit" },
+    { "id": "dental_checkup", "part": "teeth", "name": "Dental checkup", "action": "visit" },
+    { "id": "teeth_cleaning", "part": "teeth", "name": "Teeth cleaning", "action": "visit" },
+    { "id": "eye_exam", "part": "eyes", "name": "Eye exam", "action": "visit" },
+    { "id": "haircut", "part": "hair", "name": "Haircut", "action": "visit" }
+  ]
+}
