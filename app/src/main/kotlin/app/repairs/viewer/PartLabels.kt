@@ -21,12 +21,16 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import app.repairs.core.Bounds
+import app.repairs.core.Orbit
 import app.repairs.core.Summary
 import app.repairs.ui.StatusMark
+import kotlin.math.roundToInt
 
 /**
  * Floating names with each status in words, so the colors on the model are never the only signal.
  * The most urgent parts get their label first; one that would overlap another is left out until there's room.
+ * The selected part's label sits beside it, because on a small part it would hide the part itself.
  */
 @Composable
 fun PartLabels(
@@ -74,6 +78,12 @@ fun PartLabels(
             labels.forEachIndexed { i, label ->
                 val at = model.parts[showing[i].id]?.let { orbit.project(it.center, limits.maxWidth, limits.maxHeight) } ?: return@forEachIndexed
                 if (at.first !in 0f..limits.maxWidth.toFloat() || at.second !in 0f..limits.maxHeight.toFloat()) return@forEachIndexed
+                if (showing[i].id == selected) {
+                    val part = outline(model.parts.getValue(selected), orbit, limits.maxWidth, limits.maxHeight)
+                    val spot = spotBeside(part, Size(label.width.toFloat(), label.height.toFloat()), Rect(gap, top, limits.maxWidth - gap, bottom), gap)
+                    label.place(spot.left.roundToInt(), spot.top.roundToInt())
+                    return@forEachIndexed
+                }
                 val x = (at.first - label.width / 2).coerceIn(gap, maxOf(gap, limits.maxWidth - label.width - gap))
                 val size = Size(label.width.toFloat(), label.height.toFloat())
                 // On the part, or else nudged above or below it.
@@ -86,4 +96,28 @@ fun PartLabels(
             }
         }
     }
+}
+
+/** The area a part covers on screen, a little generous because it's measured from the box around the part. */
+internal fun outline(part: Bounds, orbit: Orbit, width: Int, height: Int): Rect {
+    val points = part.corners().map { orbit.project(it, width, height) ?: return Rect(0f, 0f, width.toFloat(), height.toFloat()) }
+    return Rect(points.minOf { it.first }, points.minOf { it.second }, points.maxOf { it.first }, points.maxOf { it.second })
+}
+
+/** Above the part, or else below, left or right of it. On its middle if it's too big to leave room beside it. */
+internal fun spotBeside(part: Rect, label: Size, area: Rect, gap: Float): Rect {
+    val middle = part.center - Offset(label.width / 2, label.height / 2)
+    fun onScreen(at: Offset) = Rect(
+        Offset(
+            at.x.coerceIn(area.left, maxOf(area.left, area.right - label.width)),
+            at.y.coerceIn(area.top, maxOf(area.top, area.bottom - label.height)),
+        ),
+        label,
+    )
+    return listOf(
+        Offset(middle.x, part.top - gap - label.height),
+        Offset(middle.x, part.bottom + gap),
+        Offset(part.left - gap - label.width, middle.y),
+        Offset(part.right + gap, middle.y),
+    ).map(::onScreen).firstOrNull { !it.overlaps(part) } ?: onScreen(middle)
 }
