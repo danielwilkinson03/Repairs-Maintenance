@@ -25,9 +25,7 @@ after(async () => {
 
 const call = async (name, args = {}) => {
   const result = await client.callTool({ name, arguments: args });
-  let data;
-  try { data = JSON.parse(result.content[0].text); } catch { /* SDK validation errors are plain text */ }
-  return { result, data };
+  return { result, data: JSON.parse(result.content[0].text) };
 };
 
 test("offers one read tool and one write tool, labelled as such", async () => {
@@ -77,4 +75,14 @@ test("web edges: home page, unknown path, wrong method, oversized body", async (
   assert.equal((await fetch(`${base}/other`)).status, 404);
   assert.equal((await fetch(`${base}/mcp`)).status, 405);
   assert.equal((await fetch(`${base}/mcp`, { method: "POST", body: "x".repeat(70_000) })).status, 413);
+});
+
+test("bad messages get a clear error and notifications get none", async () => {
+  const post = (body) => fetch(`${base}/mcp`, { method: "POST", body });
+  const rpc = async (m) => (await (await post(JSON.stringify(m))).json()).error?.code;
+  assert.equal((await post("{oops")).status, 400);
+  assert.equal(await rpc([]), -32600);
+  assert.equal(await rpc({ jsonrpc: "2.0", id: 1, method: "nope" }), -32601);
+  assert.equal(await rpc({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "nope" } }), -32602);
+  assert.equal((await post(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }))).status, 202);
 });

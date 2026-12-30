@@ -11,15 +11,16 @@ Checked 2026-12-30:
 - Its database, D1, encrypts data at rest and in transit. Cloudflare holds the keys, so this is not end-to-end encryption ([data security](https://developers.cloudflare.com/d1/reference/data-security/)).
 - Cloudflare Access can put a sign-in in front of the connector, using [Managed OAuth](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/managed-oauth/), which was labelled beta.
 
-## Set up the test version
-Needs `connector/` on `main`.
-1. Create a free account at https://dash.cloudflare.com/sign-up and confirm the email.
-2. Open **Workers & Pages**, then **Create application**, then **GitHub**.
-3. When GitHub asks which repositories to share, choose **Only select repositories** and pick this one.
-4. Set the project name to `upkeep-connector` and the root directory to `connector`. Leave the build command empty and the deploy command as `npx wrangler deploy`.
-5. Select **Save and Deploy**. Opening the `workers.dev` address it gives should show "The upkeep test connector is running."
-6. In Claude, open https://claude.ai/customize/connectors, choose **Add**, then **Add custom connector**. Enter that address with `/mcp` on the end, and choose no sign-in.
-7. Ask Claude, then Duet: "Use the upkeep connector to list what is due soon." A working answer mentions the sample car's tires.
+## Put a new version online
+The Worker is called `upkeep-connector`. Its address is in the Cloudflare dashboard under **Workers & Pages**, and is not recorded here because this repo is public.
+- Build one file with `npx wrangler deploy --dry-run --outdir <folder>`, then upload it with the Cloudflare connector in Claude, or run `npx wrangler deploy` on a signed-in computer.
+- Leave every other Worker in the account alone. The free daily limits are shared by the whole account.
+- Check that the home page says "The upkeep test connector is running."
+
+## Add it to Claude
+1. Open https://claude.ai/customize/connectors, choose **Add**, then **Add custom connector**.
+2. Enter the connector's address with `/mcp` on the end, and choose no sign-in.
+3. Ask Claude, then Duet: "Use the upkeep connector to list what is due soon." A working answer mentions the sample car's tires.
 
 ## Before any real record goes online
 See "Online copy" in `SECURITY.md`.
