@@ -1,0 +1,52 @@
+{
+  "tasks": [
+    {
+      "id": "inspect_leveling_feet",
+      "part": "leveling_feet",
+      "name": "Check that the washer is level",
+      "action": "inspect"
+    },
+    {
+      "id": "clean_drum",
+      "part": "drum",
+      "name": "Clean the tub",
+      "action": "clean"
+    },
+    {
+      "id": "clean_door_gasket",
+      "part": "door_gasket",
+      "name": "Clean and check door seal",
+      "action": "clean"
+    },
+    {
+      "id": "clean_detergent_drawer",
+      "part": "detergent_drawer",
+      "name": "Clean detergent drawer",
+      "action": "clean"
+    },
+    {
+      "id": "clean_drain_pump_filter",
+      "part": "drain_pump_filter",
+      "name": "Clean drain pump filter",
+      "action": "clean"
+    },
+    {
+      "id": "inspect_inlet_hoses",
+      "part": "inlet_hoses",
+      "name": "Check water hoses",
+      "action": "inspect"
+    },
+    {
+      "id": "replace_inlet_hoses",
+      "part": "inlet_hoses",
+      "name": "Replace water hoses",
+      "action": "replace"
+    },
+    {
+      "id": "inspect_drain_hose",
+      "part": "drain_hose",
+      "name": "Check drain hose",
+      "action": "inspect"
+    }
+  ]
+}

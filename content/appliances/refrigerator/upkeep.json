@@ -1,0 +1,84 @@
+{
+  "tasks": [
+    {
+      "id": "replace_interior_light",
+      "part": "interior_light",
+      "name": "Replace interior light",
+      "action": "replace",
+      "professional": "Unplug the refrigerator first. If the light is a built-in LED panel, have a qualified technician replace it."
+    },
+    {
+      "id": "clean_left_door_gasket",
+      "part": "left_door_gasket",
+      "name": "Clean and check left door seal",
+      "action": "clean"
+    },
+    {
+      "id": "clean_right_door_gasket",
+      "part": "right_door_gasket",
+      "name": "Clean and check right door seal",
+      "action": "clean"
+    },
+    {
+      "id": "clean_dispenser_tray",
+      "part": "dispenser_tray",
+      "name": "Clean drip tray",
+      "action": "clean"
+    },
+    {
+      "id": "replace_water_filter",
+      "part": "water_filter",
+      "name": "Replace water filter",
+      "action": "replace"
+    },
+    {
+      "id": "replace_air_filter",
+      "part": "air_filter",
+      "name": "Replace air filter",
+      "action": "replace"
+    },
+    {
+      "id": "clean_freezer_gasket",
+      "part": "freezer_gasket",
+      "name": "Clean and check freezer seal",
+      "action": "clean"
+    },
+    {
+      "id": "clean_ice_maker",
+      "part": "ice_maker",
+      "name": "Clean ice maker",
+      "action": "clean"
+    },
+    {
+      "id": "clean_condenser_coils",
+      "part": "condenser_coils",
+      "name": "Clean condenser coils",
+      "action": "clean"
+    },
+    {
+      "id": "repair_condenser_fan",
+      "part": "condenser_fan",
+      "name": "Repair or replace condenser fan",
+      "action": "repair",
+      "professional": "This is mains wiring. Unplug the appliance and have a qualified technician do this."
+    },
+    {
+      "id": "clean_drain_pan",
+      "part": "drain_pan",
+      "name": "Clean drain pan",
+      "action": "clean"
+    },
+    {
+      "id": "inspect_water_line",
+      "part": "water_line",
+      "name": "Check water line for leaks",
+      "action": "inspect"
+    },
+    {
+      "id": "clean_base_grille",
+      "part": "base_grille",
+      "name": "Clean base grille",
+      "action": "clean"
+    }
+  ]
+}

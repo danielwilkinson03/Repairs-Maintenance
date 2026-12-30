@@ -1,0 +1,47 @@
+{
+  "tasks": [
+    {
+      "id": "inspect_leveling_feet",
+      "part": "leveling_feet",
+      "name": "Check that the dryer is level",
+      "action": "inspect"
+    },
+    {
+      "id": "clean_drum",
+      "part": "drum",
+      "name": "Clean the drum",
+      "action": "clean"
+    },
+    {
+      "id": "inspect_door_gasket",
+      "part": "door_gasket",
+      "name": "Check door seal",
+      "action": "inspect"
+    },
+    {
+      "id": "clean_lint_screen",
+      "part": "lint_screen",
+      "name": "Clean lint screen",
+      "action": "clean"
+    },
+    {
+      "id": "clean_moisture_sensor",
+      "part": "moisture_sensor",
+      "name": "Clean moisture sensor bars",
+      "action": "clean"
+    },
+    {
+      "id": "clean_exhaust_duct",
+      "part": "exhaust_duct",
+      "name": "Clean exhaust duct",
+      "action": "clean"
+    },
+    {
+      "id": "inspect_power_cord",
+      "part": "power_cord",
+      "name": "Check power cord",
+      "action": "inspect",
+      "professional": "This appliance runs on 240 volts. Switch it off at the breaker and have a qualified technician do this."
+    }
+  ]
+}
