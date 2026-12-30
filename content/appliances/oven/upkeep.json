@@ -1,0 +1,70 @@
+{
+  "tasks": [
+    {
+      "id": "clean_cooktop",
+      "part": "cooktop",
+      "name": "Clean glass cooktop",
+      "action": "clean"
+    },
+    {
+      "id": "clean_control_knobs",
+      "part": "control_knobs",
+      "name": "Clean control knobs",
+      "action": "clean"
+    },
+    {
+      "id": "inspect_door_gasket",
+      "part": "door_gasket",
+      "name": "Check oven door seal",
+      "action": "inspect"
+    },
+    {
+      "id": "replace_bake_element",
+      "part": "bake_element",
+      "name": "Replace bake element",
+      "action": "replace",
+      "professional": "This appliance runs on 240 volts. Switch it off at the breaker and have a qualified technician do this."
+    },
+    {
+      "id": "replace_broil_element",
+      "part": "broil_element",
+      "name": "Replace broil element",
+      "action": "replace",
+      "professional": "This appliance runs on 240 volts. Switch it off at the breaker and have a qualified technician do this."
+    },
+    {
+      "id": "clean_oven_racks",
+      "part": "oven_racks",
+      "name": "Clean oven racks",
+      "action": "clean"
+    },
+    {
+      "id": "repair_convection_fan",
+      "part": "convection_fan",
+      "name": "Repair or replace convection fan",
+      "action": "repair",
+      "professional": "This appliance runs on 240 volts. Switch it off at the breaker and have a qualified technician do this."
+    },
+    {
+      "id": "replace_oven_light",
+      "part": "oven_light",
+      "name": "Replace oven light",
+      "action": "replace",
+      "professional": "This appliance runs on 240 volts. Switch it off at the breaker and let it cool first. If the socket is damaged, have a qualified technician replace it."
+    },
+    {
+      "id": "replace_temperature_sensor",
+      "part": "temperature_sensor",
+      "name": "Replace temperature sensor",
+      "action": "replace",
+      "professional": "This appliance runs on 240 volts. Switch it off at the breaker and have a qualified technician do this."
+    },
+    {
+      "id": "inspect_power_cord",
+      "part": "power_cord",
+      "name": "Check power cord",
+      "action": "inspect",
+      "professional": "This appliance runs on 240 volts. Switch it off at the breaker and have a qualified technician do this."
+    }
+  ]
+}

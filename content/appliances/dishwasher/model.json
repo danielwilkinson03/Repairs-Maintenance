@@ -1,0 +1,138 @@
+{
+  "id": "dishwasher",
+  "name": "Dishwasher",
+  "tracksMileage": false,
+  "parts": [
+    {
+      "id": "detergent_dispenser",
+      "name": "Detergent dispenser",
+      "group": "Door",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "rinse_aid_dispenser",
+      "name": "Rinse aid dispenser",
+      "group": "Door",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "door_gasket",
+      "name": "Door seal",
+      "group": "Tub",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "lower_spray_arm",
+      "name": "Lower spray arm",
+      "group": "Tub",
+      "hiddenBy": [
+        "door",
+        "lower_rack"
+      ]
+    },
+    {
+      "id": "upper_spray_arm",
+      "name": "Upper spray arm",
+      "group": "Tub",
+      "hiddenBy": [
+        "door",
+        "upper_rack"
+      ]
+    },
+    {
+      "id": "filter",
+      "name": "Filter",
+      "group": "Tub",
+      "hiddenBy": [
+        "door",
+        "lower_rack"
+      ]
+    },
+    {
+      "id": "drain_pump",
+      "name": "Drain pump",
+      "group": "Plumbing (back)"
+    },
+    {
+      "id": "drain_hose",
+      "name": "Drain hose",
+      "group": "Plumbing (back)"
+    },
+    {
+      "id": "water_line",
+      "name": "Water supply line",
+      "group": "Plumbing (back)"
+    }
+  ],
+  "covers": [
+    {
+      "id": "door",
+      "name": "Door"
+    },
+    {
+      "id": "lower_rack",
+      "name": "Lower rack"
+    },
+    {
+      "id": "upper_rack",
+      "name": "Upper rack"
+    },
+    {
+      "id": "toe_panel",
+      "name": "Toe panel"
+    }
+  ],
+  "views": [
+    {
+      "id": "inside",
+      "name": "Inside",
+      "target": [
+        0,
+        0.42,
+        0.1
+      ],
+      "distance": 1.25,
+      "yaw": 0,
+      "pitch": 22
+    },
+    {
+      "id": "filter",
+      "name": "Filter and lower arm",
+      "target": [
+        0,
+        0.16,
+        0.1
+      ],
+      "distance": 0.75,
+      "yaw": 0,
+      "pitch": 42
+    },
+    {
+      "id": "back",
+      "name": "Plumbing",
+      "target": [
+        0,
+        0.35,
+        -0.33
+      ],
+      "distance": 1.2,
+      "yaw": 180,
+      "pitch": 8
+    }
+  ],
+  "credits": [
+    {
+      "title": "Dishwasher model and textures",
+      "author": "Made for this project",
+      "license": "Original work",
+      "url": "",
+      "retrieved": "2026-12-30"
+    }
+  ]
+}

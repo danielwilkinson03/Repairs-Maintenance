@@ -1,0 +1,95 @@
+{
+  "id": "dryer",
+  "name": "Dryer",
+  "tracksMileage": false,
+  "parts": [
+    {
+      "id": "leveling_feet",
+      "name": "Leveling feet",
+      "group": "Cabinet"
+    },
+    {
+      "id": "drum",
+      "name": "Drum",
+      "group": "Drying",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "door_gasket",
+      "name": "Door seal",
+      "group": "Drying",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "lint_screen",
+      "name": "Lint screen",
+      "group": "Airflow",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "moisture_sensor",
+      "name": "Moisture sensor bars",
+      "group": "Drying",
+      "hiddenBy": [
+        "door"
+      ]
+    },
+    {
+      "id": "exhaust_duct",
+      "name": "Exhaust duct",
+      "group": "Airflow"
+    },
+    {
+      "id": "power_cord",
+      "name": "Power cord",
+      "group": "Back"
+    }
+  ],
+  "covers": [
+    {
+      "id": "door",
+      "name": "Door"
+    }
+  ],
+  "views": [
+    {
+      "id": "door",
+      "name": "Door and lint screen",
+      "target": [
+        0,
+        0.5,
+        0.35
+      ],
+      "distance": 1.0,
+      "yaw": 0,
+      "pitch": 22
+    },
+    {
+      "id": "back",
+      "name": "Exhaust duct",
+      "target": [
+        0,
+        0.4,
+        -0.42
+      ],
+      "distance": 1.4,
+      "yaw": 200,
+      "pitch": 12
+    }
+  ],
+  "credits": [
+    {
+      "title": "Dryer model and textures",
+      "author": "Made for this project",
+      "license": "Original work",
+      "url": "",
+      "retrieved": "2026-12-30"
+    }
+  ]
+}

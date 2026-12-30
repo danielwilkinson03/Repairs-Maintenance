@@ -1,0 +1,107 @@
+{
+  "tasks": [
+    {
+      "id": "inspect_leveling_feet",
+      "part": "leveling_feet",
+      "name": "Check that the washer is level",
+      "action": "inspect"
+    },
+    {
+      "id": "clean_drum",
+      "part": "drum",
+      "name": "Clean the tub",
+      "action": "clean",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "GE GFW148 washer manual: Care and cleaning",
+          "url": "https://www.manualslib.com/manual/3212654/Ge-Gfw148.html?page=12",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "clean_door_gasket",
+      "part": "door_gasket",
+      "name": "Clean and check door seal",
+      "action": "clean",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "LG: Front Load Washer Maintenance",
+          "url": "https://www.lg.com/us/support/help-library/lg-front-load-washer-maintenance-CT10000012-1400786418920",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "clean_detergent_drawer",
+      "part": "detergent_drawer",
+      "name": "Clean detergent drawer",
+      "action": "clean",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "LG: Front Load Washer Maintenance",
+          "url": "https://www.lg.com/us/support/help-library/lg-front-load-washer-maintenance-CT10000012-1400786418920",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "clean_drain_pump_filter",
+      "part": "drain_pump_filter",
+      "name": "Clean drain pump filter (unplug first)",
+      "action": "clean",
+      "suggested": {
+        "every": {
+          "count": 1,
+          "unit": "months"
+        },
+        "source": {
+          "title": "LG: Front Load Washer Maintenance",
+          "url": "https://www.lg.com/us/support/help-library/lg-front-load-washer-maintenance-CT10000012-1400786418920",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "inspect_inlet_hoses",
+      "part": "inlet_hoses",
+      "name": "Check water hoses",
+      "action": "inspect"
+    },
+    {
+      "id": "replace_inlet_hoses",
+      "part": "inlet_hoses",
+      "name": "Replace water hoses",
+      "action": "replace",
+      "suggested": {
+        "every": {
+          "count": 5,
+          "unit": "years"
+        },
+        "source": {
+          "title": "GE Appliances: Washer Inlet Fill Hoses",
+          "url": "https://products.geappliances.com/appliance/gea-support-search-content?contentId=37076",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "inspect_drain_hose",
+      "part": "drain_hose",
+      "name": "Check drain hose",
+      "action": "inspect"
+    }
+  ]
+}
