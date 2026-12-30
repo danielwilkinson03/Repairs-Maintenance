@@ -44,6 +44,8 @@ function isRealDate(value: unknown): value is string {
   return !Number.isNaN(time) && new Date(time).toISOString().startsWith(value);
 }
 
+const DAY = 86_400_000;
+
 /** Runs a tool, or returns null when there is no tool with that name. */
 export function callTool(name: unknown, args: Record<string, unknown>, now: number): object | null {
   const items = sampleItems(now);
@@ -59,6 +61,8 @@ export function callTool(name: unknown, args: Record<string, unknown>, now: numb
     const item = items.find((i) => i.id === item_id);
     if (!item) return refuse("No item has that id. Call list_upkeep_items for the ids.");
     if (!isRealDate(date)) return refuse("date must be a real date written YYYY-MM-DD.");
+    // One day of slack, because the user's "today" can be behind UTC.
+    if (Date.parse(date) < now - 2 * DAY) return refuse("date is in the past. Check the year.");
     if (time !== undefined && (typeof time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))) {
       return refuse("time must be 24-hour HH:MM.");
     }

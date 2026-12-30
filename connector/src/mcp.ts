@@ -3,7 +3,8 @@ import { callTool, TOOLS } from "./tools";
 // The small part of the Model Context Protocol a stateless tools-only server needs.
 // Written by hand so there are no runtime dependencies; the tests check it with the official client.
 
-const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
+// 2025-03-26 is left out on purpose: it requires batched messages, which this does not support.
+export const VERSIONS = ["2025-11-25", "2025-06-18"];
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);

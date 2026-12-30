@@ -14,6 +14,7 @@ Checked 2026-12-30:
 ## Put a new version online
 The Worker is called `upkeep-connector`. Its address is in the Cloudflare dashboard under **Workers & Pages**, and is not recorded here because this repo is public.
 - Build one file with `npx wrangler deploy --dry-run --outdir <folder>`, then upload it with the Cloudflare connector in Claude, or run `npx wrangler deploy` on a signed-in computer.
+- The built file does not carry the settings in `wrangler.jsonc`. When uploading, send the same `compatibility_date`, logging off (`observability`) and preview addresses off, then read them back to check.
 - Leave every other Worker in the account alone. The free daily limits are shared by the whole account.
 - Check that the home page says "The upkeep test connector is running."
 
