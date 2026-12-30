@@ -1,0 +1,6 @@
+<resources>
+    <color name="window">#F3F5F6</color>
+    <style name="Theme.Repairs" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+    </style>
+</resources>
