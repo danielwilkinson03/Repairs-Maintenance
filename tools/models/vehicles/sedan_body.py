@@ -40,7 +40,7 @@ BUDGET = {
     "Driver Seat|Front_Seat": 4600, "Passenger Seat|Front_Seat": 4600,
     "SeatBelts Rear|Rear_Seats": 1300,
     "SeatBelts Front|Shell": 1500, "CenterConsole|CenterConsole": 3000,
-    "SteeringWheel|Steeringwheel": 3000, "Stalks|Steeringwheel": 900,
+    "SteeringWheel|Steeringwheel": 5600, "Stalks|Steeringwheel": 900,
     "Emitters Headlight|Headlight_Insides": 2600, "Diffusers Taillight|Translucent_Glass.001": 900,
     "MainReflectors Taillight|emission": 700, "Exhaust System|Black_Glossy": 900,
     "Exhaust System|tailpipes": 900,

@@ -9,7 +9,10 @@ FONT_R = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
 
 
 def font(size, bold=True):
-    return ImageFont.truetype(FONT if bold else FONT_R, size)
+    try:
+        return ImageFont.truetype(FONT if bold else FONT_R, size)
+    except OSError:
+        return ImageFont.load_default(size)      # Pillow's own font, where Liberation isn't installed
 
 
 def noise(n, cells, rng):

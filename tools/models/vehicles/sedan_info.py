@@ -92,6 +92,7 @@ SHOP = {
     "steering": "Alignment needs a shop's measuring equipment, and loose steering parts are dangerous.",
     "spring": "Springs are held under great force and can injure you. Have a repair shop do it.",
     "lift": "This is under the car, which must be safely lifted. Have a repair shop do it.",
+    "electrical": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it.",
     "fuel": "Fuel lines are pressurized and can catch fire. Have a repair shop do it.",
 }
 
@@ -112,15 +113,16 @@ def upkeep():
         task(f"replace_brake_pads_{s}", f"brake_pads_{s}", f"Replace {low('brake_pads_' + s)}", "replace", "brake_pads", BRAKES)
         task(f"replace_brake_rotor_{s}", f"brake_rotor_{s}", f"Replace {low('brake_rotor_' + s)}", "replace", "brake_discs", BRAKES)
     task("inspect_spare_tire", "spare_tire", "Check spare tire pressure and condition", "inspect")
-    task("change_engine_oil", "engine_oil", "Change engine oil", "replace", "oil_change")
-    task("replace_oil_filter", "oil_filter", "Replace oil filter", "replace", "oil_change")
+    task("change_engine_oil", "engine_oil", "Change engine oil", "replace", "oil_change", SHOP["lift"])
+    task("replace_oil_filter", "oil_filter", "Replace oil filter", "replace", "oil_change", SHOP["lift"])
     task("replace_brake_fluid", "brake_fluid", "Replace brake fluid", "replace", None, BRAKES)
     task("refill_washer_fluid", "washer_fluid", "Refill washer fluid", "service")
     task("replace_transmission_fluid", "transmission_fluid", "Replace transmission fluid", "replace", None, SHOP["lift"])
     task("replace_fuel_filter", "fuel_filter", "Replace fuel filter", "replace", None, SHOP["fuel"])
     for id in ("coolant", "engine_air_filter", "cabin_air_filter", "battery_12v", "spark_plugs", "drive_belt",
                "water_pump", "alternator", "radiator", "radiator_hoses"):
-        task(f"replace_{id}", id, f"Replace {low(id)}", "replace")
+        task(f"replace_{id}", id, f"Replace {low(id)}", "replace",
+             pro=SHOP["electrical"] if id in ("battery_12v", "alternator") else None)
     task("replace_timing_belt", "timing_belt", "Replace timing belt", "replace", None, SHOP["timing_belt"])
     task("replace_ac_compressor", "ac_compressor", "Replace air conditioning compressor", "replace", None, SHOP["ac_compressor"])
     for s in ("left", "right"):
@@ -128,8 +130,8 @@ def upkeep():
         task(f"replace_rear_shock_{s}", f"rear_shock_{s}", f"Replace {low('rear_shock_' + s)}", "replace", "rear_shocks", SHOP["lift"])
         for id, batch in (("front_suspension", "suspension_check"), ("rear_suspension", "suspension_check"), ("cv_axle", "axle_check")):
             task(f"inspect_{id}_{s}", f"{id}_{s}", f"Check {low(f'{id}_{s}')}", "inspect", batch, SHOP["lift"])
-        task(f"replace_headlight_{s}", f"headlight_{s}", f"Replace {low('headlight_' + s)}", "replace", "headlights")
-        task(f"replace_taillight_{s}", f"taillight_{s}", f"Replace {low('taillight_' + s)}", "replace", "taillights")
+        task(f"replace_headlight_{s}", f"headlight_{s}", f"Replace {low('headlight_' + s)}", "replace", "headlights", SHOP["electrical"])
+        task(f"replace_taillight_{s}", f"taillight_{s}", f"Replace {low('taillight_' + s)}", "replace", "taillights", SHOP["electrical"])
         task(f"replace_wiper_{s}", f"wiper_{s}", f"Replace {low('wiper_' + s)}", "replace", "wipers")
     task("align_wheels", "steering", "Align wheels", "service", None, SHOP["steering"])
     task("inspect_exhaust", "exhaust", "Check exhaust and muffler", "inspect", None, SHOP["lift"])

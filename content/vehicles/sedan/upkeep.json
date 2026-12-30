@@ -159,14 +159,16 @@
       "part": "engine_oil",
       "name": "Change engine oil",
       "action": "replace",
-      "batch": "oil_change"
+      "batch": "oil_change",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
     },
     {
       "id": "replace_oil_filter",
       "part": "oil_filter",
       "name": "Replace oil filter",
       "action": "replace",
-      "batch": "oil_change"
+      "batch": "oil_change",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
     },
     {
       "id": "replace_brake_fluid",
@@ -217,7 +219,8 @@
       "id": "replace_battery_12v",
       "part": "battery_12v",
       "name": "Replace 12-volt battery",
-      "action": "replace"
+      "action": "replace",
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
     },
     {
       "id": "replace_spark_plugs",
@@ -241,7 +244,8 @@
       "id": "replace_alternator",
       "part": "alternator",
       "name": "Replace alternator",
-      "action": "replace"
+      "action": "replace",
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
     },
     {
       "id": "replace_radiator",
@@ -314,14 +318,16 @@
       "part": "headlight_left",
       "name": "Replace left headlight",
       "action": "replace",
-      "batch": "headlights"
+      "batch": "headlights",
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
     },
     {
       "id": "replace_taillight_left",
       "part": "taillight_left",
       "name": "Replace left taillight",
       "action": "replace",
-      "batch": "taillights"
+      "batch": "taillights",
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
     },
     {
       "id": "replace_wiper_left",
@@ -375,14 +381,16 @@
       "part": "headlight_right",
       "name": "Replace right headlight",
       "action": "replace",
-      "batch": "headlights"
+      "batch": "headlights",
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
     },
     {
       "id": "replace_taillight_right",
       "part": "taillight_right",
       "name": "Replace right taillight",
       "action": "replace",
-      "batch": "taillights"
+      "batch": "taillights",
+      "professional": "Car batteries and wiring can burn, spark or shock. If you aren't sure of the work, have a repair shop do it."
     },
     {
       "id": "replace_wiper_right",

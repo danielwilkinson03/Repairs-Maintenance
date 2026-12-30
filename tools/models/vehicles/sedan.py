@@ -67,9 +67,11 @@ def fetch(work):
         print("Downloading the source car (about 100 MB)")
         with urllib.request.urlopen(SOURCE) as r:
             data = r.read()
+        if hashlib.sha256(data).hexdigest() != SHA256:
+            raise SystemExit("The downloaded car is not the expected file; stopping.")
         path.write_bytes(data)
-    if hashlib.sha256(path.read_bytes()).hexdigest() != SHA256:
-        raise SystemExit("The source car is not the expected file; stopping.")
+    elif hashlib.sha256(path.read_bytes()).hexdigest() != SHA256:
+        raise SystemExit(f"{path} is not the expected file. Delete it and run again.")
     return path
 
 
@@ -105,6 +107,34 @@ def new_materials(tex):
     return out
 
 
+# Makers' names and emblems drawn into the source's textures, as fractions (left, top, right, bottom).
+# (material, only its bump map?, places)
+HIDDEN_NAMES = [
+    ("Headlight_Insides", False, [(0, .830, .032, .930)]),
+    ("Taillight", False, [(.510, .285, .630, .340)]),
+    ("Front_Seat", True, [(.835, .425, .900, .450), (.300, .900, .345, .945)]),
+    ("DoorPanelRear", False, [(.920, .617, .957, .693)]),
+    ("DoorPanelFront", False, [(.232, .026, .262, .050), (.027, .528, .050, .554)]),
+    ("Rims.001", False, [(.075, .885, .145, .960)]),
+    ("Tire.001", True, [(.370, 0, 1, .498)]),            # the lettered outer sidewall
+]
+
+
+def rub_out(material, normals_only, rects):
+    nt = material.node_tree
+    for n in [n for n in nt.nodes if n.type == "TEX_IMAGE"]:
+        bump = any(l.to_node.type == "NORMAL_MAP" for l in n.outputs[0].links)
+        if normals_only and not bump:
+            continue
+        im = n.image
+        w, h = im.size
+        px = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(h, w, 4)
+        for x0, y0, x1, y1 in rects:
+            area = px[h - round(y1 * h):h - round(y0 * h), round(x0 * w):round(x1 * w)]
+            area[..., :3] = (.5, .5, 1) if bump else np.median(area[..., :3].reshape(-1, 3), 0)
+        im.pixels.foreach_set(px.ravel()); im.update(); im.pack()
+
+
 def fix_source_materials(tex):
     def setv(name, **kw):
         b = bsdf(bpy.data.materials[name])
@@ -133,14 +163,8 @@ def fix_source_materials(tex):
     nt = bpy.data.materials["caliper"].node_tree
     for l in list(bsdf(bpy.data.materials["caliper"]).inputs["Normal"].links):
         nt.links.remove(l)
-    # The car maker's name is also hidden in the shine of the headlight housing. Rub it out.
-    for n in bpy.data.materials["Headlight_Insides"].node_tree.nodes:
-        if n.type == "TEX_IMAGE":
-            im = n.image
-            w, h = im.size
-            px = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(px); px = px.reshape(h, w, 4)
-            px[h - 945:h - 855, 2:25] = px[h - 900, 30]
-            im.pixels.foreach_set(px.ravel()); im.update(); im.pack()
+    for mat, normals_only, rects in HIDDEN_NAMES:
+        rub_out(bpy.data.materials[mat], normals_only, rects)
     for mat, name in (("infotainmentScreen", "screen_centre"), ("Speedometer", "screen_driver")):
         im = bpy.data.images.load(f"{tex}/{name}.png")
         for n in bpy.data.materials[mat].node_tree.nodes:

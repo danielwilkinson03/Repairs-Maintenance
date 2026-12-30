@@ -13,6 +13,7 @@ No code exists yet. The first build must replace each "none yet" with the real c
 ## Layout
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.
 - `docs/SECURITY.md`: what must stay safe. Read before touching saved data, permissions, sign-in, network code or build automation.
+- `tools/models/vehicles/`: scripts that build the car model in `content/vehicles/`. Rebuild: `python3 sedan.py --out <folder>` (needs `bpy`, Blender's Python package). Check: `python3 check_tappable.py <folder>`.
 
 ## Rules
 - Every built-in service interval has a source and the date it was last checked.

@@ -43,7 +43,7 @@ class Kit:
     def put(self, node, mat, bm, uv=None, sharp=38):
         """Store a bmesh. uv: None for box projection, or (center, u axis, v axis) for a label."""
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        layer = bm.loops.layers.uv.verify()
+        layer = bm.loops.layers.uv.new("UVMap")   # same name as the source car, so joined meshes share it
         s = self.uv_scale.get(mat, 4.0)
         for f in bm.faces:
             f.smooth = True
