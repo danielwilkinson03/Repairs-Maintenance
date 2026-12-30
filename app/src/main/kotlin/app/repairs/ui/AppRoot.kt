@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -31,7 +32,8 @@ import kotlinx.coroutines.flow.Flow
 /** The screens. */
 sealed interface Place {
     data object Home : Place
-    data class OneThing(val thingId: String, val partId: String? = null) : Place
+    /** [visit] tells apart two trips to the same place, so each starts fresh. */
+    data class OneThing(val thingId: String, val partId: String? = null, val visit: Int = 0) : Place
     data object Settings : Place
     data object Credits : Place
 }
@@ -43,7 +45,7 @@ private val PlacesSaver = listSaver<List<Place>, String>(
                 Place.Home -> "home"
                 Place.Settings -> "settings"
                 Place.Credits -> "credits"
-                is Place.OneThing -> "thing/${it.thingId}/${it.partId.orEmpty()}"
+                is Place.OneThing -> "thing/${it.thingId}/${it.partId.orEmpty()}/${it.visit}"
             }
         }
     },
@@ -53,7 +55,7 @@ private val PlacesSaver = listSaver<List<Place>, String>(
                 "home" -> Place.Home
                 "settings" -> Place.Settings
                 "credits" -> Place.Credits
-                else -> it.split('/').let { (_, thing, part) -> Place.OneThing(thing, part.ifEmpty { null }) }
+                else -> it.split('/').let { (_, thing, part, visit) -> Place.OneThing(thing, part.ifEmpty { null }, visit.toInt()) }
             }
         }
     },
@@ -69,11 +71,13 @@ fun AppRoot(
     onPhoneChanged: () -> Unit,
 ) {
     var places by rememberSaveable(stateSaver = PlacesSaver) { mutableStateOf(listOf<Place>(Place.Home)) }
-    fun open(place: Place) { places = places + place }
+    var visits by rememberSaveable { mutableIntStateOf(0) }
+    fun fresh(place: Place) = if (place is Place.OneThing) place.copy(visit = ++visits) else place
+    fun open(place: Place) { places = places + fresh(place) }
     fun back() { if (places.size > 1) places = places.dropLast(1) }
     BackHandler(places.size > 1) { back() }
     LaunchedEffect(goTo) {
-        if (goTo != null) { places = listOf(Place.Home, goTo); onArrived() }
+        if (goTo != null) { places = listOf(Place.Home, fresh(goTo)); onArrived() }
     }
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(messages) { messages.collect { snackbar.showSnackbar(it) } }

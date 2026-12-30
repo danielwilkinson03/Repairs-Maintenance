@@ -43,7 +43,7 @@ android {
             ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         }
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -55,25 +55,24 @@ android {
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
-/** Packs content/ into the app, plus an index. The sample is included until there is a real model. */
+/** Packs content/ and samples/ into the app, plus an index that marks the samples. */
 abstract class PackContent : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val content: ConfigurableFileCollection
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val samples: ConfigurableFileCollection
-    @get:Input abstract val withSample: Property<Boolean>
     @get:OutputDirectory abstract val out: DirectoryProperty
     @get:Inject abstract val fs: FileSystemOperations
 
     @TaskAction fun pack() {
-        val models = content.files.filter { it.name == "model.json" }
-            .ifEmpty { samples.files.filter { it.name == "model.json" } }
-            .let { found -> if (withSample.get()) (found + samples.files.filter { it.name == "model.json" }).distinct() else found }
-            .map { it.parentFile }.sortedBy { it.path }
+        fun folders(files: FileCollection) = files.files.filter { it.name == "model.json" }.map { it.parentFile }.sortedBy { it.path }
+        val real = folders(content)
+        val extra = folders(samples)
         fs.delete { delete(out) }
-        for (dir in models) fs.copy { from(dir); into(out.dir("content/${dir.parentFile.name}/${dir.name}")) }
+        for (dir in real + extra) fs.copy { from(dir); into(out.dir("content/${dir.parentFile.name}/${dir.name}")) }
+        fun name(dir: File) = "${dir.parentFile.name}/${dir.name}"
         out.file("content/index.txt").get().asFile.apply { parentFile.mkdirs() }
-            .writeText(models.joinToString("\n") { "${it.parentFile.name}/${it.name}" })
+            .writeText((real.map(::name) + extra.map { "sample ${name(it)}" }).joinToString("\n"))
     }
 }
 
@@ -82,7 +81,6 @@ androidComponents {
         val pack = tasks.register<PackContent>("pack${variant.name.replaceFirstChar { it.uppercase() }}Content") {
             content.from(rootProject.fileTree("content"))
             samples.from(rootProject.fileTree("samples"))
-            withSample = variant.buildType == "debug"
         }
         variant.sources.assets?.addGeneratedSourceDirectory(pack, PackContent::out)
     }

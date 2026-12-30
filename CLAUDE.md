@@ -3,22 +3,29 @@ An app with interactive models of cars, homes, appliances, and people. Selecting
 Native Android app. Target device: Pixel 9 Pro.
 
 ## Commands
-No code exists yet. The first build must replace each "none yet" with the real command.
-- Install: none yet
-- Build: none yet
-- Test: none yet (once it exists, run before every commit)
-- Run: none yet
-- See it working: none yet. The first build must include a command that renders the app's screens to image files at Pixel 9 Pro size (1280 x 2856 px, 495 ppi) without Daniel's phone.
+- Install: JDK 21 and the Android SDK (`ANDROID_HOME`, or `sdk.dir` in `local.properties`). Gradle fetches the rest.
+- Build: `./gradlew :app:assembleRelease`, giving `app/build/outputs/apk/release/app-release.apk`. For a build Daniel installs, set `RM_KEYSTORE_FILE` and `RM_KEYSTORE_PASSWORD` first (docs/SECURITY.md) and raise `versionCode`.
+- Test: `./gradlew :core:test :app:testDebugUnitTest` (run before every commit)
+- Run: `adb install -r <apk>` on the phone.
+- See it working: `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` draws the screens at Pixel 9 Pro size to `app/build/screenshots/`. Run `tools/preview/setup.sh` once before it, or the 3D area stays blank.
+- See one model: `python3 tools/preview/preview.py content/<category>/<model-id> --status`
 
 ## Layout
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.
 - `docs/SECURITY.md`: what must stay safe. Read before touching saved data, permissions, sign-in, network code or build automation.
+- `docs/MODELS.md`: rules for 3D models and upkeep content. Read before adding or changing anything in `content/`.
+- `content/`: the models and their upkeep tasks, one folder each. Adding one needs no code change.
+- `samples/`: a sample model for tests, offered in the app only until `content/` has a real one.
+- `core/`: plain Kotlin with no Android: due dates, colors, reminder rules, backup format, content checks.
+- `app/`: the Android app. `data/` saves records, `viewer/` draws models, `remind/` notifies, `ui/` is the screens.
+- `tools/preview/`: draws a model on a computer with the app's 3D engine. `preview.cpp` mirrors `viewer/ModelScene.kt`; change both together. After editing `app/src/main/materials/`, run `tools/preview/setup.sh --update-app`.
 
 ## Rules
 - Every built-in service interval has a source and the date it was last checked.
 - Status colors run from green (new or just done) to red (needs replacing or overdue). Always show the status in words too, never by color alone.
 - The "people" models only track dates of routine upkeep. No diagnosis, symptoms, or treatment advice.
 - Never invent a service interval, cost, part number, or health recommendation. If no source is found, leave the item out.
+- All reads and changes of saved records go through `RecordsRepository`. Rows are never removed, only marked deleted, so they can sync.
 - An app update must keep records the user already saved. Any change to the saved-data format ships with a migration and a test for it.
 - Use only 3D models, images, and data whose license allows reuse. Record the source and license of each in the repo.
 - Never commit secrets, API keys, or passwords. Use environment variables.

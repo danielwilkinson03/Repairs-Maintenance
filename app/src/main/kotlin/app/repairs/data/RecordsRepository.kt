@@ -40,13 +40,16 @@ class RecordsRepository(private val db: AppDatabase, private val now: () -> Long
     suspend fun deleteThing(id: String) =
         change { r -> r.things.filter { it.id == id }.map { it.copy(deleted = true, updatedAt = after(it)) } }
 
-    /** Records finished work on one or more tasks, and closes any visit booked for them up to that day. */
+    /**
+     * Records finished work on one or more tasks, and closes the visit it was booked as. Work is sometimes done a
+     * little before its booked day, so a visit up to [EARLY_DAYS] later closes too, unless this was only a repair.
+     */
     suspend fun log(thingId: String, taskIds: Collection<String>, action: Action, date: LocalDate, miles: Int?, note: String) =
         change { r ->
             taskIds.map { ServiceEntry(newId(), thingId, it, action, date, miles, note.trim(), now()) } +
                 r.appointments.filter {
                     it.thingId == thingId && it.taskId in taskIds && !it.deleted &&
-                        it.status == AppointmentStatus.BOOKED && it.date <= date
+                        it.status == AppointmentStatus.BOOKED && it.date <= (if (action == Action.REPAIR) date else date.plusDays(EARLY_DAYS))
                 }.map { it.copy(status = AppointmentStatus.DONE, updatedAt = after(it)) }
         }
 
@@ -112,6 +115,7 @@ class RecordsRepository(private val db: AppDatabase, private val now: () -> Long
 
     private companion object {
         val json = Json { ignoreUnknownKeys = true }
+        const val EARLY_DAYS = 14L
         const val THING = "thing"
         const val ENTRY = "entry"
         const val SETTING = "setting"

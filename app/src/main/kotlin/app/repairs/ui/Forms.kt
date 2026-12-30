@@ -105,10 +105,14 @@ fun ConfirmDialog(title: String, text: String, yes: String, onClose: () -> Unit,
 private fun Label(text: String) =
     Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
+/** Whole miles. An odometer's tenths are dropped, never read as another digit. */
+private fun milesIn(text: String): Int? =
+    if (text.count { it == '.' } > 1) null else text.substringBefore('.').toIntOrNull()?.takeIf { it <= MAX_MILES }
+
 @Composable
 private fun NumberField(value: String, label: String, modifier: Modifier = Modifier, hint: String? = null, wrong: Boolean = false, onChange: (String) -> Unit) =
     OutlinedTextField(
-        value, { new -> onChange(new.filter(Char::isDigit).take(7)) }, modifier,
+        value, { new -> onChange(new.filter { it.isDigit() || it == '.' }.take(9)) }, modifier,
         label = { Text(label) }, supportingText = hint?.let { { Text(it) } }, isError = wrong, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
     )
@@ -172,8 +176,8 @@ fun LogForm(status: TaskStatus, editing: ServiceEntry?, actions: Actions, onClos
     var miles by rememberSaveable { mutableStateOf(editing?.miles?.toString().orEmpty()) }
     var note by rememberSaveable { mutableStateOf(editing?.note.orEmpty()) }
     var also by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    val number = miles.toIntOrNull()
-    val ok = miles.isEmpty() || (number != null && number <= MAX_MILES)
+    val number = milesIn(miles)
+    val ok = miles.isEmpty() || number != null
     FormDialog(if (editing == null) task.name else "Edit: ${task.name}", onClose, enabled = ok, onSave = {
         if (editing == null) actions.log(status.thing.id, listOf(task.id) + also, action, date, number, note)
         else actions.updateEntry(editing.copy(date = date, action = action, miles = number, note = note.trim()))
@@ -222,7 +226,7 @@ fun ScheduleForm(status: TaskStatus, actions: Actions, onClose: () -> Unit) {
     var warn by rememberSaveable { mutableIntStateOf(saved ?: 0) }
     var remind by rememberSaveable { mutableStateOf(status.remind) }
     val every = count.toIntOrNull()?.takeIf { it in 1..Interval.MAX }?.let { Interval(it, unit) }
-    val distance = miles.toIntOrNull()?.takeIf { it in 1..MAX_MILES }
+    val distance = milesIn(miles)?.takeIf { it > 0 }
     val badCount = count.isNotEmpty() && every == null
     val badMiles = miles.isNotEmpty() && distance == null
     FormDialog("How often?", onClose, enabled = useSuggested || (!badCount && !badMiles), onSave = {
@@ -303,7 +307,7 @@ fun VisitForm(status: TaskStatus, actions: Actions, onClose: () -> Unit) {
 @Composable
 fun MileageForm(current: StatusEngine.Odometer?, today: LocalDate, onClose: () -> Unit, onSave: (Int) -> Unit) {
     var miles by rememberSaveable { mutableStateOf("") }
-    val number = miles.toIntOrNull()?.takeIf { it <= MAX_MILES }
+    val number = milesIn(miles)
     FormDialog("Mileage today", onClose, enabled = number != null, onSave = { onSave(number!!); onClose() }) {
         NumberField(miles, "Miles on the odometer", Modifier.fillMaxWidth(), current?.let { "Last reading: ${it.miles.withCommas()} on ${it.asOf.words()}" }) { miles = it }
         if (number != null && current != null && number < current.miles) {

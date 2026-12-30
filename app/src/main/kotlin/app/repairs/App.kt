@@ -29,10 +29,12 @@ class App : Application(), Configuration.Provider {
 
         fun loadCatalog(assets: AssetManager): Catalog {
             fun text(path: String) = assets.open(path).bufferedReader().use { it.readText() }
-            val folders = text("content/index.txt").lines().filter { it.isNotBlank() }
-            return Catalog(folders.map { folder ->
+            val lines = text("content/index.txt").lines().filter { it.isNotBlank() }
+            return Catalog(lines.map { line ->
+                val folder = line.removePrefix("sample ")
                 val category = Category.entries.first { it.folder == folder.substringBefore('/') }
                 Catalog.parse(category, folder, text("content/$folder/model.json"), text("content/$folder/upkeep.json"))
+                    .copy(sample = line != folder)
             })
         }
     }

@@ -59,7 +59,9 @@ object Reminders {
         if (time.hour !in WAKING_HOURS || !allowed(context)) return
         val app = App.of(context)
         val statuses = StatusEngine.evaluateAll(app.catalog, app.repository.everything(), today)
-        val due = ReminderPolicy.due(statuses, app.repository.marks(), today)
+        val marks = app.repository.marks()
+        app.repository.saveMarks(ReminderPolicy.outdated(statuses, marks))
+        val due = ReminderPolicy.due(statuses, marks, today)
         if (due.isEmpty()) return
         val manager = context.getSystemService(NotificationManager::class.java)
         // Reversed so the most urgent one is posted last and sits on top.
@@ -72,13 +74,18 @@ object Reminders {
         val app = App.of(context)
         val status = StatusEngine.evaluateAll(app.catalog, app.repository.everything(), today).firstOrNull { it.key == key }
         if (status != null) app.repository.saveMarks(listOf(ReminderPolicy.snoozed(status, today, SNOOZE_DAYS)))
-        context.getSystemService(NotificationManager::class.java).cancel(key, 1)
+        cancel(context, setOf(key))
     }
 
     /** Clears notifications about a task once Daniel has dealt with it. */
-    fun clear(context: Context, thingId: String, taskIds: Collection<String>) {
+    fun clear(context: Context, thingId: String, taskIds: Collection<String>) =
+        cancel(context, taskIds.mapTo(HashSet()) { "$thingId/$it" })
+
+    private fun cancel(context: Context, keys: Set<String>) {
         val manager = context.getSystemService(NotificationManager::class.java)
-        taskIds.forEach { manager.cancel("$thingId/$it", 1) }
+        keys.forEach { manager.cancel(it, 1) }
+        // The heading above a group goes with the last item in it.
+        if (manager.activeNotifications.none { it.tag != null && it.tag !in keys }) manager.cancel(SUMMARY_ID)
     }
 
     private fun build(context: Context, r: Reminder): Notification {
@@ -105,6 +112,9 @@ object Reminders {
     private fun summary(context: Context, count: Int) = base(context)
         .setGroupSummary(true)
         .setContentTitle("$count things need attention")
+        .setContentIntent(
+            PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE),
+        )
         .setPublicVersion(base(context).setContentTitle("Things need attention").build())
         .build()
 

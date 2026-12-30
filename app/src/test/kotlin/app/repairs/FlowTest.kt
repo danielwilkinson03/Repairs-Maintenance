@@ -35,9 +35,15 @@ class FlowTest {
     private fun tap(text: String) = compose.onNodeWithText(text).performClick()
     private fun wait(text: String) = compose.waitUntilAtLeastOneExists(hasText(text), 10_000)
 
+    private fun chooseSample() {
+        val choice = compose.onAllNodesWithText("Sample bicycle")
+        if (choice.fetchSemanticsNodes().isNotEmpty()) choice.onFirst().performClick()
+    }
+
     @Test fun `add, tap a part, log it, set how often, undo`() {
         wait("Add a vehicle")
         tap("Add a vehicle")
+        chooseSample()
         compose.onNode(hasSetTextAction()).performTextInput("Test bike")
         tap("Add")
         wait("Test bike")
@@ -70,11 +76,29 @@ class FlowTest {
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         wait("Nothing logged yet")
         compose.onNodeWithText("Test bike").assertIsDisplayed()
+
+        // The same part again, by notification: it must open the part each time, even when already on screen.
+        val id = compose.activity.let { kotlinx.coroutines.runBlocking { App.of(it).repository.everything().things.single().id } }
+        repeat(2) {
+            compose.activityRule.scenario.onActivity { a -> a.startActivity(MainActivity.open(a, id, "grips")) }
+            compose.activityRule.scenario.onActivity { a ->
+                org.robolectric.Shadows.shadowOf(a).nextStartedActivity?.let { next -> org.robolectric.util.ReflectionHelpers.callInstanceMethod<Unit>(a, "onNewIntent", org.robolectric.util.ReflectionHelpers.ClassParameter.from(android.content.Intent::class.java, next)) }
+            }
+            wait("Log replacement")
+            compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+            wait("Gray means nothing is logged yet.")
+        }
+
+        tap("Add mileage")
+        compose.onNode(hasSetTextAction()).performTextInput("12345.6")
+        tap("Save")
+        wait("12,345 miles")
     }
 
     @Test fun `tapping a cover opens it and tapping nothing goes back`() {
         wait("Add a vehicle")
         tap("Add a vehicle")
+        chooseSample()
         tap("Add")
         wait("Gray means nothing is logged yet.")
         compose.waitUntil(10_000) { surface.state.orbit != null }

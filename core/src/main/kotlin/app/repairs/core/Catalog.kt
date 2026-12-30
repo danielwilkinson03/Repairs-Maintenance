@@ -95,7 +95,7 @@ data class Suggested(val every: Interval? = null, val miles: Int? = null, val so
 data class Source(val title: String, val url: String, val checked: String)
 
 /** One thing the app can show, with everything there is to track on it. */
-data class Template(val category: Category, val model: ModelSpec, val tasks: List<TaskSpec>, val folder: String) {
+data class Template(val category: Category, val model: ModelSpec, val tasks: List<TaskSpec>, val folder: String, val sample: Boolean = false) {
     val id: String get() = model.id
 
     private val parts = model.parts.associateBy { it.id }
@@ -115,6 +115,12 @@ class Catalog(val templates: List<Template>) {
     private val byId = templates.associateBy { it.id }
     operator fun get(templateId: String): Template? = byId[templateId]
     fun of(category: Category): List<Template> = templates.filter { it.category == category }
+
+    /** What can be added. The sample stays readable for anyone who used it, but isn't offered next to real models. */
+    fun offered(category: Category, samples: Boolean): List<Template> {
+        val showSamples = samples || templates.all { it.sample }
+        return of(category).filter { showSamples || !it.sample }
+    }
 
     companion object {
         // Strict on purpose: a misspelled field in a content file must fail the tests, not vanish.

@@ -35,7 +35,7 @@ object Icons {
 
     /** A shape for each status, so it can be told apart without color. */
     fun of(level: Level) = when (level) {
-        Level.NO_RECORD, Level.NO_SCHEDULE -> Dash
+        Level.NO_RECORD, Level.NO_SCHEDULE, Level.NEEDS_MILEAGE -> Dash
         Level.GOOD, Level.OK -> Check
         Level.SOON -> Clock
         Level.DUE -> Alert

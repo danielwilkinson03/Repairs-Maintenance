@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.repairs.BuildConfig
 import app.repairs.core.Category
 import app.repairs.core.Summary
 import app.repairs.core.TaskStatus
@@ -84,8 +85,8 @@ fun HomeScreen(state: AppState, actions: Actions, open: (Place) -> Unit, turnOnR
             }
         }
         items(Category.entries, key = { it.name }) { category ->
-            val templates = state.catalog.of(category)
-            val things = state.records.things.filter { t -> templates.any { it.id == t.templateId } }.sortedBy { it.name.lowercase() }
+            val templates = state.catalog.offered(category, BuildConfig.DEBUG)
+            val things = state.records.things.filter { state.catalog[it.templateId]?.category == category }.sortedBy { it.name.lowercase() }
             Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.of(category), null, Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
@@ -113,7 +114,7 @@ fun HomeScreen(state: AppState, actions: Actions, open: (Place) -> Unit, turnOnR
         }
     }
     adding?.let { category ->
-        AddThingForm(state.catalog.of(category), "Add ${article(category.thing)}", { adding = null }) { template, name ->
+        AddThingForm(state.catalog.offered(category, BuildConfig.DEBUG), "Add ${article(category.thing)}", { adding = null }) { template, name ->
             adding = null
             actions.addThing(template, name) { id -> open(Place.OneThing(id)) }
         }
@@ -157,7 +158,7 @@ private fun ThingRow(thing: Thing, statuses: List<TaskStatus>, onClick: () -> Un
     val line = listOfNotNull(
         if (due > 0) "$due due or due soon" else null,
         when {
-            summary.unknown == summary.total -> "Nothing logged yet"
+            statuses.all { it.history.isEmpty() } -> "Nothing logged yet"
             summary.unknown > 0 -> "${summary.unknown} of ${summary.total} not tracked yet"
             due == 0 -> "All up to date"
             else -> null

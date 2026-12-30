@@ -15,7 +15,7 @@ tools/models/<category>/    scripts that build the model, if any
 ```
 
 `<category>` is exactly one of `vehicles`, `home`, `appliances`, `people`.
-`<model-id>` is lower_snake_case and never changes after release, because saved records point to it.
+`<model-id>` is lower_snake_case and never changes after release, because saved records point to it. For the same reason, never remove a released model or task.
 The build packs everything in `content/` into the app, and a test checks every folder against this page.
 Do not add other files to `content/`. Keep source textures and `.blend` files out of the repo.
 

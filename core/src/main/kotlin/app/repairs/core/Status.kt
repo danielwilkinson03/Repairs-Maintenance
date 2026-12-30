@@ -9,6 +9,7 @@ import kotlin.math.roundToInt
 enum class Level(val word: String) {
     NO_RECORD("No record"),
     NO_SCHEDULE("No schedule set"),
+    NEEDS_MILEAGE("Needs mileage"),
     GOOD("Good"),
     OK("OK"),
     SOON("Due soon"),
@@ -64,7 +65,7 @@ data class TaskStatus(
 
     /** Position on the green (0) to red (1) scale, or null for gray. Agrees with [level] by construction. */
     val scale: Double? get() = when (level) {
-        Level.NO_RECORD, Level.NO_SCHEDULE -> null
+        Level.NO_RECORD, Level.NO_SCHEDULE, Level.NEEDS_MILEAGE -> null
         Level.GOOD, Level.OK -> (wear ?: 0.0).coerceIn(0.0, 1.0) * 0.6
         Level.SOON -> 0.7 + 0.2 * (wear ?: 0.0).coerceIn(0.0, 1.0)
         Level.DUE -> 1.0
@@ -178,6 +179,7 @@ object StatusEngine {
                 estimate = odometer.dateAt(due)
             }
         }
+        if (wear == null && needsMileage) level = Level.NEEDS_MILEAGE
         if (wear != null) {
             val reached = (dueDate != null && today >= dueDate) || (dueMiles != null && odometer!!.miles >= dueMiles)
             val warnFrom = today.plusDays(plan.warnDays.toLong())

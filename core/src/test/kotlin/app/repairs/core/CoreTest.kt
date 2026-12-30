@@ -92,6 +92,7 @@ class StatusTest {
     @Test fun `a missing mileage asks for it instead of guessing`() {
         val s = status(task(miles = 5000), Records(entries = listOf(done(30))))
         assertTrue(s.needsMileage)
+        assertEquals("Needs mileage", s.word)
         assertNull(s.scale)
     }
 
@@ -182,6 +183,23 @@ class ReminderTest {
         assertTrue(ReminderPolicy.due(at(day, r), emptyMap(), day).isEmpty())
         val after = day.plusDays(3)
         assertEquals(ReminderStage.CONFIRM, ReminderPolicy.due(at(after, r), emptyMap(), after).single().stage)
+    }
+
+    @Test fun `a longer schedule warns again when it comes round`() {
+        fun plan(years: Int) = records.copy(settings = listOf(TaskSetting("car", "t", true, Interval(years, IntervalUnit.YEARS), updatedAt = 1)))
+        val first = TODAY.plusDays(340)
+        val mark = ReminderPolicy.sent(ReminderPolicy.due(at(first, plan(1)), emptyMap(), first).single(), first)
+        val later = TODAY.plusDays(705)
+        assertEquals(ReminderStage.SOON, ReminderPolicy.due(at(later, plan(2)), mapOf(mark.key to mark), later).single().stage)
+    }
+
+    @Test fun `going quiet wipes the mark, so a cancelled visit warns again`() {
+        val day = TODAY.plusDays(340)
+        val mark = ReminderPolicy.sent(ReminderPolicy.due(at(day, records), emptyMap(), day).single(), day)
+        val booked = records.copy(appointments = listOf(Appointment("a", "car", "t", day.plusDays(2), updatedAt = 1)))
+        val wiped = ReminderPolicy.outdated(at(day, booked), mapOf(mark.key to mark)).single()
+        assertEquals(1, ReminderPolicy.due(at(day, records), mapOf(wiped.key to wiped), day).size)
+        assertTrue(ReminderPolicy.outdated(at(day, records), mapOf(mark.key to mark)).isEmpty())
     }
 
     @Test fun `turned off means silent`() {

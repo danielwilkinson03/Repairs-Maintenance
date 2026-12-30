@@ -7,7 +7,7 @@ data class ReminderMark(
     val key: String,
     val stage: ReminderStage?,
     val sentOn: LocalDate?,
-    /** The countdown it was about. New work starts a new one, which clears the mark. */
+    /** The countdown it was about. New work or a new schedule starts another, which outdates the mark. */
     val cycle: String?,
     val snoozedUntil: LocalDate? = null,
 )
@@ -45,6 +45,11 @@ object ReminderPolicy {
     fun snoozed(status: TaskStatus, today: LocalDate, days: Long) =
         ReminderMark(status.key, stage(status), today, cycle(status), today.plusDays(days))
 
+    /** Marks to wipe because their task went quiet, so it speaks up afresh when it next needs to. */
+    fun outdated(statuses: List<TaskStatus>, marks: Map<String, ReminderMark>): List<ReminderMark> =
+        statuses.filter { stage(it) == null }.mapNotNull { marks[it.key] }.filter { it.stage != null }
+            .map { ReminderMark(it.key, null, null, null) }
+
     private fun stage(s: TaskStatus): ReminderStage? = when {
         !s.remind -> null
         s.appointmentPassed -> ReminderStage.CONFIRM
@@ -54,5 +59,6 @@ object ReminderPolicy {
         else -> null
     }
 
-    private fun cycle(s: TaskStatus): String = s.lastDone?.let { "${it.id}@${it.date}" } ?: "none"
+    private fun cycle(s: TaskStatus): String =
+        listOf(s.lastDone?.id, s.lastDone?.date, s.plan.every, s.plan.miles, s.plan.warnDays).joinToString("|")
 }

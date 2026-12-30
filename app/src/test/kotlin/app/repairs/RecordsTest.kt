@@ -74,6 +74,17 @@ class RecordsTest {
         assertEquals(0, repo.everything().appointments.count { it.status == AppointmentStatus.BOOKED })
     }
 
+    @Test fun `work done a day early closes the visit, but old history and repairs leave it`() = runBlocking {
+        val bike = repo.addThing("sample_bicycle", "A")
+        suspend fun open() = repo.everything().appointments.count { it.status == AppointmentStatus.BOOKED }
+        repo.book(bike.id, "a", day, null)
+        repo.log(bike.id, listOf("a"), Action.SERVICE, day.minusDays(200), null, "")
+        repo.log(bike.id, listOf("a"), Action.REPAIR, day.minusDays(3), null, "")
+        assertEquals(1, open())
+        repo.log(bike.id, listOf("a"), Action.SERVICE, day.minusDays(1), null, "")
+        assertEquals(0, open())
+    }
+
     @Test fun `a new phone gets everything back from a backup`() = runBlocking {
         val bike = repo.addThing("sample_bicycle", "A")
         repo.log(bike.id, listOf("a"), Action.REPLACE, day, 1, "x")
@@ -140,6 +151,11 @@ class RemindersTest {
         assertTrue(titles().isEmpty())
         Reminders.check(app, today.plusDays(7), noon)
         assertEquals(1, titles().size)
+        app.repository.log(key.substringBefore('/'), listOf("replace_chain"), Action.REPLACE, today.minusDays(900), null, "")
+        app.repository.saveSetting(TaskSetting(key.substringBefore('/'), "replace_chain", true, Interval(1, IntervalUnit.YEARS), updatedAt = 0))
+        Reminders.check(app, today.plusDays(14), noon)
+        assertEquals("two items and their summary", 3, titles().size)
+        Reminders.clear(app, key.substringBefore('/'), listOf("replace_chain"))
         Reminders.clear(app, key.substringBefore('/'), listOf("replace_grips"))
         assertTrue(titles().isEmpty())
     }

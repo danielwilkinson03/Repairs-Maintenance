@@ -12,6 +12,8 @@ mkdir -p "$work/materials"
 if [ ! -d "$work/filament" ]; then
   mkdir -p "$work/download"
   curl -fsSL "https://github.com/google/filament/releases/download/v$version/filament-v$version-linux.tgz" -o "$work/download/filament.tgz"
+  # Update this along with the version in gradle/libs.versions.toml.
+  echo "3812b82ed832a151c4011e3d18c5368e1572633a745fee1e06caea3ff08e1230  $work/download/filament.tgz" | sha256sum -c --quiet
   tar xzf "$work/download/filament.tgz" -C "$work"
   rm -r "$work/download"
 fi

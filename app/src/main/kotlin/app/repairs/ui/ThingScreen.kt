@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.repairs.core.Bounds
 import app.repairs.core.PartSpec
 import app.repairs.core.ServiceEntry
 import app.repairs.core.StatusEngine
@@ -108,9 +109,13 @@ fun ThingScreen(state: AppState, thing: Thing, template: Template, startPart: St
     // Moves in on the chosen part once the model is ready, and back out when it's closed.
     val ready = model.orbit != null
     var shownPart by remember(model) { mutableStateOf<String?>(null) }
-    LaunchedEffect(selected, ready) {
-        if (!ready || selected == shownPart) return@LaunchedEffect
+    // A part that rides on a door has a new place once the door has opened, so follow it there.
+    var shownAt by remember(model) { mutableStateOf<Bounds?>(null) }
+    val partAt = selected?.let { model.parts[it] }
+    LaunchedEffect(selected, ready, partAt) {
+        if (!ready || (selected == shownPart && partAt == shownAt)) return@LaunchedEffect
         shownPart = selected
+        shownAt = partAt
         selected?.let { model.showPart(it) } ?: model.showWhole()
     }
     BackHandler(selected != null) { selected = null }
@@ -322,7 +327,7 @@ private fun TaskCard(s: TaskStatus, actions: Actions) {
                 }
                 Fact("Next due", next, more, Modifier.weight(1f))
             }
-            if (s.level == app.repairs.core.Level.NO_RECORD || s.level == app.repairs.core.Level.NO_SCHEDULE) {
+            if (!s.level.known) {
                 Text(dueText(s), style = MaterialTheme.typography.bodyMedium, color = quiet)
             } else if (s.needsMileage) {
                 Text("Add the mileage from the last time to track this by miles too.", style = MaterialTheme.typography.bodyMedium, color = quiet)
