@@ -93,5 +93,5 @@ The preview uses the app's own 3D engine, materials and lighting. `--help` lists
 - `suggested` is optional. Leave it out when no reliable source gives an interval; the app then asks Daniel to set one. **Never invent one.** It needs `every`, `miles` or both; with both, whichever comes first counts. `unit` is `days`, `weeks`, `months` or `years`.
 - `professional` is required for gas, high voltage, structural, brake and airbag work.
 - `warnDays` is optional: how early to warn. The app picks a sensible default from the interval.
-- `batch` is optional: tasks that share it can be logged together, such as four tires.
+- `batch` is optional: tasks that share it can be logged or booked together, such as four tires.
 - People: routine dates only. No symptoms, diagnosis or treatment advice.
