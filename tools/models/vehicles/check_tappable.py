@@ -1,6 +1,6 @@
 """Checks that every part of a model can be seen, and so tapped, from some angle.
 
-  python3 tools/models/vehicles/check_tappable.py content/vehicles/sedan
+  python3 tools/models/vehicles/check_tappable.py content/vehicles/compact_suv
 
 For each part it opens the covers listed in hiddenBy, looks from 74 directions and counts how much
 of the part is in plain view. See-through surfaces don't block, as in the app. Fails if a part

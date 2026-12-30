@@ -1,0 +1,69 @@
+{
+  "tasks": [
+    {
+      "id": "inspect_leveling_feet",
+      "part": "leveling_feet",
+      "name": "Check that the dryer is level",
+      "action": "inspect"
+    },
+    {
+      "id": "clean_drum",
+      "part": "drum",
+      "name": "Clean the drum",
+      "action": "clean"
+    },
+    {
+      "id": "inspect_door_gasket",
+      "part": "door_gasket",
+      "name": "Check door seal",
+      "action": "inspect"
+    },
+    {
+      "id": "clean_lint_screen",
+      "part": "lint_screen",
+      "name": "Scrub lint screen with a brush, sooner if clogged (also remove lint before every load)",
+      "action": "clean",
+      "suggested": {
+        "every": {
+          "count": 6,
+          "unit": "months"
+        },
+        "source": {
+          "title": "Maytag dryer Use and Care Guide W11185722A",
+          "url": "https://www.maytag.com/content/dam/global/documents/201812/use-and-care-guide-w11185722-rev-a-.pdf",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "clean_moisture_sensor",
+      "part": "moisture_sensor",
+      "name": "Clean moisture sensor bars",
+      "action": "clean"
+    },
+    {
+      "id": "clean_exhaust_duct",
+      "part": "exhaust_duct",
+      "name": "Clean exhaust duct (sooner with heavy use)",
+      "action": "clean",
+      "suggested": {
+        "every": {
+          "count": 2,
+          "unit": "years"
+        },
+        "source": {
+          "title": "Maytag dryer Use and Care Guide W11185722A",
+          "url": "https://www.maytag.com/content/dam/global/documents/201812/use-and-care-guide-w11185722-rev-a-.pdf",
+          "checked": "2026-12-30"
+        }
+      }
+    },
+    {
+      "id": "inspect_power_cord",
+      "part": "power_cord",
+      "name": "Check power cord",
+      "action": "inspect",
+      "professional": "This appliance runs on 240 volts. Switch it off at the breaker and have a qualified technician do this."
+    }
+  ]
+}

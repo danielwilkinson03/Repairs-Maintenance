@@ -16,7 +16,8 @@ def add(id, name, group, *hidden):
 GONE = {"timing_belt", "fuel_filter", "cabin_air_filter", "spare_tire", "license_plate", "seat_belts"}
 for p in sedan_info.PARTS:
     if p["id"] not in GONE:
-        PARTS.append(dict(p))
+        more = UNDER if p["id"] in ("water_pump", "front_suspension_left", "front_suspension_right") else []    # best seen from below
+        PARTS.append({**p, **({"hiddenBy": list(dict.fromkeys(p.get("hiddenBy", []) + more))} if more else {})})
 add("intercooler_coolant", "Intercooler coolant", "Fluids", "hood")
 add("cabin_air_filter", "Cabin air filter", "Filters", "door_front_right")
 add("spare_tire", "Spare tire", "Tires and brakes", "tailgate")
@@ -39,6 +40,32 @@ VIEWS = [
     {"id": "cargo", "name": "Cargo area", "target": [0.0, 0.85, -1.8], "distance": 2.8, "yaw": 180, "pitch": 30},
 ]
 
+# Where the camera goes for each part: compass angle, height angle. Tires and wheels need none.
+LOOK = {
+    "engine_oil": (30, 50), "coolant": (60, 50), "intercooler_coolant": (40, 60), "brake_fluid": (330, 45), "washer_fluid": (40, 60),
+    "transmission_fluid": (210, -50), "engine_air_filter": (320, 55), "oil_filter": (60, -30), "battery_12v": (320, 55),
+    "spark_plugs": (330, 55), "drive_belt": (330, 50), "water_pump": (330, -50), "alternator": (300, -50), "ac_compressor": (300, 60),
+    "radiator": (345, 65), "radiator_hoses": (30, 65), "front_strut_left": (120, 25), "front_strut_right": (240, 25),
+    "rear_shock_left": (150, -25), "rear_shock_right": (210, -25), "front_suspension_left": (60, -50), "front_suspension_right": (300, -50),
+    "rear_suspension_left": (120, -50), "rear_suspension_right": (240, -50), "cv_axle_left": (180, -40), "cv_axle_right": (180, -50),
+    "steering": (0, -35), "exhaust": (120, -55), "catalytic_converter": (90, -50), "brake_lines": (120, -50), "fuel_lines": (240, -50),
+    "airbags": (150, 25), "cabin_air_filter": (210, 45), "key_fob": (60, 50), "spare_tire": (180, 55), "seat_belts": (60, 25),
+    "wiper_left": (20, 45), "wiper_right": (340, 45), "wiper_rear": (180, 30), "license_plate": (180, 10),
+    "headlight_left": (40, 15), "headlight_right": (320, 15), "taillight_left": (140, 15), "taillight_right": (220, 15),
+}
+
+
+def look_at(id, node):
+    """A close view of one part. A view named after its part is used when that part is picked, and gets no button."""
+    ps = [node.matrix_world @ v.co for v in node.data.vertices]
+    lo, hi = ([f(p[i] for p in ps) for i in range(3)] for f in (min, max))
+    size = sum((b - a) ** 2 for a, b in zip(lo, hi)) ** 0.5
+    x, y, z = ((a + b) / 2 for a, b in zip(lo, hi))
+    yaw, pitch = LOOK[id]
+    return {"id": id, "name": next(p["name"] for p in PARTS if p["id"] == id), "target": [round(x, 3), round(z, 3), round(-y, 3)],
+            "distance": round(min(6.5, max(1.0, size * 2.6)), 2), "yaw": yaw, "pitch": pitch}
+
+
 CREDITS = [
     {"title": "Mazda CX-5, modified: badges and wheels removed, stretched, lights and grille redone, parts added. Not affiliated with or endorsed by any car maker",
      "author": "tnnv", "license": "CC BY 4.0", "url": "https://sketchfab.com/3d-models/0ca0354c7b2a41bbb84c835ff046e8e5", "retrieved": "2026-12-30"},
@@ -60,11 +87,11 @@ def info(nodes):
     if covers != {c for c, _ in COVERS}:
         raise SystemExit(f"Covers do not match: {sorted(covers ^ {c for c, _ in COVERS})}")
     return {"id": "compact_suv", "name": "Compact SUV", "tracksMileage": True, "parts": PARTS,
-            "covers": [{"id": i, "name": n} for i, n in COVERS], "views": VIEWS, "credits": CREDITS}
+            "covers": [{"id": i, "name": n} for i, n in COVERS], "views": VIEWS + [look_at(i, nodes["part_" + i]) for i in LOOK], "credits": CREDITS}
 
 
-def nissan(page, name, interval):
-    return says(f"Nissan: 2022 Rogue {name} schedule",
+def nissan(page, name, interval, note=""):
+    return says(f"Nissan: 2022 Rogue {name} schedule{note}",
                 f"https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/{page}/?LocaleID=en_US&RegionID=1", interval)
 
 
@@ -74,17 +101,17 @@ MAKER = {
     "rotation": nissan("tires", "tires", every(6, miles=3750)),
     "brakes": nissan("brake-pads-rotors", "brake pads and rotors", every(12, miles=7500)),
     "brake_fluid": nissan("brake-fluid", "brake fluid", every(24, miles=15000)),
-    # First change at 105,000 miles or 84 months, then this. The app holds one interval, so the shorter is used.
-    "coolant": nissan("engine-coolant", "engine coolant", every(60, miles=75000)),
+    # First change at 105,000 miles or 84 months, then this. The app holds one interval, so the title says so.
+    "coolant": nissan("engine-coolant", "engine coolant", every(60, miles=75000), ". First change is at 7 years or 105,000 miles"),
     "cvt": nissan("cvt-transmission-fluid", "CVT fluid", every(12, miles=7500)),
     "air_filter": nissan("engine-air-filter", "engine air filter", every(48, miles=30000)),
     "cabin_filter": nissan("in-cabin-microfilter", "in-cabin microfilter", every(18, miles=11250)),
     "spark_plugs": nissan("spark-plugs", "spark plugs", every(None, miles=105000)),
     # Checks begin at 30,000 miles or 48 months, then repeat at this interval.
-    "belts": nissan("engine-drive-belts", "engine drive belts", every(12, miles=7500)),
+    "belts": nissan("engine-drive-belts", "engine drive belts", every(12, miles=7500), ". First check is at 4 years or 30,000 miles"),
     "key_fob": nissan("intelligent-key-battery", "Intelligent Key battery", every(18, miles=11250)),
     "suspension": nissan("axle-suspension-parts", "axle and suspension", every(24, miles=15000)),
-    "exhaust": nissan("exhaust-system", "exhaust system", every(24, miles=15000)),
+    # Nissan checks the exhaust every 24 months. The CDC's yearly carbon monoxide check is stricter, so it stays.
     "steering": nissan("steering-gear-and-linkage", "steering gear and linkage", every(24, miles=15000)),
     "axle_boots": nissan("drive-shaft-boots", "drive shaft boots", every(12, miles=7500)),
     "brake_lines": nissan("brake-lines-cables", "brake lines and cables", every(12, miles=7500)),

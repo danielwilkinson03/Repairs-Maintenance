@@ -172,7 +172,8 @@
       "name": "Water pump",
       "group": "Engine",
       "hiddenBy": [
-        "hood"
+        "hood",
+        "underbody"
       ]
     },
     {
@@ -228,7 +229,8 @@
       "name": "Left front lower arm and ball joint",
       "group": "Steering and suspension",
       "hiddenBy": [
-        "wheel_front_left"
+        "wheel_front_left",
+        "underbody"
       ]
     },
     {
@@ -269,7 +271,8 @@
       "name": "Right front lower arm and ball joint",
       "group": "Steering and suspension",
       "hiddenBy": [
-        "wheel_front_right"
+        "wheel_front_right",
+        "underbody"
       ]
     },
     {
@@ -537,6 +540,534 @@
       "distance": 2.8,
       "yaw": 180,
       "pitch": 30
+    },
+    {
+      "id": "engine_oil",
+      "name": "Engine oil",
+      "target": [
+        -0.099,
+        0.611,
+        1.626
+      ],
+      "distance": 1.97,
+      "yaw": 30,
+      "pitch": 50
+    },
+    {
+      "id": "coolant",
+      "name": "Coolant",
+      "target": [
+        -0.555,
+        0.776,
+        1.76
+      ],
+      "distance": 1.0,
+      "yaw": 60,
+      "pitch": 50
+    },
+    {
+      "id": "intercooler_coolant",
+      "name": "Intercooler coolant",
+      "target": [
+        -0.304,
+        0.765,
+        1.97
+      ],
+      "distance": 1.0,
+      "yaw": 40,
+      "pitch": 60
+    },
+    {
+      "id": "brake_fluid",
+      "name": "Brake fluid",
+      "target": [
+        0.4,
+        0.889,
+        1.242
+      ],
+      "distance": 1.0,
+      "yaw": 330,
+      "pitch": 45
+    },
+    {
+      "id": "washer_fluid",
+      "name": "Washer fluid",
+      "target": [
+        -0.518,
+        0.686,
+        1.94
+      ],
+      "distance": 1.03,
+      "yaw": 40,
+      "pitch": 60
+    },
+    {
+      "id": "transmission_fluid",
+      "name": "Transmission fluid",
+      "target": [
+        0.349,
+        0.447,
+        1.53
+      ],
+      "distance": 1.3,
+      "yaw": 210,
+      "pitch": -50
+    },
+    {
+      "id": "engine_air_filter",
+      "name": "Engine air filter",
+      "target": [
+        0.448,
+        0.738,
+        1.935
+      ],
+      "distance": 1.0,
+      "yaw": 320,
+      "pitch": 55
+    },
+    {
+      "id": "oil_filter",
+      "name": "Oil filter",
+      "target": [
+        -0.08,
+        0.448,
+        1.769
+      ],
+      "distance": 1.0,
+      "yaw": 60,
+      "pitch": -30
+    },
+    {
+      "id": "battery_12v",
+      "name": "12-volt battery",
+      "target": [
+        0.451,
+        0.774,
+        1.661
+      ],
+      "distance": 1.25,
+      "yaw": 320,
+      "pitch": 55
+    },
+    {
+      "id": "spark_plugs",
+      "name": "Spark plugs",
+      "target": [
+        -0.053,
+        0.892,
+        1.579
+      ],
+      "distance": 1.0,
+      "yaw": 330,
+      "pitch": 55
+    },
+    {
+      "id": "drive_belt",
+      "name": "Drive belt",
+      "target": [
+        -0.399,
+        0.521,
+        1.606
+      ],
+      "distance": 1.37,
+      "yaw": 330,
+      "pitch": 50
+    },
+    {
+      "id": "water_pump",
+      "name": "Water pump",
+      "target": [
+        -0.352,
+        0.605,
+        1.436
+      ],
+      "distance": 1.0,
+      "yaw": 330,
+      "pitch": -50
+    },
+    {
+      "id": "alternator",
+      "name": "Alternator",
+      "target": [
+        -0.326,
+        0.645,
+        1.755
+      ],
+      "distance": 1.0,
+      "yaw": 300,
+      "pitch": -50
+    },
+    {
+      "id": "ac_compressor",
+      "name": "Air conditioning compressor",
+      "target": [
+        -0.271,
+        0.644,
+        1.743
+      ],
+      "distance": 2.75,
+      "yaw": 300,
+      "pitch": 60
+    },
+    {
+      "id": "radiator",
+      "name": "Radiator",
+      "target": [
+        0.0,
+        0.605,
+        2.161
+      ],
+      "distance": 2.3,
+      "yaw": 345,
+      "pitch": 65
+    },
+    {
+      "id": "radiator_hoses",
+      "name": "Radiator hoses",
+      "target": [
+        -0.048,
+        0.637,
+        1.553
+      ],
+      "distance": 4.04,
+      "yaw": 30,
+      "pitch": 65
+    },
+    {
+      "id": "front_strut_left",
+      "name": "Left front strut",
+      "target": [
+        0.601,
+        0.631,
+        1.34
+      ],
+      "distance": 1.47,
+      "yaw": 120,
+      "pitch": 25
+    },
+    {
+      "id": "front_strut_right",
+      "name": "Right front strut",
+      "target": [
+        -0.601,
+        0.631,
+        1.34
+      ],
+      "distance": 1.47,
+      "yaw": 240,
+      "pitch": 25
+    },
+    {
+      "id": "rear_shock_left",
+      "name": "Left rear shock absorber",
+      "target": [
+        0.541,
+        0.501,
+        -1.506
+      ],
+      "distance": 1.14,
+      "yaw": 150,
+      "pitch": -25
+    },
+    {
+      "id": "rear_shock_right",
+      "name": "Right rear shock absorber",
+      "target": [
+        -0.541,
+        0.501,
+        -1.506
+      ],
+      "distance": 1.14,
+      "yaw": 210,
+      "pitch": -25
+    },
+    {
+      "id": "front_suspension_left",
+      "name": "Left front lower arm and ball joint",
+      "target": [
+        0.554,
+        0.35,
+        1.386
+      ],
+      "distance": 1.4,
+      "yaw": 60,
+      "pitch": -50
+    },
+    {
+      "id": "front_suspension_right",
+      "name": "Right front lower arm and ball joint",
+      "target": [
+        -0.554,
+        0.35,
+        1.386
+      ],
+      "distance": 1.4,
+      "yaw": 300,
+      "pitch": -50
+    },
+    {
+      "id": "rear_suspension_left",
+      "name": "Left rear suspension arms",
+      "target": [
+        0.536,
+        0.364,
+        -1.204
+      ],
+      "distance": 1.5,
+      "yaw": 120,
+      "pitch": -50
+    },
+    {
+      "id": "rear_suspension_right",
+      "name": "Right rear suspension arms",
+      "target": [
+        -0.536,
+        0.364,
+        -1.204
+      ],
+      "distance": 1.5,
+      "yaw": 240,
+      "pitch": -50
+    },
+    {
+      "id": "cv_axle_left",
+      "name": "Left drive axle",
+      "target": [
+        0.542,
+        0.391,
+        1.406
+      ],
+      "distance": 1.22,
+      "yaw": 180,
+      "pitch": -40
+    },
+    {
+      "id": "cv_axle_right",
+      "name": "Right drive axle",
+      "target": [
+        -0.485,
+        0.391,
+        1.406
+      ],
+      "distance": 1.46,
+      "yaw": 180,
+      "pitch": -50
+    },
+    {
+      "id": "steering",
+      "name": "Steering and wheel alignment",
+      "target": [
+        0.0,
+        0.346,
+        1.156
+      ],
+      "distance": 3.6,
+      "yaw": 0,
+      "pitch": -35
+    },
+    {
+      "id": "exhaust",
+      "name": "Exhaust and muffler",
+      "target": [
+        0.0,
+        0.306,
+        -0.696
+      ],
+      "distance": 6.5,
+      "yaw": 120,
+      "pitch": -55
+    },
+    {
+      "id": "catalytic_converter",
+      "name": "Catalytic converter",
+      "target": [
+        0.0,
+        0.295,
+        1.008
+      ],
+      "distance": 1.0,
+      "yaw": 90,
+      "pitch": -50
+    },
+    {
+      "id": "brake_lines",
+      "name": "Brake lines",
+      "target": [
+        0.0,
+        0.345,
+        -0.0
+      ],
+      "distance": 6.5,
+      "yaw": 120,
+      "pitch": -50
+    },
+    {
+      "id": "fuel_lines",
+      "name": "Fuel lines",
+      "target": [
+        -0.6,
+        0.262,
+        0.201
+      ],
+      "distance": 4.32,
+      "yaw": 240,
+      "pitch": -50
+    },
+    {
+      "id": "airbags",
+      "name": "Airbags",
+      "target": [
+        0.386,
+        0.97,
+        0.582
+      ],
+      "distance": 1.49,
+      "yaw": 150,
+      "pitch": 25
+    },
+    {
+      "id": "cabin_air_filter",
+      "name": "Cabin air filter",
+      "target": [
+        -0.42,
+        0.658,
+        0.75
+      ],
+      "distance": 1.0,
+      "yaw": 210,
+      "pitch": 45
+    },
+    {
+      "id": "key_fob",
+      "name": "Key fob battery",
+      "target": [
+        -0.03,
+        0.748,
+        0.267
+      ],
+      "distance": 1.0,
+      "yaw": 60,
+      "pitch": 50
+    },
+    {
+      "id": "spare_tire",
+      "name": "Spare tire",
+      "target": [
+        0.0,
+        0.703,
+        -1.7
+      ],
+      "distance": 2.31,
+      "yaw": 180,
+      "pitch": 55
+    },
+    {
+      "id": "seat_belts",
+      "name": "Seat belts",
+      "target": [
+        0.0,
+        0.873,
+        -0.682
+      ],
+      "distance": 5.85,
+      "yaw": 60,
+      "pitch": 25
+    },
+    {
+      "id": "wiper_left",
+      "name": "Left wiper blade",
+      "target": [
+        0.241,
+        1.092,
+        1.125
+      ],
+      "distance": 2.06,
+      "yaw": 20,
+      "pitch": 45
+    },
+    {
+      "id": "wiper_right",
+      "name": "Right wiper blade",
+      "target": [
+        -0.31,
+        1.1,
+        1.097
+      ],
+      "distance": 2.12,
+      "yaw": 340,
+      "pitch": 45
+    },
+    {
+      "id": "wiper_rear",
+      "name": "Rear wiper blade",
+      "target": [
+        -0.142,
+        1.218,
+        -2.169
+      ],
+      "distance": 1.28,
+      "yaw": 180,
+      "pitch": 30
+    },
+    {
+      "id": "license_plate",
+      "name": "Registration and inspection",
+      "target": [
+        0.0,
+        0.875,
+        -2.244
+      ],
+      "distance": 1.0,
+      "yaw": 180,
+      "pitch": 10
+    },
+    {
+      "id": "headlight_left",
+      "name": "Left headlight",
+      "target": [
+        0.657,
+        0.841,
+        1.848
+      ],
+      "distance": 1.69,
+      "yaw": 40,
+      "pitch": 15
+    },
+    {
+      "id": "headlight_right",
+      "name": "Right headlight",
+      "target": [
+        -0.657,
+        0.841,
+        1.848
+      ],
+      "distance": 1.69,
+      "yaw": 320,
+      "pitch": 15
+    },
+    {
+      "id": "taillight_left",
+      "name": "Left taillight",
+      "target": [
+        0.72,
+        1.088,
+        -1.884
+      ],
+      "distance": 1.43,
+      "yaw": 140,
+      "pitch": 15
+    },
+    {
+      "id": "taillight_right",
+      "name": "Right taillight",
+      "target": [
+        -0.72,
+        1.088,
+        -1.884
+      ],
+      "distance": 1.43,
+      "yaw": 220,
+      "pitch": 15
     }
   ],
   "credits": [

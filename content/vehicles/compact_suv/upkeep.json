@@ -514,7 +514,7 @@
         },
         "miles": 75000,
         "source": {
-          "title": "Nissan: 2022 Rogue engine coolant schedule",
+          "title": "Nissan: 2022 Rogue engine coolant schedule. First change is at 7 years or 105,000 miles",
           "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/engine-coolant/?LocaleID=en_US&RegionID=1",
           "checked": "2026-12-30"
         }
@@ -715,7 +715,7 @@
         },
         "miles": 7500,
         "source": {
-          "title": "Nissan: 2022 Rogue engine drive belts schedule",
+          "title": "Nissan: 2022 Rogue engine drive belts schedule. First check is at 4 years or 30,000 miles",
           "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/engine-drive-belts/?LocaleID=en_US&RegionID=1",
           "checked": "2026-12-30"
         }
@@ -1189,13 +1189,12 @@
       "action": "inspect",
       "suggested": {
         "every": {
-          "count": 24,
+          "count": 12,
           "unit": "months"
         },
-        "miles": 15000,
         "source": {
-          "title": "Nissan: 2022 Rogue exhaust system schedule",
-          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/exhaust-system/?LocaleID=en_US&RegionID=1",
+          "title": "CDC: Carbon Monoxide Poisoning Basics",
+          "url": "https://www.cdc.gov/carbon-monoxide/about/index.html",
           "checked": "2026-12-30"
         }
       },
