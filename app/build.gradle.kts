@@ -10,11 +10,6 @@ plugins {
 // but Android treats it as a different app and won't install it over a signed one.
 val keystore = providers.environmentVariable("RM_KEYSTORE_FILE")
 
-// The online copy's address, kept out of this public repo (docs/CONNECTOR.md). Without it the app has no syncing.
-val syncAddress = providers.environmentVariable("RM_SYNC_ADDRESS").getOrElse("")
-require(syncAddress.isEmpty() || Regex("https://[a-z0-9.-]+").matches(syncAddress)) { "RM_SYNC_ADDRESS must look like https://example.com" }
-require(!keystore.isPresent || syncAddress.isNotEmpty()) { "A build Daniel installs needs RM_SYNC_ADDRESS, or his syncing would stop." }
-
 android {
     namespace = "app.repairs"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
@@ -25,8 +20,6 @@ android {
         targetSdk = 36
         versionCode = 4
         versionName = "0.4"
-        buildConfigField("String", "SYNC_ADDRESS", "\"$syncAddress\"")
-        manifestPlaceholders["syncHost"] = syncAddress.removePrefix("https://").ifEmpty { "sync.invalid" }
     }
     signingConfigs {
         if (keystore.isPresent) {

@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,11 +32,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import app.repairs.core.Catalog
 import app.repairs.core.Credit
 import app.repairs.core.Source
+import app.repairs.core.SyncAddress
 import app.repairs.sync.SyncProblem
 import app.repairs.sync.SyncState
 import java.time.LocalDate
@@ -68,6 +73,8 @@ private fun Option(title: String, text: String, onClick: (() -> Unit)? = null) =
 @Composable
 fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (Place) -> Unit, turnOnReminders: () -> Unit) {
     var confirming by rememberSaveable { mutableStateOf(false) }
+    /** Whether the open sign-in form is for erasing. Null when it is closed. */
+    var connecting by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var asking by rememberSaveable { mutableStateOf<Ask?>(null) }
     val saveTo = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { it?.let(actions::export) }
     // Some file apps label a .json file as plain text or unknown, so any file can be picked and is checked when read.
@@ -82,10 +89,8 @@ fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (P
                 )
             }
         }
-        if (state.sync.available) {
-            item { SectionTitle("Claude", Modifier.padding(top = 8.dp)) }
-            item { Panel { SyncOptions(state.sync, actions) { asking = it } } }
-        }
+        item { SectionTitle("Claude", Modifier.padding(top = 8.dp)) }
+        item { Panel { SyncOptions(state.sync, actions, { asking = it }) { connecting = it } } }
         item { SectionTitle("Backup", Modifier.padding(top = 8.dp)) }
         item {
             Text(
@@ -112,13 +117,15 @@ fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (P
         ConfirmDialog(ask.title, ask.text, ask.yes, { asking = null }) {
             asking = null
             when (ask) {
-                Ask.START -> actions.startSync()
+                Ask.FORGET -> actions.forgetOnlineCopy()
                 Ask.STOP -> actions.stopSync()
                 Ask.ERASE -> actions.eraseOnline()
                 Ask.ERASE_ANYWAY -> actions.eraseOnline(anyway = true)
-                Ask.ERASE_AFTER_SIGN_IN -> actions.startSync(toErase = true)
             }
         }
+    }
+    connecting?.let { toErase ->
+        ConnectForm(state.sync, toErase, { connecting = null }) { actions.startSync(it, toErase); connecting = null }
     }
     if (confirming) {
         ConfirmDialog(
@@ -131,17 +138,15 @@ fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (P
 
 /** Questions asked before a change to syncing. */
 private enum class Ask(val title: String, val text: String, val yes: String) {
-    START(
-        "Sync with Claude?",
-        "All your records go to a private online copy in your own Cloudflare account, including notes and people's visits. " +
-            "Only your GitHub account can open it. Claude can read it, add appointments and log finished work, but can't delete anything.\n\n" +
-            "Your browser opens next to sign in.",
-        "Continue",
-    ),
     STOP(
         "Turn off syncing?",
         "Claude will still see the online copy as it is now, but nothing new. Erase the online copy instead if you want it gone.",
         "Turn off",
+    ),
+    FORGET(
+        "Use a different connector?",
+        "The copy on the old connector stays online, and this app can no longer erase it. If that connector still works, erase the copy first.",
+        "Let go of it",
     ),
     ERASE(
         "Erase the online copy?",
@@ -154,34 +159,35 @@ private enum class Ask(val title: String, val text: String, val yes: String) {
         "Anything Claude added since the last sync would be lost for good. Everything on this phone stays, and syncing turns off.",
         "Erase anyway",
     ),
-    ERASE_AFTER_SIGN_IN(
-        "Sign in to erase the online copy?",
-        "Your browser opens to check it's you. Its page asks about turning on syncing, but nothing is uploaded: the copy is erased and syncing stays off.\n\n" +
-            "Anything Claude added since the last sync would be lost. Everything on this phone stays. " +
-            "For 7 days, someone with access to your Cloudflare account could still bring the copy back.",
-        "Continue",
-    ),
 }
 
 @Composable
-private fun SyncOptions(sync: SyncState, actions: Actions, ask: (Ask) -> Unit) {
+private fun SyncOptions(sync: SyncState, actions: Actions, ask: (Ask) -> Unit, connect: (toErase: Boolean) -> Unit) {
     val line = @Composable { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }
+    if (sync.interrupted) {
+        Option("Reconnect syncing", "Updating the app stopped syncing. Enter your connector's address once to carry on. Nothing was lost.") { connect(false) }
+        line()
+        Option("Erase the online copy", "Claude can still see it as it was when syncing stopped.") { connect(true) }
+        return
+    }
     if (!sync.on) {
-        Option("Sync with Claude", "Off. Tap to let Claude see what's due, add appointments and log finished work.") { ask(Ask.START) }
+        Option("Sync with Claude", "Off. For people who run their own connector, which takes some technical setup.") { connect(false) }
         if (sync.copyLeft) {
             line()
-            Option("Erase the online copy", "Claude can still see it as it was when syncing was turned off.") { ask(Ask.ERASE_AFTER_SIGN_IN) }
+            Option("Erase the online copy", "Claude can still see it as it was when syncing stopped.") { connect(true) }
+            line()
+            Option("Use a different connector", "Lets go of the one at ${sync.address?.removePrefix("https://")}.") { ask(Ask.FORGET) }
         }
         return
     }
     if (sync.erasing) {
         Option("Finish erasing the online copy", "It hasn't been confirmed as erased yet. The app keeps trying, and uploads nothing. Tap to try now.") {
-            if (sync.problem == SyncProblem.SIGNED_OUT) actions.startSync(toErase = true) else actions.eraseOnline()
+            if (sync.problem == SyncProblem.SIGNED_OUT) connect(true) else actions.eraseOnline()
         }
         return
     }
     if (sync.problem == SyncProblem.SIGNED_OUT) {
-        Option("Sign in again", SyncProblem.SIGNED_OUT.words()) { actions.startSync() }
+        Option("Sign in again", SyncProblem.SIGNED_OUT.words()) { connect(false) }
     } else {
         val last = sync.lastSynced?.let { "Last synced ${it.words()}." } ?: "Not synced yet."
         Option("Sync now", listOfNotNull(sync.problem?.words(), last).joinToString(" ")) { actions.syncNow() }
@@ -191,12 +197,47 @@ private fun SyncOptions(sync: SyncState, actions: Actions, ask: (Ask) -> Unit) {
     line()
     when {
         sync.problem == SyncProblem.SIGNED_OUT ->
-            Option("Erase the online copy", "Your records on this phone stay.") { ask(Ask.ERASE_AFTER_SIGN_IN) }
+            Option("Erase the online copy", "Your records on this phone stay.") { connect(true) }
         sync.eraseHeld ->
             Option("Erase anyway", "Not erased yet, because Claude's latest changes couldn't be fetched first.") { ask(Ask.ERASE_ANYWAY) }
         else -> Option("Erase the online copy", "Your records on this phone stay.") { ask(Ask.ERASE) }
     }
 }
+
+/** Asks for the address of this person's own connector, and says what signing in to it will do. */
+@Composable
+private fun ConnectForm(sync: SyncState, toErase: Boolean, onClose: () -> Unit, onConnect: (String) -> Unit) {
+    var typed by rememberSaveable { mutableStateOf(sync.address.orEmpty()) }
+    val address = SyncAddress.parse(typed)
+    FormDialog(
+        if (toErase) "Sign in to erase the online copy?" else "Sync with Claude?", onClose, "Continue",
+        enabled = address != null, onSave = { address?.let(onConnect) },
+    ) {
+        Text(
+            if (toErase) {
+                "Your browser opens to check it's you. Its page asks about turning on syncing, but nothing is uploaded: the copy is erased and syncing stays off.\n\n" +
+                    "Anything Claude added since the last sync would be lost. Everything on this phone stays. " +
+                    "For 7 days, someone with access to your Cloudflare account could still bring the copy back."
+            } else {
+                "This needs a connector that you set up in your own Cloudflare account. The app works fully without it.\n\n" +
+                    "All your records go to a private copy there, including notes and people's visits. " +
+                    "Claude can read it, add appointments and log finished work, but can't delete anything."
+            },
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        if (!toErase && sync.copyAt == null) LinkText("How to set up a connector", SETUP_GUIDE)
+        OutlinedTextField(
+            typed, { typed = it.take(300) }, Modifier.fillMaxWidth(), label = { Text("Your connector's address") }, singleLine = true,
+            // A copy is there. Another address would leave it online with nothing here to erase it.
+            readOnly = sync.copyAt != null,
+            isError = typed.isNotBlank() && address == null,
+            supportingText = { Text(if (typed.isNotBlank() && address == null) "This isn't a full web address yet." else "Your browser opens next to sign in.") },
+            keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),
+        )
+    }
+}
+
+private const val SETUP_GUIDE = "https://github.com/danielwilkinson03/Repairs-Maintenance/blob/main/docs/CONNECTOR.md"
 
 /** Parts of the app itself that came from outside. Models list their own in model.json. */
 private val appCredits = listOf(
