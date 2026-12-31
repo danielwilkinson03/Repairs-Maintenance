@@ -1,7 +1,7 @@
 # Security principles
 
 ## Who uses it and where it runs
-Daniel, on his own Android phone. Records are kept on the phone. Daniel approved a private online copy on 2026-12-30 so Claude can read and update them. The online side is in `connector/`. Nothing is sent until he turns syncing on in Settings.
+Daniel, and friends he shares the app with, each on their own Android phone. Records are kept on the phone. Daniel approved a private online copy on 2026-12-30 so Claude can read and update them. The online side is in `connector/`. Nothing is sent until someone turns syncing on in Settings and enters the address of a connector of their own. The app is public, so no connector's address is ever built into it, and nobody else's records can reach Daniel's.
 The source code is public, so anyone can read everything in this repo, including its history.
 
 ## What matters most

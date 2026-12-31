@@ -24,7 +24,7 @@ class App : Application(), Configuration.Provider {
         )
     }
 
-    val online: OnlineCopy by lazy { OnlineCopy(this, BuildConfig.SYNC_ADDRESS, { catalog }, { repository }, onNews = { Reminders.clear(this, it) }) }
+    val online: OnlineCopy by lazy { OnlineCopy(this, { catalog }, { repository }, onNews = { Reminders.clear(this, it) }) }
 
     override fun onCreate() {
         super.onCreate()

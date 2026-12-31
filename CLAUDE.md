@@ -4,7 +4,7 @@ Native Android app. Target device: Pixel 9 Pro.
 
 ## Commands
 - Install: JDK 21 and the Android SDK (`ANDROID_HOME`, or `sdk.dir` in `local.properties`). Gradle fetches the rest.
-- Build: `./gradlew :app:assembleRelease`, giving `app/build/outputs/apk/release/app-release.apk`. For a build Daniel installs, set `RM_KEYSTORE_FILE`, `RM_KEYSTORE_PASSWORD` (docs/SECURITY.md) and `RM_SYNC_ADDRESS` (docs/CONNECTOR.md) first, and raise `versionCode`.
+- Build: `./gradlew :app:assembleRelease`, giving `app/build/outputs/apk/release/app-release.apk`. For a build anyone installs, set `RM_KEYSTORE_FILE` and `RM_KEYSTORE_PASSWORD` first (docs/SECURITY.md) and raise `versionCode`.
 - Test: `./gradlew :core:test :app:testDebugUnitTest` (run before every commit)
 - Run: `adb install -r <apk>` on the phone.
 - See it working: `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` draws the screens at Pixel 9 Pro size to `app/build/screenshots/`. Run `tools/preview/setup.sh` once before it, or the 3D area stays blank.

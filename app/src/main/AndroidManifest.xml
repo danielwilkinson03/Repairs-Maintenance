@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Only for the private online copy, once Daniel turns syncing on. -->
+    <!-- Only for syncing with a person's own connector, once they turn it on. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:glEsVersion="0x00030000" android:required="true" />
 
@@ -24,12 +24,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- The browser comes back here after sign-in. Android checks that the site names this app. -->
-            <intent-filter android:autoVerify="true">
+            <!-- The connector's last sign-in page opens this. An answer that wasn't asked for is ignored (OnlineCopy). -->
+            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="${syncHost}" android:path="/app/signin" />
+                <data android:scheme="app.repairs" android:host="signin" />
             </intent-filter>
         </activity>
         <receiver android:name=".remind.SnoozeReceiver" android:exported="false" />
