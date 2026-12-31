@@ -1,6 +1,8 @@
 package app.repairs
 
 import android.content.Context
+import androidx.compose.ui.test.hasScrollToKeyAction
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import app.repairs.core.Action
@@ -55,7 +57,7 @@ class CarScreenshotTest {
     )
 
     @OptIn(ExperimentalRoborazziApi::class)
-    private fun shoot(name: String, part: String? = null) {
+    private fun shoot(name: String, part: String? = null, records: Records = this.records) {
         val state = AppState(catalog, records, StatusEngine.evaluateAll(catalog, records, today), today, true, null)
         compose.setContent { RepairsTheme { AppRoot(state, nothing, emptyFlow(), Place.OneThing("car", part), {}, {}) } }
         compose.waitForIdle()
@@ -68,5 +70,15 @@ class CarScreenshotTest {
     @Test fun oilFilter() = shoot("oil-filter", "oil_filter")
     @Test fun coolant() = shoot("coolant", "coolant")
     @Test fun brakeFluid() = shoot("brake-fluid", "brake_fluid")
+    @Test fun allWheelDriveUnused() = shoot("awd-unused", "rear_differential")
+    @Test fun allWheelDriveUsed() =
+        shoot("awd-used", "rear_differential", records.copy(entries = records.entries + done("inspect_rear_differential_oil", Action.INSPECT, 300)))
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test fun allWheelDriveList() {
+        shoot("whole")
+        compose.onNode(hasScrollToKeyAction()).performScrollToKey("All-wheel drive only")
+        compose.waitForIdle()
+        captureScreenRoboImage("build/screenshots/car-awd-list.png")
+    }
     @Test fun longNameBigText() { RuntimeEnvironment.setFontScale(1.6f); shoot("big-text", "intercooler_coolant") }
 }

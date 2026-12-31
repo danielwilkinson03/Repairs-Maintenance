@@ -48,6 +48,8 @@ data class PartSpec(
     val hiddenBy: List<String> = emptyList(),
     /** The view the camera flies to when the part is selected. */
     val view: String? = null,
+    /** Set when only some versions of the thing have this part, such as "All-wheel drive only". Quiet until something is logged. */
+    val onlyIf: String? = null,
 )
 
 @Serializable

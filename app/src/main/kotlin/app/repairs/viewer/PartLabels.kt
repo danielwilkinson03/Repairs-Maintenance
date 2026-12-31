@@ -46,7 +46,7 @@ fun PartLabels(
     val whole = model.whole ?: return
     // A part inside a closed cover has nothing to point at.
     val showing = model.spec.parts.filter { p ->
-        p.id == selected || (selected == null && colors && p.id in model.parts && p.hiddenBy.all { it in model.away })
+        p.id == selected || (selected == null && colors && p.id in model.parts && summaries[p.id]?.total != 0 && p.hiddenBy.all { it in model.away })
     }.sortedWith(compareByDescending<app.repairs.core.PartSpec> { it.id == selected }.thenByDescending { summaries[it.id]?.scale ?: -1.0 })
         .filter { p ->
             // The far side stays quiet unless it needs attention.

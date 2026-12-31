@@ -97,7 +97,7 @@ fun ThingScreen(state: AppState, thing: Thing, template: Template, startPart: St
     }
     model.paints = summaries.mapNotNull { (id, s) ->
         val chosen = id == selected
-        if (!colors && !chosen) return@mapNotNull null
+        if (!chosen && (!colors || s.total == 0)) return@mapNotNull null
         val strength = when {
             chosen -> COAT
             selected != null -> COAT_BEHIND
@@ -214,11 +214,19 @@ private fun PartList(
         item { ScaleKey() }
         if (template.tasks.any { it.suggested != null }) item { ScheduleNote(template.category) }
         if (template.model.tracksMileage) item { MileageRow(state, thing, actions) }
-        val groups = template.model.parts.groupBy { it.group }
+        // Parts only some versions have come last, under a heading that says who they are for.
+        val (always, sometimes) = template.model.parts.partition { it.onlyIf == null }
+        val groups = always.groupBy { it.group } + sometimes.groupBy { it.onlyIf }
         groups.forEach { (group, parts) ->
             item(group ?: "") {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (group != null) SectionTitle(group, Modifier.padding(top = 4.dp))
+                    if (parts.any { it.onlyIf != null }) {
+                        Text(
+                            "If yours doesn't have these, skip them. They stay out of your counts and reminders until you log something.",
+                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Panel {
                         parts.forEachIndexed { i, part ->
                             if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -309,6 +317,7 @@ private fun PartDetail(part: PartSpec, tasks: List<TaskStatus>, summary: Summary
                 if (tasks.size > 1) StatusChip(summary.level, summary.scale, summary.word)
                 IconButton(close) { Icon(Icons.Close, "Back to all parts") }
             }
+            if (part.onlyIf != null) Text(part.onlyIf!!, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         items(tasks, key = { it.key }) { TaskCard(it, actions) }
     }

@@ -28,6 +28,10 @@ add("seat_belts", "Seat belts", "Safety", "door_front_left", "door_rear_left")
 add("key_fob", "Key fob battery", "Electronics", "door_front_left")
 add("license_plate", "Registration and inspection", "Paperwork")
 
+for id, name in (("transfer_case", "Transfer case oil"), ("propeller_shaft", "Propeller shaft"),
+                 ("awd_coupling", "Rear coupling oil"), ("rear_differential", "Rear differential oil")):
+    PARTS.append({"id": id, "name": name, "group": "Drivetrain", "hiddenBy": list(UNDER), "onlyIf": "All-wheel drive only"})
+
 COVERS = [("hood", "Hood"), ("tailgate", "Tailgate"), ("underbody", "Underbody panels")]
 COVERS += [(f"door_{s}", f"{n} door") for s, n in SIDES] + [(f"wheel_{s}", f"{n} wheel") for s, n in SIDES]
 
@@ -49,6 +53,7 @@ LOOK = {
     "rear_shock_left": (150, -25), "rear_shock_right": (210, -25), "front_suspension_left": (60, -50), "front_suspension_right": (300, -50),
     "rear_suspension_left": (120, -50), "rear_suspension_right": (240, -50), "cv_axle_left": (180, -40), "cv_axle_right": (180, -50),
     "steering": (0, -35), "exhaust": (120, -55), "catalytic_converter": (90, -50), "brake_lines": (120, -50), "fuel_lines": (240, -50),
+    "transfer_case": (330, -50), "propeller_shaft": (240, -50), "awd_coupling": (240, -50), "rear_differential": (200, -45),
     "airbags": (150, 25), "cabin_air_filter": (210, 45), "key_fob": (60, 50), "spare_tire": (180, 55), "seat_belts": (60, 25),
     "wiper_left": (20, 45), "wiper_right": (340, 45), "wiper_rear": (180, 30), "license_plate": (180, 10),
     "brake_pads_front_left": (105, 12), "brake_pads_front_right": (255, 12), "brake_pads_rear_left": (75, 12), "brake_pads_rear_right": (285, 12),
@@ -92,9 +97,9 @@ def info(nodes):
             "covers": [{"id": i, "name": n} for i, n in COVERS], "views": VIEWS + [look_at(i, nodes["part_" + i]) for i in LOOK], "credits": CREDITS}
 
 
-def nissan(page, name, interval, note=""):
+def nissan(page, name, interval, note="", checked="2026-12-30"):
     return says(f"Nissan: 2022 Rogue {name} schedule{note}",
-                f"https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/{page}/?LocaleID=en_US&RegionID=1", interval)
+                f"https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/{page}/?LocaleID=en_US&RegionID=1", interval, checked)
 
 
 # The maker's schedule for a 2022 Rogue in standard driving conditions.
@@ -114,6 +119,11 @@ MAKER = {
     "key_fob": nissan("intelligent-key-battery", "Intelligent Key battery", every(18, miles=11250)),
     "suspension": nissan("axle-suspension-parts", "axle and suspension", every(24, miles=15000)),
     # Nissan checks the exhaust every 24 months. The CDC's yearly carbon monoxide check is stricter, so it stays.
+    # Nissan lists these for all-wheel drive only. It gives a replacement interval only for severe driving, so replacing has none here.
+    "transfer_case": nissan("transfer-case-oil", "transfer case oil", every(12, miles=7500), checked="2026-12-31"),
+    "propeller_shaft": nissan("propeller-shaft", "propeller shaft", every(12, miles=7500), checked="2026-12-31"),
+    "coupling": nissan("coupling-oil", "coupling oil", every(12, miles=7500), checked="2026-12-31"),
+    "differential": nissan("differential-oil", "differential oil", every(12, miles=7500), checked="2026-12-31"),
     "steering": nissan("steering-gear-and-linkage", "steering gear and linkage", every(24, miles=15000)),
     "axle_boots": nissan("drive-shaft-boots", "drive shaft boots", every(12, miles=7500)),
     "brake_lines": nissan("brake-lines-cables", "brake lines and cables", every(12, miles=7500)),
@@ -176,6 +186,12 @@ def upkeep():
     task("replace_wiper_rear", "wiper_rear", "Replace rear wiper blade", "replace", "wipers", due="wipers")
     task("inspect_steering", "steering", "Check steering gear and linkage", "inspect", "suspension_check", SHOP["steering"], "steering")
     task("check_alignment", "steering", "Check wheel alignment", "inspect", None, SHOP["steering"], "yearly")
+    for id, name, due in (("transfer_case", "transfer case oil", "transfer_case"), ("awd_coupling", "rear coupling oil", "coupling"),
+                          ("rear_differential", "rear differential oil", "differential")):
+        task(f"inspect_{id}_oil", id, f"Check {name}", "inspect", "awd_oils", SHOP["lift"], due)
+        if id != "awd_coupling":                    # Nissan only asks to check this one
+            task(f"replace_{id}_oil", id, f"Replace {name}", "replace", "awd_oil_changes", SHOP["lift"])
+    task("inspect_propeller_shaft", "propeller_shaft", "Check propeller shaft", "inspect", None, SHOP["lift"], "propeller_shaft")
     task("inspect_exhaust", "exhaust", "Check exhaust and muffler", "inspect", None, SHOP["lift"], "exhaust")
     task("replace_catalytic_converter", "catalytic_converter", "Replace catalytic converter", "replace", None, SHOP["lift"])
     task("inspect_airbags", "airbags", "Check for airbag recalls", "inspect", None, SHOP["airbags"], "recalls")

@@ -60,6 +60,7 @@ object ContentRules {
         val covers = m.covers.map { it.id }.toSet()
         m.parts.forEach { p -> (p.hiddenBy - covers).forEach { add("part ${p.id} is hidden by unknown cover $it") } }
         m.parts.filter { p -> p.view != null && m.views.none { it.id == p.view } }.forEach { add("part ${it.id} names unknown view ${it.view}") }
+        m.parts.filter { it.onlyIf?.isBlank() == true }.forEach { add("part ${it.id} has an empty onlyIf") }
         m.parts.filter { t.tasksOn(it.id).isEmpty() }.forEach { add("part ${it.id} has no upkeep task") }
         m.views.filter { it.target.size != 3 || it.distance <= 0 }.forEach { add("view ${it.id} needs a 3-number target and a distance") }
         if (m.credits.isEmpty()) add("credits are missing")

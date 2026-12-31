@@ -56,6 +56,8 @@ data class TaskStatus(
     val warnSetting: Int?,
     val milesReached: Boolean,
     val today: LocalDate,
+    /** On a part this version of the thing may not have, with nothing logged or booked on it. Not something left undone. */
+    val optional: Boolean = false,
 ) {
     val key: String get() = "${thing.id}/${task.id}"
     val part: PartSpec? get() = template.part(task.part)
@@ -72,6 +74,7 @@ data class TaskStatus(
     }
 
     val word: String get() = when {
+        optional -> "Optional"
         level != Level.DUE -> level.word
         dueDate != null && dueDate < today -> "Overdue"
         dueDate == today -> "Due today"
@@ -81,14 +84,15 @@ data class TaskStatus(
     val appointmentPassed: Boolean get() = appointment != null && appointment.date < today
 }
 
-/** Status of a part or a whole thing: its worst known task, plus how many can't be judged. */
+/** Status of a part or a whole thing: its worst known task, plus how many can't be judged. Unused optional parts don't count. */
 data class Summary(val worst: TaskStatus?, val unknown: Int, val total: Int) {
     val level: Level get() = worst?.level ?: Level.NO_RECORD
     val scale: Double? get() = worst?.scale
-    val word: String get() = worst?.word ?: "No record"
+    val word: String get() = worst?.word ?: if (total == 0) "Optional" else "No record"
 
     companion object {
-        fun of(statuses: List<TaskStatus>): Summary {
+        fun of(all: List<TaskStatus>): Summary {
+            val statuses = all.filterNot { it.optional }
             val known = statuses.filter { it.level.known }
             val worst = known.maxByOrNull { it.scale ?: 0.0 } ?: statuses.maxByOrNull { it.level }
             return Summary(worst, statuses.size - known.size, statuses.size)
@@ -114,9 +118,11 @@ object StatusEngine {
         val entries = own.entries.groupBy { it.taskId }
         val settings = own.settings.associateBy { it.taskId }
         val booked = own.appointments.filter { it.status == AppointmentStatus.BOOKED }.groupBy { it.taskId }
-        return template.tasks.map { task ->
+        val all = template.tasks.map { task ->
             evaluate(thing, template, task, settings[task.id], entries[task.id].orEmpty(), booked[task.id].orEmpty(), odometer, today)
         }
+        val used = all.filter { it.history.isNotEmpty() || it.appointment != null }.map { it.task.part }.toSet()
+        return all.map { if (it.part?.onlyIf != null && it.task.part !in used) it.copy(optional = true) else it }
     }
 
     fun plan(task: TaskSpec, setting: TaskSetting?): Plan {

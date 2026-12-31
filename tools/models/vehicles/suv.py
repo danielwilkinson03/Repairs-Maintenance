@@ -59,7 +59,7 @@ def copy_of(o, material):
     return c
 
 
-def inner_skin(o, material, by, most=700, shrink=0.965):
+def inner_skin(o, material, by, most=600, shrink=0.965):
     """A lighter second layer inside a panel, moved by the given amount, so an open door is not paper thin.
 
     It is a little smaller than the panel so its edge stays hidden, and it faces the way it moved.
