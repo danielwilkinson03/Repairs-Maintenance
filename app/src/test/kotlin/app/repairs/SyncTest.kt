@@ -222,6 +222,13 @@ class SyncTest {
         signIn()
         phone.online.turnOff()
         assertEquals(address, phone.online.state.value.address)
+        // A copy is still there, so nothing may be erased or uploaded elsewhere until it is let go.
+        val asked = requests.size
+        for (erase in listOf(true, false)) assertEquals(SyncProblem.TROUBLE, phone.online.beginSignIn("$address/other", erase) { error("must not open") })
+        assertEquals(asked, requests.size)
+        phone.online.forgetCopy()
+        assertNull(phone.online.state.value.copyAt)
+        assertNull(phone.online.state.value.address)
     }
 
     @Test fun `after updating from 0_4 nothing is sent until the address is entered, and records stay`() = runBlocking {
@@ -233,7 +240,10 @@ class SyncTest {
         val before = requests.size
         assertNull(phone.online.sync())
         assertEquals(before, requests.size)
-        assertEquals(false to true, phone.online.state.value.run { on to copyLeft })
+        assertEquals(false to true, phone.online.state.value.run { on to interrupted })
+        // An erase left unfinished by 0.4 must not turn this sign-in into an erase.
+        phone.context.getSharedPreferences("sync", 0).edit().putBoolean("erasing", true).commit()
+        phone.online = phone.copy()
         assertEquals(true, signIn())
         assertNull(phone.online.sync())
         assertTrue("Bike" in requests.last().body)

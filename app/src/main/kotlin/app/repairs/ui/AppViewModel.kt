@@ -73,6 +73,7 @@ interface Actions {
     /** [address] as given by SyncAddress. */
     fun startSync(address: String, toErase: Boolean = false)
     fun syncNow()
+    fun forgetOnlineCopy()
     fun stopSync()
     fun eraseOnline(anyway: Boolean = false)
 }
@@ -207,6 +208,7 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
         }
     }
 
+    override fun forgetOnlineCopy() = run { app.online.forgetCopy() }
     override fun syncNow() = run { report(app.online.sync(), "Synced") }
 
     override fun stopSync() = run {

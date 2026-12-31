@@ -110,6 +110,7 @@ class ScreenshotTest {
         shoot("settings-ask-to-sync")
     }
     @Test fun settingsEraseHeld() = settings("settings-erase-held", synced.copy(problem = SyncProblem.TROUBLE, eraseHeld = true))
+    @Test fun settingsInterrupted() = settings("settings-interrupted", SyncState(interrupted = true))
     @Test fun settingsErasing() = settings("settings-erasing", synced.copy(problem = SyncProblem.OFFLINE, erasing = true))
     @Test fun settingsCopyLeft() {
         settings("settings-copy-left", SyncState("https://upkeep.example.com", copyLeft = true))

@@ -117,6 +117,7 @@ fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (P
         ConfirmDialog(ask.title, ask.text, ask.yes, { asking = null }) {
             asking = null
             when (ask) {
+                Ask.FORGET -> actions.forgetOnlineCopy()
                 Ask.STOP -> actions.stopSync()
                 Ask.ERASE -> actions.eraseOnline()
                 Ask.ERASE_ANYWAY -> actions.eraseOnline(anyway = true)
@@ -124,7 +125,7 @@ fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (P
         }
     }
     connecting?.let { toErase ->
-        ConnectForm(state.sync.address, toErase, { connecting = null }) { actions.startSync(it, toErase); connecting = null }
+        ConnectForm(state.sync, toErase, { connecting = null }) { actions.startSync(it, toErase); connecting = null }
     }
     if (confirming) {
         ConfirmDialog(
@@ -142,6 +143,11 @@ private enum class Ask(val title: String, val text: String, val yes: String) {
         "Claude will still see the online copy as it is now, but nothing new. Erase the online copy instead if you want it gone.",
         "Turn off",
     ),
+    FORGET(
+        "Use a different connector?",
+        "The copy on the old connector stays online, and this app can no longer erase it. If that connector still works, erase the copy first.",
+        "Let go of it",
+    ),
     ERASE(
         "Erase the online copy?",
         "Claude will no longer see any records, and syncing turns off. Everything on this phone stays. " +
@@ -158,11 +164,19 @@ private enum class Ask(val title: String, val text: String, val yes: String) {
 @Composable
 private fun SyncOptions(sync: SyncState, actions: Actions, ask: (Ask) -> Unit, connect: (toErase: Boolean) -> Unit) {
     val line = @Composable { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }
+    if (sync.interrupted) {
+        Option("Reconnect syncing", "Updating the app stopped syncing. Enter your connector's address once to carry on. Nothing was lost.") { connect(false) }
+        line()
+        Option("Erase the online copy", "Claude can still see it as it was when syncing stopped.") { connect(true) }
+        return
+    }
     if (!sync.on) {
         Option("Sync with Claude", "Off. For people who run their own connector, which takes some technical setup.") { connect(false) }
         if (sync.copyLeft) {
             line()
             Option("Erase the online copy", "Claude can still see it as it was when syncing stopped.") { connect(true) }
+            line()
+            Option("Use a different connector", "Lets go of the one at ${sync.address?.removePrefix("https://")}.") { ask(Ask.FORGET) }
         }
         return
     }
@@ -192,8 +206,8 @@ private fun SyncOptions(sync: SyncState, actions: Actions, ask: (Ask) -> Unit, c
 
 /** Asks for the address of this person's own connector, and says what signing in to it will do. */
 @Composable
-private fun ConnectForm(known: String?, toErase: Boolean, onClose: () -> Unit, onConnect: (String) -> Unit) {
-    var typed by rememberSaveable { mutableStateOf(known.orEmpty()) }
+private fun ConnectForm(sync: SyncState, toErase: Boolean, onClose: () -> Unit, onConnect: (String) -> Unit) {
+    var typed by rememberSaveable { mutableStateOf(sync.address.orEmpty()) }
     val address = SyncAddress.parse(typed)
     FormDialog(
         if (toErase) "Sign in to erase the online copy?" else "Sync with Claude?", onClose, "Continue",
@@ -211,9 +225,11 @@ private fun ConnectForm(known: String?, toErase: Boolean, onClose: () -> Unit, o
             },
             style = MaterialTheme.typography.bodyLarge,
         )
-        if (!toErase) LinkText("How to set up a connector", SETUP_GUIDE)
+        if (!toErase && sync.copyAt == null) LinkText("How to set up a connector", SETUP_GUIDE)
         OutlinedTextField(
             typed, { typed = it.take(300) }, Modifier.fillMaxWidth(), label = { Text("Your connector's address") }, singleLine = true,
+            // A copy is there. Another address would leave it online with nothing here to erase it.
+            readOnly = sync.copyAt != null,
             isError = typed.isNotBlank() && address == null,
             supportingText = { Text(if (typed.isNotBlank() && address == null) "This isn't a full web address yet." else "Your browser opens next to sign in.") },
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.None, autoCorrectEnabled = false, keyboardType = KeyboardType.Uri),

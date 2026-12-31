@@ -47,7 +47,12 @@ data class SyncState(
     val eraseHeld: Boolean = false,
     /** Syncing is off, but the online copy was left in place. */
     val copyLeft: Boolean = false,
-)
+    /** An update stopped syncing, because the version before it never saved the address. */
+    val interrupted: Boolean = false,
+) {
+    /** Where a copy is known to be. Until it is erased or let go, signing in anywhere else would lose track of it. */
+    val copyAt: String? get() = address.takeIf { on || copyLeft }
+}
 
 /**
  * The private online copy that Claude reads, on a connector each person sets up for themselves (docs/CONNECTOR.md). The
@@ -77,6 +82,7 @@ class OnlineCopy(
      * With [toErase], the next [sync] after it erases the online copy instead of uploading anything.
      */
     suspend fun beginSignIn(address: String, toErase: Boolean = false, open: (Uri) -> Unit): SyncProblem? = lock.withLock {
+        if (current.value.copyAt.let { it != null && it != address }) return SyncProblem.TROUBLE
         try {
             val redirect = "$address$RETURN_PATH"
             val about = buildJsonObject {
@@ -126,7 +132,7 @@ class OnlineCopy(
                     address,
                     client,
                     token(address, "grant_type" to "authorization_code", "code" to code, "redirect_uri" to "$address$RETURN_PATH", "client_id" to client, "code_verifier" to verifier),
-                    erasing = toErase || prefs.getBoolean(ERASING, false),
+                    erasing = toErase,
                 )
             }
             true
@@ -148,6 +154,12 @@ class OnlineCopy(
 
     /** Stops syncing and gives up this phone's sign-in. The online copy stays as it was. */
     suspend fun turnOff() = lock.withLock { withContext(NonCancellable) { forget(copyLeft = true) } }
+
+    /** Lets go of a copy that was left online, such as one on a connector that no longer exists. */
+    suspend fun forgetCopy() = lock.withLock {
+        if (!current.value.on) prefs.edit().clear().commit()
+        current.value = read()
+    }
 
     /**
      * Deletes the online copy and turns syncing off. Returns what went wrong, or null once it is gone. First takes in
@@ -270,8 +282,9 @@ class OnlineCopy(
         problem = prefs.getString(PROBLEM, null)?.let(SyncProblem::valueOf),
         erasing = prefs.getBoolean(ERASING, false),
         eraseHeld = eraseHeld,
-        // Version 0.4 had one address built in and didn't save it, so its syncing has to be set up again.
-        copyLeft = prefs.getBoolean(COPY_LEFT, false) || (prefs.contains(REFRESH) && !prefs.contains(ADDRESS)),
+        copyLeft = prefs.getBoolean(COPY_LEFT, false),
+        // Version 0.4 had one address built in and didn't save it.
+        interrupted = prefs.contains(REFRESH) && !prefs.contains(ADDRESS),
     )
 
     private fun address() = prefs.getString(ADDRESS, null) ?: throw Failed(SyncProblem.SIGNED_OUT)
