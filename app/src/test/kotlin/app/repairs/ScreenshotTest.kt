@@ -124,6 +124,10 @@ class ScreenshotTest {
         shoot("settings-ask-to-sync")
     }
     @Test fun settingsEraseHeld() = settings("settings-erase-held", synced.copy(problem = SyncProblem.TROUBLE, eraseHeld = true))
+    @Test fun settingsCopyLeftBy04() {
+        settings("settings-copy-left-by-0-4", SyncState(copyLeft = true))
+        compose.onNodeWithText("Lets go of the online copy that is still there.").assertExists()
+    }
     @Test fun settingsInterrupted() = settings("settings-interrupted", SyncState(interrupted = true))
     @Test fun settingsErasing() = settings("settings-erasing", synced.copy(problem = SyncProblem.OFFLINE, erasing = true))
     @Test fun settingsCopyLeft() {

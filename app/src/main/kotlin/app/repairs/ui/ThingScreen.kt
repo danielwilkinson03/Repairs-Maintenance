@@ -223,7 +223,7 @@ private fun PartList(
                     if (group != null) SectionTitle(group, Modifier.padding(top = 4.dp))
                     if (parts.any { it.onlyIf != null }) {
                         Text(
-                            "If yours doesn't have these, skip them. They stay out of your counts and reminders until you log something.",
+                            "If yours doesn't have these, skip them. They stay out of your counts and reminders until you log one of them.",
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }

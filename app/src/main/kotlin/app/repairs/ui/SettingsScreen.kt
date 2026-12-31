@@ -191,7 +191,9 @@ private fun SyncOptions(sync: SyncState, actions: Actions, ask: (Ask) -> Unit, c
             line()
             Option("Erase the online copy", "Claude can still see it as it was when syncing stopped.") { connect(true) }
             line()
-            Option("Use a different connector", "Lets go of the one at ${sync.address?.removePrefix("https://")}.") { ask(Ask.FORGET) }
+            Option("Use a different connector", sync.address?.let { "Lets go of the one at ${it.removePrefix("https://")}." }
+                // Version 0.4 never saved the address.
+                ?: "Lets go of the online copy that is still there.") { ask(Ask.FORGET) }
         }
         return
     }
