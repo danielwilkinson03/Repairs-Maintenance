@@ -60,6 +60,9 @@ data class TaskStatus(
     val key: String get() = "${thing.id}/${task.id}"
     val part: PartSpec? get() = template.part(task.part)
 
+    /** On a part this version of the thing may not have, with nothing logged or booked. Not something Daniel has left undone. */
+    val optional: Boolean get() = part?.onlyIf != null && history.isEmpty() && appointment == null
+
     /** The soonest date that matters, for sorting and for reminders. */
     val nextDate: LocalDate? get() = listOfNotNull(dueDate, estimatedDate).minOrNull()
 
@@ -81,14 +84,15 @@ data class TaskStatus(
     val appointmentPassed: Boolean get() = appointment != null && appointment.date < today
 }
 
-/** Status of a part or a whole thing: its worst known task, plus how many can't be judged. */
+/** Status of a part or a whole thing: its worst known task, plus how many can't be judged. Unused optional parts don't count. */
 data class Summary(val worst: TaskStatus?, val unknown: Int, val total: Int) {
     val level: Level get() = worst?.level ?: Level.NO_RECORD
     val scale: Double? get() = worst?.scale
-    val word: String get() = worst?.word ?: "No record"
+    val word: String get() = worst?.word ?: if (total == 0) "Optional" else "No record"
 
     companion object {
-        fun of(statuses: List<TaskStatus>): Summary {
+        fun of(all: List<TaskStatus>): Summary {
+            val statuses = all.filterNot { it.optional }
             val known = statuses.filter { it.level.known }
             val worst = known.maxByOrNull { it.scale ?: 0.0 } ?: statuses.maxByOrNull { it.level }
             return Summary(worst, statuses.size - known.size, statuses.size)

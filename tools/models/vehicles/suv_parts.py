@@ -149,6 +149,47 @@ def lines(k):
         k.box(f, "plastic", (-0.663, y, 0.238), (0.050, 0.022, 0.014), 0.003, 1)
 
 
+def all_wheel_drive(k):
+    """What the all-wheel-drive version adds. It runs beside the exhaust, on the right."""
+    n = "part_transfer_case"
+    c = V(-0.12, -1.30, 0.345)
+    k.box(n, "cast", c, (0.15, 0.12, 0.115), 0.022, 3)
+    k.lathe(n, "cast", c + V(0.03, 0.05, -0.035), (0, 1, 0), [(0.050, 0), (0.046, 0.015), (0.034, 0.035), (0.030, 0.05)], 20)
+    k.lathe(n, "cast", c + V(-0.07, 0, 0.02), (-1, 0, 0), [(0.052, 0), (0.048, 0.03), (0.036, 0.04)], 20)
+    for y in (-0.035, 0.035):
+        k.bolt(n, c + V(-0.02, y, -0.0575), (0, 0, -1), 0.009)
+
+    n = "part_propeller_shaft"
+    a, m, e = V(-0.09, -1.20, 0.308), V(-0.082, 0.16, 0.266), V(-0.08, 0.985, 0.300)
+    for p, q in ((a, m), (m, e)):
+        d = (q - p).normalized()
+        k.cyl(n, "steel_dark", p + d * 0.05, q - d * 0.05, 0.0205, n=16)
+        for r, w in ((p, d), (q, -d)):
+            k.cyl(n, "steel", r, r + w * 0.012, 0.030, n=16)
+            k.cyl(n, "steel", r + w * 0.012, r + w * 0.05, 0.016, n=12)
+    k.box(n, "rubber_hose", m + V(0, 0, 0.004), (0.062, 0.030, 0.060), 0.012, 2)
+
+    n = "part_awd_coupling"
+    d = V(-0.08, 1.165, 0.318) - e
+    k.lathe(n, "cast", e, d, [(0.030, 0), (0.050, 0.012), (0.052, 0.02), (0.052, 0.12), (0.046, 0.135), (0.036, 0.18)], 24)
+    for i in range(6):
+        t = math.pi * i / 3
+        k.box(n, "cast", e + d.normalized() * 0.07 + V(math.cos(t) * 0.051, 0, math.sin(t) * 0.051), (0.008, 0.09, 0.008), 0.002, 1)
+    k.bolt(n, e + d.normalized() * 0.07 + V(0, 0, -0.052), (0, 0, -1), 0.008)
+
+    n = "part_rear_differential"
+    c = V(-0.08, 1.365, 0.350)
+    k.lathe(n, "cast", V(-0.08, 1.165, 0.318), c - V(-0.08, 1.165, 0.318), [(0.036, 0), (0.040, 0.04), (0.058, 0.10), (0.070, 0.13)], 24)
+    k.lathe(n, "cast", c + V(-0.062, 0, 0), (1, 0, 0), [(0.034, -0.02), (0.050, 0), (0.074, 0.03), (0.076, 0.062), (0.074, 0.094), (0.050, 0.124), (0.034, 0.144)], 28)
+    k.bolt(n, c + V(0, 0.030, -0.069), (0, 0.3, -1), 0.009)
+    for s in (1, -1):
+        i, o = c + V(s * 0.082, 0, 0), V(s * 0.70, AXLE_R + 0.004, HUB_Z)
+        w = (o - i).normalized()
+        k.cyl(n, "steel_dark", i, o, 0.0125, n=12)
+        for p, q in ((i, w), (o, -w)):
+            k.lathe(n, "rubber_hose", p, q, [(0.036, 0), (0.036, 0.02), (0.031, 0.035), (0.033, 0.045), (0.024, 0.06), (0.026, 0.07), (0.013, 0.09)], 16)
+
+
 def key_fob(k, c):
     n = "part_key_fob"
     k.box(n, "plastic_gloss", c, (0.040, 0.074, 0.014), 0.0065, 3)
@@ -278,5 +319,6 @@ def everything(k, hood):
     borrow(k, sp.trunk, cargo)
     borrow(k, sp.rotors, at_wheel)
     lines(k)
+    all_wheel_drive(k)
     wheel_wells(k)
     underside(k)

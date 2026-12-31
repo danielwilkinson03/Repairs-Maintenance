@@ -420,6 +420,42 @@
       "id": "license_plate",
       "name": "Registration and inspection",
       "group": "Paperwork"
+    },
+    {
+      "id": "transfer_case",
+      "name": "Transfer case oil",
+      "group": "Drivetrain",
+      "hiddenBy": [
+        "underbody"
+      ],
+      "onlyIf": "All-wheel drive only"
+    },
+    {
+      "id": "propeller_shaft",
+      "name": "Propeller shaft",
+      "group": "Drivetrain",
+      "hiddenBy": [
+        "underbody"
+      ],
+      "onlyIf": "All-wheel drive only"
+    },
+    {
+      "id": "awd_coupling",
+      "name": "Rear coupling oil",
+      "group": "Drivetrain",
+      "hiddenBy": [
+        "underbody"
+      ],
+      "onlyIf": "All-wheel drive only"
+    },
+    {
+      "id": "rear_differential",
+      "name": "Rear differential oil",
+      "group": "Drivetrain",
+      "hiddenBy": [
+        "underbody"
+      ],
+      "onlyIf": "All-wheel drive only"
     }
   ],
   "covers": [
@@ -912,6 +948,54 @@
       "distance": 4.32,
       "yaw": 240,
       "pitch": -50
+    },
+    {
+      "id": "transfer_case",
+      "name": "Transfer case oil",
+      "target": [
+        -0.135,
+        0.338,
+        1.28
+      ],
+      "distance": 1.0,
+      "yaw": 330,
+      "pitch": -50
+    },
+    {
+      "id": "propeller_shaft",
+      "name": "Propeller shaft",
+      "target": [
+        -0.085,
+        0.287,
+        0.107
+      ],
+      "distance": 5.7,
+      "yaw": 240,
+      "pitch": -50
+    },
+    {
+      "id": "awd_coupling",
+      "name": "Rear coupling oil",
+      "target": [
+        -0.08,
+        0.304,
+        -1.075
+      ],
+      "distance": 1.0,
+      "yaw": 240,
+      "pitch": -50
+    },
+    {
+      "id": "rear_differential",
+      "name": "Rear differential oil",
+      "target": [
+        -0.0,
+        0.347,
+        -1.3
+      ],
+      "distance": 3.74,
+      "yaw": 200,
+      "pitch": -45
     },
     {
       "id": "airbags",
