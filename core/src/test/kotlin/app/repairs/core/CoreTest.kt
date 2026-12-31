@@ -130,7 +130,7 @@ class StatusTest {
         val plain = template(task("a", Interval(1, IntervalUnit.YEARS)))
         val t = plain.copy(
             model = plain.model.copy(parts = plain.model.parts + PartSpec("extra", "Extra", onlyIf = "All-wheel drive only")),
-            tasks = plain.tasks + task("x", Interval(1, IntervalUnit.YEARS)).copy(part = "extra"),
+            tasks = plain.tasks + listOf("x", "y").map { task(it, Interval(1, IntervalUnit.YEARS)).copy(part = "extra") },
         )
         fun all(vararg e: ServiceEntry) = StatusEngine.evaluateAll(Catalog(listOf(t)), Records(listOf(CAR), e.toList()), TODAY)
         val quiet = all(done(1, task = "a"))
@@ -139,7 +139,10 @@ class StatusTest {
         assertEquals("Optional", Summary.of(quiet.filter { it.task.part == "extra" }).word)
         val used = Summary.of(all(done(1, task = "a"), done(500, task = "x", id = "x")))
         assertEquals("Overdue", used.word)
-        assertEquals(2, used.total)
+        assertEquals("the part's other job counts too", 1, used.unknown)
+        assertEquals(3, used.total)
+        val sent = SyncUpload.write(Records(listOf(CAR)), quiet, 0, "UTC")
+        assertTrue("Claude is told it may not apply", "Optional: All-wheel drive only" in sent)
     }
 
     @Test fun `deleted things and entries disappear`() {
