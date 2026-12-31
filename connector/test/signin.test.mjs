@@ -78,14 +78,11 @@ test("other websites and unknown protocol versions are refused even with a sign-
   assert.equal((await post("/mcp", token, { "MCP-Protocol-Version": "1999-01-01" })).status, 400);
 });
 
-test("the phone's sign-in goes only to an app signed with our key", async () => {
-  const [link] = await (await fetch(`${server.base}/.well-known/assetlinks.json`)).json();
-  assert.equal(link.target.package_name, "app.repairs");
-  assert.match(link.target.sha256_cert_fingerprints[0], /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
+test("the phone's sign-in comes back through a link that names the app", async () => {
   assert.equal((await register(server.base, "app.repairs:/signin")).status, 400);
-  const fallback = await (await fetch(`${server.base}/app/signin?code=x&state=%22%3E%3Cb%3E`)).text();
-  assert.match(fallback, /href="intent:\/\/localhost:\d+\/app\/signin\?code=x&#38;state=%22%3E%3Cb%3E#Intent;scheme=https;package=app\.repairs;end"/);
-  assert.doesNotMatch(fallback, /<b>/);
+  const html = await (await fetch(`${server.base}/app/signin?code=x&state=%22%3E%3Cb%3E`)).text();
+  assert.match(html, /href="intent:\/\/signin\?code=x&#38;state=%22%3E%3Cb%3E#Intent;scheme=app\.repairs;package=app\.repairs;end"/);
+  assert.doesNotMatch(html, /<b>/);
 });
 
 test("odd requests get a clear refusal", async () => {

@@ -1,6 +1,7 @@
 package app.repairs
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -38,14 +39,19 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** A phone with its own records. */
-private class Phone(address: String, name: String = "a") {
+private class Phone(val address: String, name: String = "a") {
     val context: Context = ApplicationProvider.getApplicationContext()
     val db = Room.databaseBuilder(context, AppDatabase::class.java, "$name.db").allowMainThreadQueries().build()
     val repo = RecordsRepository(db)
     val catalog = App.loadCatalog(context.assets)
     var now: Instant = Instant.now()
-    fun copy(address: String) = OnlineCopy(context, address, { catalog }, { repo }, now = { now })
-    var online = copy(address)
+    fun copy() = OnlineCopy(context, { catalog }, { repo }, now = { now })
+    var online = copy()
+    suspend fun begin(toErase: Boolean = false): Uri {
+        var page: Uri? = null
+        assertNull(online.beginSignIn(address, toErase) { page = it })
+        return page!!
+    }
     fun forgetSignIn() { context.getSharedPreferences("sync", 0).edit().clear().commit() }
 }
 
@@ -102,8 +108,8 @@ class SyncTest {
     @After fun close() { server.close(); phone.db.close() }
 
     private suspend fun signIn(state: String? = null, code: String = "&code=c"): Boolean? {
-        val page = phone.online.beginSignIn()!!
-        return phone.online.finishSignIn(Uri.parse("$address/app/signin?state=${state ?: page.getQueryParameter("state")}$code"))
+        val page = phone.begin()
+        return phone.online.finishSignIn(Uri.parse("app.repairs://signin?state=${state ?: page.getQueryParameter("state")}$code"))
     }
 
     @Test fun `nothing is sent before signing in`() = runBlocking {
@@ -111,18 +117,17 @@ class SyncTest {
         assertNull(phone.online.sync())
         assertFalse(phone.online.state.value.on)
         assertTrue(requests.isEmpty())
-        assertFalse(phone.copy("").state.value.available)
     }
 
     @Test fun `an answer that wasn't asked for, or a refusal, leaves syncing off`() = runBlocking {
-        assertNull(phone.online.finishSignIn(Uri.parse("$address/app/signin?state=x&code=c")))
+        assertNull(phone.online.finishSignIn(Uri.parse("app.repairs://signin?state=x&code=c")))
         assertNull(signIn(state = "someone-elses"))
         assertEquals(false, signIn(code = "&error=access_denied"))
         tokenCode = 400
         assertEquals(false, signIn())
         assertFalse(phone.online.state.value.on)
-        assertFalse(phone.online.isReturn(Uri.parse("https://evil.example/app/signin?code=c")))
-        assertTrue(phone.online.isReturn(Uri.parse("$address/app/signin?code=c")))
+        assertFalse(phone.online.isReturn(Uri.parse("https://evil.example/signin?code=c")))
+        assertTrue(phone.online.isReturn(Uri.parse("app.repairs://signin?code=c")))
     }
 
     @Test fun `Claude's change is taken in, then the new due dates go back up`() = runBlocking {
@@ -136,7 +141,7 @@ class SyncTest {
         assertTrue("visit" in uploads[1].body)
         assertTrue(phone.online.state.value.lastSynced != null)
         // The sign-in survives closing the app.
-        phone.online = phone.copy(address)
+        phone.online = phone.copy()
         assertTrue(phone.online.state.value.on)
     }
 
@@ -180,7 +185,7 @@ class SyncTest {
         assertEquals(SyncProblem.TROUBLE, phone.online.erase(anyway = true))
         assertTrue(phone.online.state.value.erasing)
         // Closed and opened again, as after a lost answer. The hourly sync must finish the erase.
-        phone.online = phone.copy(address)
+        phone.online = phone.copy()
         phoneCode = 200
         val uploads = count("POST /mcp/phone")
         assertNull(phone.online.sync())
@@ -201,12 +206,48 @@ class SyncTest {
     @Test fun `a copy left behind can be erased later without uploading`() = runBlocking {
         signIn()
         phone.online.turnOff()
-        val page = phone.online.beginSignIn(toErase = true)!!
-        assertEquals(true, phone.online.finishSignIn(Uri.parse("$address/app/signin?state=${page.getQueryParameter("state")}&code=c")))
+        val page = phone.begin(toErase = true)
+        assertEquals(true, phone.online.finishSignIn(Uri.parse("app.repairs://signin?state=${page.getQueryParameter("state")}&code=c")))
         assertNull(phone.online.sync())
         assertEquals(0, count("POST /mcp/phone"))
         assertEquals(1, count("DELETE /mcp/phone"))
         assertEquals(false, phone.online.state.value.run { on || copyLeft || erasing })
+    }
+
+    @Test fun `an address with no connector is refused, and the last good one is remembered`() = runBlocking {
+        val none = ServerSocket(0).run { close(); "http://localhost:$localPort" }
+        assertEquals(SyncProblem.OFFLINE, phone.online.beginSignIn(none) { error("must not open") })
+        assertEquals(SyncProblem.TROUBLE, phone.online.beginSignIn("$address/elsewhere") { error("must not open") })
+        assertNull(phone.online.state.value.address)
+        signIn()
+        phone.online.turnOff()
+        assertEquals(address, phone.online.state.value.address)
+        // A copy is still there, so nothing may be erased or uploaded elsewhere until it is let go.
+        val asked = requests.size
+        for (erase in listOf(true, false)) assertEquals(SyncProblem.TROUBLE, phone.online.beginSignIn("$address/other", erase) { error("must not open") })
+        assertEquals(asked, requests.size)
+        phone.online.forgetCopy()
+        assertNull(phone.online.state.value.copyAt)
+        assertNull(phone.online.state.value.address)
+    }
+
+    @Test fun `after updating from 0_4 nothing is sent until the address is entered, and records stay`() = runBlocking {
+        phone.repo.addThing("sample_bicycle", "Bike")
+        signIn()
+        // What 0.4 left behind: a sign-in, but no address.
+        phone.context.getSharedPreferences("sync", 0).edit().remove("address").commit()
+        phone.online = phone.copy()
+        val before = requests.size
+        assertNull(phone.online.sync())
+        assertEquals(before, requests.size)
+        assertEquals(false to true, phone.online.state.value.run { on to interrupted })
+        // An erase left unfinished by 0.4 must not turn this sign-in into an erase.
+        phone.context.getSharedPreferences("sync", 0).edit().putBoolean("erasing", true).commit()
+        phone.online = phone.copy()
+        assertEquals(true, signIn())
+        assertNull(phone.online.sync())
+        assertTrue("Bike" in requests.last().body)
+        assertEquals(1, phone.repo.everything().things.size)
     }
 
     @Test fun `too many records has its own words`() = runBlocking {
@@ -239,11 +280,16 @@ class SyncWithWorkerTest {
     /** What the browser does: Allow, then GitHub, then back. */
     private suspend fun Phone.signIn() {
         val cookies = mutableMapOf<String, String>()
-        val page = online.beginSignIn()!!.toString()
+        val page = begin().toString()
         val handle = Regex("name=\"handle\" value=\"([^\"]+)\"").find(request(page, cookies).second)!!.groupValues[1]
         val github = request("$address/authorize", cookies, "handle=${Uri.encode(handle)}&decision=approve").first!!
         val callback = request(github, mutableMapOf()).first!!
-        val back = Uri.parse(request(callback, cookies).first!!)
+        val last = request(request(callback, cookies).first!!, cookies).second
+        // The page's link, opened as Android would.
+        val link = Regex("href=\"(intent:[^\"]+)\"").find(last)!!.groupValues[1].replace("&#38;", "&")
+        val opened = Intent.parseUri(link, Intent.URI_INTENT_SCHEME)
+        assertEquals("app.repairs", opened.`package`)
+        val back = opened.data!!
         check(online.isReturn(back))
         assertEquals(true, online.finishSignIn(back))
     }

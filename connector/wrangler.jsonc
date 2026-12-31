@@ -9,10 +9,8 @@
   // Logging stays off so records and sign-in tokens are never written to logs.
   "observability": { "enabled": false },
   "vars": {
-    // The only GitHub account that may sign in: the owner of this repo. An account number never changes hands.
-    "OWNER_GITHUB_ID": "356319469",
-    // Public fingerprint of the key that signs the phone app. Android hands the phone's sign-in only to an app signed with it.
-    "APP_CERT_SHA256": "77:50:79:24:2A:39:B2:BA:89:5F:27:B5:A4:94:F3:62:ED:30:58:8A:ED:C3:4E:69:49:93:56:B1:5D:17:C2:BB"
+    // The only GitHub account that may sign in: the owner of this repo. Change it, and both ids below, for a connector of your own. An account number never changes hands.
+    "OWNER_GITHUB_ID": "356319469"
   },
   // GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are secrets set in Cloudflare. Without them nobody can sign in.
   "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "eb08a301d19746e4bdd3395ce1cfe801" }],

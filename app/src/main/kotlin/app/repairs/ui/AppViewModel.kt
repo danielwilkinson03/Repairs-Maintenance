@@ -70,8 +70,10 @@ interface Actions {
     fun addMileage(thingId: String, date: LocalDate, miles: Int)
     fun export(to: Uri)
     fun restore(from: Uri)
-    fun startSync(toErase: Boolean = false)
+    /** [address] as given by SyncAddress. */
+    fun startSync(address: String, toErase: Boolean = false)
     fun syncNow()
+    fun forgetOnlineCopy()
     fun stopSync()
     fun eraseOnline(anyway: Boolean = false)
 }
@@ -176,16 +178,18 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
         }
     }
 
-    override fun startSync(toErase: Boolean) = run {
-        val page = app.online.beginSignIn(toErase)
-        if (page == null) {
-            said.send("The sign-in page couldn't be reached. Check your internet and try again.")
-        } else {
+    override fun startSync(address: String, toErase: Boolean) = run {
+        val problem = app.online.beginSignIn(address, toErase) { page ->
             try {
                 app.startActivity(Intent(Intent.ACTION_VIEW, page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             } catch (e: ActivityNotFoundException) {
-                said.send("No web browser was found to sign in with.")
+                said.trySend("No web browser was found to sign in with.")
             }
+        }
+        when (problem) {
+            null -> Unit
+            SyncProblem.OFFLINE -> said.send("That address couldn't be reached. Check it, and your internet.")
+            else -> said.send("No connector answered at that address. Check it and try again.")
         }
     }
 
@@ -204,6 +208,7 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
         }
     }
 
+    override fun forgetOnlineCopy() = run { app.online.forgetCopy() }
     override fun syncNow() = run { report(app.online.sync(), "Synced") }
 
     override fun stopSync() = run {
