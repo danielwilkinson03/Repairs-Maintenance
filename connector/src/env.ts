@@ -5,7 +5,6 @@ export interface Env {
   OAUTH_KV: KVNamespace;
   OAUTH_PROVIDER: OAuthHelpers;
   OWNER_GITHUB_ID: string;
-  APP_CERT_SHA256: string;
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
   /** Set only by the tests, which stand in for GitHub. */

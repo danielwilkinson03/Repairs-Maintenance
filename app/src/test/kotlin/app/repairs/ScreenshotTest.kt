@@ -92,9 +92,9 @@ class ScreenshotTest {
         compose.onNode(androidx.compose.ui.test.hasContentDescription("Settings")).performClick()
         shoot(name)
     }
-    private val synced = SyncState(available = true, on = true, lastSynced = Instant.parse("2026-06-15T15:05:00Z"))
+    private val synced = SyncState("https://upkeep.example.com", on = true, lastSynced = Instant.parse("2026-06-15T15:05:00Z"))
 
-    @Test fun settings() = settings("settings", SyncState(available = true))
+    @Test fun settings() = settings("settings", SyncState())
     @Test fun settingsSyncing() = settings("settings-syncing", synced)
     @Test fun settingsSyncProblem() {
         RuntimeEnvironment.setFontScale(1.6f)
@@ -105,14 +105,15 @@ class ScreenshotTest {
         settings("settings-signed-out", synced.copy(problem = SyncProblem.SIGNED_OUT))
     }
     @Test fun settingsAskToSync() {
-        settings("settings", SyncState(available = true))
+        settings("settings", SyncState())
         compose.onNodeWithText("Sync with Claude").performClick()
         shoot("settings-ask-to-sync")
     }
     @Test fun settingsEraseHeld() = settings("settings-erase-held", synced.copy(problem = SyncProblem.TROUBLE, eraseHeld = true))
+    @Test fun settingsInterrupted() = settings("settings-interrupted", SyncState(interrupted = true))
     @Test fun settingsErasing() = settings("settings-erasing", synced.copy(problem = SyncProblem.OFFLINE, erasing = true))
     @Test fun settingsCopyLeft() {
-        settings("settings-copy-left", SyncState(available = true, copyLeft = true))
+        settings("settings-copy-left", SyncState("https://upkeep.example.com", copyLeft = true))
         compose.onNodeWithText("Erase the online copy").performClick()
         shoot("settings-ask-to-erase-later")
     }

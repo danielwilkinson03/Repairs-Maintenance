@@ -273,6 +273,15 @@ class SaveFormatTest {
     }
 }
 
+class SyncAddressTest {
+    @Test fun `an address is taken however it was pasted, and nothing else is`() {
+        for (typed in listOf("https://upkeep.example.com", " HTTPS://Upkeep.example.com/ ", "upkeep.example.com", "https://upkeep.example.com/mcp"))
+            assertEquals("https://upkeep.example.com", SyncAddress.parse(typed))
+        for (typed in listOf("", "upkeep", "http://upkeep.example.com", "https://a.com@evil.com", "a.com/x?y", "a b.com", "10.0.0.1", "https://-a.com"))
+            assertNull(typed, SyncAddress.parse(typed))
+    }
+}
+
 class OrbitTest {
     private val box = Bounds(Vec3(-1f, 0f, -2f), Vec3(1f, 1.5f, 2f))
 

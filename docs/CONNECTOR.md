@@ -3,7 +3,7 @@
 Lets Claude and Claude Duet read what is due, record appointments and log finished work. Code is in `connector/`.
 
 ## Where it stands
-- **Private version (`upkeep`):** online since 2026-12-30, and it goes online again by itself after each merge to `main`. The phone app syncs from version 0.4.
+- **Private version (`upkeep`):** online since 2026-12-30, and it goes online again by itself after each merge to `main`. In the phone app, each person enters their own connector's address. Version 0.4 had Daniel's address built in, so it must never be published.
 - **Test version (`upkeep-connector`):** online with made-up data and no sign-in. Daniel confirmed on 2026-12-30 that Duet can use it. Its code is in this repo's history. Delete it once the private version works.
 
 ## How it works
@@ -15,7 +15,7 @@ Lets Claude and Claude Duet read what is due, record appointments and log finish
 
 ## Sign-in
 - Only one GitHub account gets in: the number in `OWNER_GITHUB_ID` (`wrangler.jsonc`). GitHub is asked who is signing in and gives no access to repositories.
-- Only Claude and the phone app can ask to connect, because approvals are only ever sent to their addresses (`src/signin.ts`). The phone's address is an Android App Link on the Worker's own site, which Android opens only in the app signed with our key.
+- Only Claude and the phone app can ask to connect, because approvals are only ever sent to their addresses (`src/signin.ts`). The phone's address is a page on the Worker's own site, whose button opens the phone app by its name. The app ignores an answer it didn't ask for, and the code in it is no use without a secret that never leaves the app.
 - Claude's sign-in can't sync or erase. The phone's can't use Claude's tools.
 - Each sign-in lasts 90 days after its last use.
 - At most 200 sign-in attempts a day are accepted, so a flood of them can't use up the storage that existing connections need. It could stop a new sign-in until the next day.
@@ -27,13 +27,15 @@ Checked 2026-12-30:
 - Its database, D1, encrypts data at rest and in transit. Cloudflare holds the keys, so this is not end-to-end encryption ([data security](https://developers.cloudflare.com/d1/reference/data-security/)).
 - Cloudflare's own sign-in (Access) was not used because [setting it up asks for payment details](https://developers.cloudflare.com/cloudflare-one/setup/), even on its free plan.
 
-## Set up once
-Leave every other Worker in the account alone. The Worker's address is not recorded here because this repo is public.
-1. In Cloudflare, open **Workers & Pages**, **Create application**, **GitHub**, and share only this repository. Name it `upkeep`, set the root directory to `connector`, leave the build command empty, and keep `npx wrangler deploy`. After this, every change merged to `main` goes online by itself.
-2. On GitHub, create an OAuth app at https://github.com/settings/applications/new. The homepage is the Worker's address, and the callback is the same address with `/callback` on the end.
-3. In the Worker's **Settings**, under **Variables and Secrets**, add `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` as type **Secret**. Until both are there, nobody can sign in.
-4. In Claude, add a custom connector with the Worker's address and `/mcp` on the end.
+## Set up a connector of your own
+The app works fully without one. Each connector serves one person, and nobody else can sign in to it. This needs a free [Cloudflare](https://dash.cloudflare.com/sign-up) account, a GitHub account, and some comfort with a command line. Leave every other Worker in the account alone.
+1. Fork this repository and clone it. In `connector/`, run `npm ci`, then `npx wrangler login`.
+2. Run `npx wrangler kv namespace create upkeep-sign-in` and `npx wrangler d1 create upkeep`. In `wrangler.jsonc`, replace the two ids with the ones they print, and `OWNER_GITHUB_ID` with the `id` shown at `https://api.github.com/users/<your GitHub name>`.
+3. Run `npx wrangler d1 migrations apply upkeep --remote`, then commit and push.
+4. In Cloudflare, open **Workers & Pages**, **Create application**, **GitHub**, and share only your fork. Name it `upkeep`, set the path to `connector`, leave the build command empty, keep `npx wrangler deploy`, and turn preview builds off. After this, every change merged to `main` goes online by itself. Cloudflare then shows the Worker's address, `https://upkeep.<something>.workers.dev`.
+5. On GitHub, create an OAuth app at https://github.com/settings/applications/new. The homepage is the Worker's address, and the callback is the same address with `/callback` on the end.
+6. In the Worker's **Settings**, under **Variables and Secrets**, add `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` as type **Secret**. Until both are there, nobody can sign in.
+7. In the phone app, open **Settings**, tap **Sync with Claude**, enter the Worker's address and sign in.
+8. In Claude, add a custom connector with the Worker's address and `/mcp` on the end.
 
-The app is told the Worker's address when it is built, by `RM_SYNC_ADDRESS` (`https://` and the host, no path). A build without it has no syncing.
-
-A new file in `migrations/` must be applied to the online database before the code that needs it is merged.
+The address of Daniel's own connector is not recorded here, because this repo is public. A new file in `migrations/` must be applied to the online database before the code that needs it is merged.

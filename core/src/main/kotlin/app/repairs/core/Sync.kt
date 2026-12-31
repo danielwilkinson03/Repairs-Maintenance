@@ -3,6 +3,17 @@ package app.repairs.core
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+/** The address of someone's own connector, as they might type or paste it. */
+object SyncAddress {
+    private val host = Regex("([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]")
+
+    /** `https://` and the host, or null if this can't be one. Claude's version of it, ending in /mcp, works too. */
+    fun parse(typed: String): String? {
+        val text = typed.trim().lowercase().removePrefix("https://").removeSuffix("/").removeSuffix("/mcp")
+        return if (host.matches(text)) "https://$text" else null
+    }
+}
+
 /** What the phone sends to the online copy. The reply is in the [RecordsJson] format. Mirrored in connector/src/store.ts. */
 object SyncUpload {
     @Serializable
