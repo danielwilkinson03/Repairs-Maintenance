@@ -36,6 +36,7 @@ sealed interface Place {
     data class OneThing(val thingId: String, val partId: String? = null, val visit: Int = 0) : Place
     data object Settings : Place
     data object Credits : Place
+    data object Licenses : Place
 }
 
 private val PlacesSaver = listSaver<List<Place>, String>(
@@ -45,6 +46,7 @@ private val PlacesSaver = listSaver<List<Place>, String>(
                 Place.Home -> "home"
                 Place.Settings -> "settings"
                 Place.Credits -> "credits"
+                Place.Licenses -> "licenses"
                 is Place.OneThing -> "thing/${it.thingId}/${it.partId.orEmpty()}/${it.visit}"
             }
         }
@@ -55,6 +57,7 @@ private val PlacesSaver = listSaver<List<Place>, String>(
                 "home" -> Place.Home
                 "settings" -> Place.Settings
                 "credits" -> Place.Credits
+                "licenses" -> Place.Licenses
                 else -> it.split('/').let { (_, thing, part, visit) -> Place.OneThing(thing, part.ifEmpty { null }, visit.toInt()) }
             }
         }
@@ -91,7 +94,8 @@ fun AppRoot(
                     when (place) {
                         Place.Home -> HomeScreen(state, actions, ::open, rememberReminderSwitch(onPhoneChanged))
                         Place.Settings -> SettingsScreen(state, actions, ::back, ::open, rememberReminderSwitch(onPhoneChanged))
-                        Place.Credits -> CreditsScreen(state.catalog, ::back)
+                        Place.Credits -> CreditsScreen(state.catalog, ::back, ::open)
+                        Place.Licenses -> LicensesScreen(::back)
                         is Place.OneThing -> {
                             val thing = state.records.things.firstOrNull { it.id == place.thingId }
                             val template = thing?.let { state.catalog[it.templateId] }

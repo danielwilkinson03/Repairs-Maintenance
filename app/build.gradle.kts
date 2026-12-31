@@ -18,8 +18,8 @@ android {
         applicationId = "app.repairs"
         minSdk = 34
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = 5
+        versionName = "1.0"
     }
     signingConfigs {
         if (keystore.isPresent) {
@@ -35,7 +35,7 @@ android {
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("daniel") ?: signingConfigs.getByName("debug")
-            // Pixel 9 Pro only.
+            // Every phone new enough for this app is 64-bit ARM, apart from a few low-cost ones.
             ndk { abiFilters += "arm64-v8a" }
         }
         debug {

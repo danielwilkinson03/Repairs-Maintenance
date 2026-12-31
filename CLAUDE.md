@@ -15,6 +15,7 @@ Native Android app. Target device: Pixel 9 Pro.
 - `docs/PRODUCT.md`: what this is for and how to settle a product question. Read before adding or changing a feature.
 - `connector/`: the Claude connector (Cloudflare Worker). `docs/CONNECTOR.md`: its status, hosting and setup.
 - `docs/SECURITY.md`: what must stay safe. Read before touching saved data, permissions, sign-in, network code or build automation.
+- `docs/RELEASING.md`: how to publish a new version that installs over the last one. Read before any release. `README.md` is for the people who install the app.
 - `docs/MODELS.md`: rules for 3D models and upkeep content. Read before adding or changing anything in `content/`.
 - `content/`: the models and their upkeep tasks, one folder each. Adding one needs no code change.
 - `samples/`: a sample model for tests, offered in the app only until `content/` has a real one.
@@ -31,6 +32,7 @@ Native Android app. Target device: Pixel 9 Pro.
 - Never invent a service interval, cost, part number, or health recommendation. If no source is found, leave the item out.
 - All reads and changes of saved records go through `RecordsRepository`. Rows are never removed, only marked deleted, so they can sync.
 - An app update must keep records the user already saved. Any change to the saved-data format ships with a migration and a test for it.
+- After adding a library, add its license to `app/src/main/assets/licenses.txt`, which the app shows.
 - Use only 3D models, images, and data whose license allows reuse. Record the source and license of each in the repo.
 - Never commit secrets, API keys, or passwords. Use environment variables.
 - This repo is public. Never commit personal or private information: real names other than Daniel's first name, email or home addresses, VINs, license plates, appointment or health details, or screenshots showing them. Use made-up sample data.

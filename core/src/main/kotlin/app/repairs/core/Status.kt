@@ -56,7 +56,7 @@ data class TaskStatus(
     val warnSetting: Int?,
     val milesReached: Boolean,
     val today: LocalDate,
-    /** On a part this version of the thing may not have, with nothing logged or booked on it. Not something left undone. */
+    /** On a part this version of the thing may not have, with nothing logged or booked on any part of that kind. Not something left undone. */
     val optional: Boolean = false,
 ) {
     val key: String get() = "${thing.id}/${task.id}"
@@ -121,8 +121,9 @@ object StatusEngine {
         val all = template.tasks.map { task ->
             evaluate(thing, template, task, settings[task.id], entries[task.id].orEmpty(), booked[task.id].orEmpty(), odometer, today)
         }
-        val used = all.filter { it.history.isNotEmpty() || it.appointment != null }.map { it.task.part }.toSet()
-        return all.map { if (it.part?.onlyIf != null && it.task.part !in used) it.copy(optional = true) else it }
+        val used = all.filter { it.history.isNotEmpty() || it.appointment != null }.mapNotNull { it.part?.onlyIf }.toSet()
+        // Logging one such part shows this thing is that version, so the others count from then on too.
+        return all.map { if (it.part?.onlyIf != null && it.part?.onlyIf !in used) it.copy(optional = true) else it }
     }
 
     fun plan(task: TaskSpec, setting: TaskSetting?): Plan {
