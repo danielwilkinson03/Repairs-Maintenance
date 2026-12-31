@@ -23,15 +23,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import app.repairs.BuildConfig
 import app.repairs.core.Catalog
 import app.repairs.core.Credit
 import app.repairs.core.Source
@@ -106,7 +109,17 @@ fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (P
             }
         }
         item { SectionTitle("About", Modifier.padding(top = 8.dp)) }
-        item { Panel { Option("Sources and licenses", "Where the models, pictures and suggested schedules come from.") { open(Place.Credits) } } }
+        item {
+            Panel {
+                val links = LocalUriHandler.current
+                Option(
+                    "Get the newest version",
+                    "You have version ${BuildConfig.VERSION_NAME}. Opens the download page. Installing over this app keeps your records, but uninstalling first erases them.",
+                ) { runCatching { links.openUri(DOWNLOAD_PAGE) } }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Option("Sources and licenses", "Where the models, pictures and suggested schedules come from.") { open(Place.Credits) }
+            }
+        }
     }
     asking?.let { ask ->
         ConfirmDialog(ask.title, ask.text, ask.yes, { asking = null }) {
@@ -128,6 +141,8 @@ fun SettingsScreen(state: AppState, actions: Actions, back: () -> Unit, open: (P
         ) { confirming = false; openFrom.launch(arrayOf("*/*")) }
     }
 }
+
+private const val DOWNLOAD_PAGE = "https://github.com/danielwilkinson03/Repairs-Maintenance/releases/latest"
 
 /** Questions asked before a change to syncing. */
 private enum class Ask(val title: String, val text: String, val yes: String) {
@@ -207,9 +222,15 @@ private val appCredits = listOf(
 )
 
 @Composable
-fun CreditsScreen(catalog: Catalog, back: () -> Unit) = Page("Sources and licenses", back) {
+fun CreditsScreen(catalog: Catalog, back: () -> Unit, open: (Place) -> Unit) = Page("Sources and licenses", back) {
     item { SectionTitle("The app") }
-    item { Panel { CreditList(appCredits) } }
+    item {
+        Panel {
+            CreditList(appCredits)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Option("License texts", "The full licenses of the software inside this app.") { open(Place.Licenses) }
+        }
+    }
     items(catalog.templates, key = { it.id }) { t ->
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionTitle(t.model.name, Modifier.padding(top = 8.dp))
@@ -231,15 +252,42 @@ fun CreditsScreen(catalog: Catalog, back: () -> Unit) = Page("Sources and licens
     }
 }
 
+/** Software licenses that must travel with the app, from assets/licenses.txt. */
+@Composable
+fun LicensesScreen(back: () -> Unit) {
+    val context = LocalContext.current
+    val paragraphs = remember {
+        context.assets.open("licenses.txt").bufferedReader().use { it.readText() }
+            .split(Regex("\n\\s*\n")).map { p -> p.lines().joinToString(" ") { it.trim() }.trim() }.filter { it.isNotEmpty() }
+    }
+    Page("License texts", back) {
+        items(paragraphs) { p ->
+            if (p.startsWith("## ")) SectionTitle(p.removePrefix("## "), Modifier.padding(top = 12.dp))
+            else Text(p, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** Where to read each license that credits name in short. */
+private val licensePages = mapOf(
+    "CC BY 4.0" to "https://creativecommons.org/licenses/by/4.0/",
+    "CC0" to "https://creativecommons.org/publicdomain/zero/1.0/",
+    "CC0 1.0" to "https://creativecommons.org/publicdomain/zero/1.0/",
+    "ODC-By 1.0" to "https://opendatacommons.org/licenses/by/1-0/",
+    "Apache License 2.0" to "https://www.apache.org/licenses/LICENSE-2.0",
+)
+
 @Composable
 private fun CreditList(credits: List<Credit>) = Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
     credits.forEach { c ->
         Column {
             LinkText(c.title, c.url)
+            val page = licensePages[c.license]
             Text(
-                listOf(c.author, c.license).joinToString(" · "),
+                if (page == null) "${c.author} · ${c.license}" else c.author,
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (page != null) LinkText("License: ${c.license}", page)
         }
     }
 }

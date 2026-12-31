@@ -57,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.repairs.core.Bounds
+import app.repairs.core.Category
 import app.repairs.core.PartSpec
 import app.repairs.core.ServiceEntry
 import app.repairs.core.StatusEngine
@@ -211,6 +212,7 @@ private fun PartList(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item { ScaleKey() }
+        if (template.tasks.any { it.suggested != null }) item { ScheduleNote(template.category) }
         if (template.model.tracksMileage) item { MileageRow(state, thing, actions) }
         val groups = template.model.parts.groupBy { it.group }
         groups.forEach { (group, parts) ->
@@ -241,6 +243,17 @@ private fun ScaleKey() = Column(verticalArrangement = Arrangement.spacedBy(4.dp)
     }
     Text("Gray means nothing is logged yet.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
+
+/** The model stands in for many makes, so its suggested schedules can't be right for every one. */
+@Composable
+private fun ScheduleNote(category: Category) = Text(
+    when (category) {
+        Category.VEHICLES -> "Most suggested schedules here are for one maker's car, named on each part. Yours may differ, so check your owner's manual. Tap a part, then Change, to set your own."
+        Category.HOME, Category.APPLIANCES -> "Suggested schedules may not fit your make or model, so check your manual. Tap a part, then Change, to set your own."
+        Category.PEOPLE -> "Suggested schedules are general. Tap a part, then Change, to set your own."
+    },
+    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
 
 @Composable
 private fun MileageRow(state: AppState, thing: Thing, actions: Actions) {

@@ -92,6 +92,15 @@ class ScreenshotTest {
         compose.onNode(androidx.compose.ui.test.hasContentDescription("Settings")).performClick()
         shoot(name)
     }
+    @Test fun settingsAbout() {
+        settings("settings-off", SyncState())
+        compose.onNodeWithText("Get the newest version").assertExists()
+        compose.onNodeWithText("Sources and licenses").performClick()
+        shoot("credits")
+        compose.onNodeWithText("License texts").performClick()
+        compose.onNodeWithText("Apache License 2.0").assertExists()
+        shoot("licenses")
+    }
     private val synced = SyncState(available = true, on = true, lastSynced = Instant.parse("2026-06-15T15:05:00Z"))
 
     @Test fun settings() = settings("settings", SyncState(available = true))
