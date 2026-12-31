@@ -136,7 +136,7 @@ def build(path):
             n2 = n * grow; n2 /= np.maximum(np.linalg.norm(n2, axis=2, keepdims=True), 1e-9)
             if mat == "Car_Paint":
                 n2 = paint_normals(stretch(v), tri)
-            keep = min(3700 if "door" in node else 5200, max(60, len(tri) * BUDGET.get(mat, 0.4))) if len(tri) > 60 else len(tri)
+            keep = min(3450 if "door" in node else 5200, max(60, len(tri) * BUDGET.get(mat, 0.4))) if len(tri) > 60 else len(tri)
             lv, lt, luv, ln = reduce_mesh(node, stretch(v), tri, uv, n2, None, keep)
             objs.setdefault((node, mat), []).append(make_mesh(f"{node}|{mat}|{j}", lv, lt, luv, ln))
     for o in src + [o for o in bpy.data.objects if o.type == "EMPTY"]:

@@ -44,7 +44,8 @@ object SyncUpload {
     fun write(records: Records, statuses: List<TaskStatus>, asOf: Long, zone: String): String {
         val items = statuses.map {
             Item(
-                it.thing.id, it.task.id, it.part?.name ?: it.task.name, it.task.name, it.task.action, it.plan.describe(), it.word,
+                it.thing.id, it.task.id, it.part?.name ?: it.task.name, it.task.name, it.task.action, it.plan.describe(),
+                if (it.optional) "${it.word}: ${it.part?.onlyIf}" else it.word,
                 it.dueDate?.toString(), it.dueMiles, it.estimatedDate?.toString(), it.plan.warnDays,
             )
         }

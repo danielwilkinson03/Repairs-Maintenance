@@ -1183,6 +1183,101 @@
       "professional": "Alignment needs a shop's measuring equipment, and loose steering parts are dangerous."
     },
     {
+      "id": "inspect_transfer_case_oil",
+      "part": "transfer_case",
+      "name": "Check transfer case oil",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue transfer case oil schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/transfer-case-oil/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-31"
+        }
+      },
+      "batch": "awd_oils",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "replace_transfer_case_oil",
+      "part": "transfer_case",
+      "name": "Replace transfer case oil",
+      "action": "replace",
+      "batch": "awd_oil_changes",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_awd_coupling_oil",
+      "part": "awd_coupling",
+      "name": "Check rear coupling oil",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue coupling oil schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/coupling-oil/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-31"
+        }
+      },
+      "batch": "awd_oils",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_rear_differential_oil",
+      "part": "rear_differential",
+      "name": "Check rear differential oil",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue differential oil schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/differential-oil/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-31"
+        }
+      },
+      "batch": "awd_oils",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "replace_rear_differential_oil",
+      "part": "rear_differential",
+      "name": "Replace rear differential oil",
+      "action": "replace",
+      "batch": "awd_oil_changes",
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
+      "id": "inspect_propeller_shaft",
+      "part": "propeller_shaft",
+      "name": "Check propeller shaft",
+      "action": "inspect",
+      "suggested": {
+        "every": {
+          "count": 12,
+          "unit": "months"
+        },
+        "miles": 7500,
+        "source": {
+          "title": "Nissan: 2022 Rogue propeller shaft schedule",
+          "url": "https://maintenance-schedules.nissanusa.com/maintenance-schedules/2022/rogue/components/propeller-shaft/?LocaleID=en_US&RegionID=1",
+          "checked": "2026-12-31"
+        }
+      },
+      "professional": "This is under the car, which must be safely lifted. Have a repair shop do it."
+    },
+    {
       "id": "inspect_exhaust",
       "part": "exhaust",
       "name": "Check exhaust and muffler",
