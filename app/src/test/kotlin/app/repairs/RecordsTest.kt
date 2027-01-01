@@ -71,13 +71,19 @@ class RecordsTest {
         val catalog = App.loadCatalog(context.assets)
         val old = repo.addThing("adult_woman_2", "Woman, brown bob")
         val named = repo.addThing("adult_woman_2", "Sam")
+        now++
+        val second = repo.addThing("adult_woman_1", "Woman, dark hair in a bun")
         repo.log(old.id, listOf("haircut"), Action.VISIT, day, null, "")
-        assertEquals(1, repo.followModelNames(catalog))
+        assertEquals(2, repo.followModelNames(catalog))
         assertEquals(0, repo.followModelNames(catalog))
         val after = repo.everything()
-        assertEquals(mapOf(old.id to "Mannequin, woman's shape", named.id to "Sam"), after.things.associate { it.id to it.name })
-        assertEquals(setOf("adult_woman_2"), after.things.map { it.templateId }.toSet())
+        assertEquals(
+            mapOf(old.id to "Mannequin, woman's shape", named.id to "Sam", second.id to "Mannequin, woman's shape 2"), after.things.associate { it.id to it.name },
+        )
+        assertEquals("adult_woman_2", after.things.single { it.id == old.id }.templateId)
         assertEquals(old.id, after.entries.single().thingId)
+        // A name typed on another phone, before this one was updated, still wins.
+        assertEquals(1, repo.merge(Records(listOf(old.copy(name = "Alex", updatedAt = old.updatedAt + 50)))))
     }
 
     @Test fun `logging closes the visit, booking replaces the old one`() = runBlocking {

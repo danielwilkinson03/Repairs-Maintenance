@@ -100,7 +100,8 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     init {
-        run { repo.followModelNames(app.catalog) }
+        // After every change, because old names can also arrive by syncing or from a backup.
+        viewModelScope.launch(Dispatchers.Default) { repo.live.collect { repo.followModelNames(app.catalog) } }
     }
 
     /** Picks up a new day, a changed notification setting or Claude's changes when the app comes back on screen. */
@@ -172,7 +173,6 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
                 file.use { String(it.readNBytes(MAX_BACKUP_BYTES)) }
             }
             val changed = repo.restore(withContext(Dispatchers.Default) { RecordsJson.read(text) })
-            repo.followModelNames(app.catalog)
             said.send(if (changed == 0) "Everything in that backup is already here" else "Restored ${plural(changed, "record")}")
         } catch (e: RecordsJson.UnreadableBackup) {
             said.send(e.message!!)
