@@ -1,0 +1,61 @@
+{"name":"Portable generator","category":"appliances","body":[
+  {"kind":"tube","color":"#1c1a19","rough":0.35,"points":[[-30,7.99,20.71],[-29.33,4.66,20.87],[-27.33,2.67,20.97],[-24,2,21],[24,2,21],[27.33,2.67,20.97],[29.33,4.66,20.87],[30,7.99,20.71],[30,37.01,19.29],[30,40.34,18.46],[30,42.33,16.37],[30,43,13],[30,43,-13],[30,42.33,-16.37],[30,40.34,-18.46],[30,37.01,-19.29],[30,7.99,-20.71],[29.33,4.66,-20.87],[27.33,2.67,-20.97],[24,2,-21],[-24,2,-21],[-27.33,2.67,-20.97],[-29.33,4.66,-20.87],[-30,7.99,-20.71],[-30,37.01,-19.29],[-30,40.34,-18.46],[-30,42.33,-16.37],[-30,43,-13],[-30,43,13],[-30,42.33,16.37],[-30,40.34,18.46],[-30,37.01,19.29]],"r":1.5,"closed":true},
+  {"kind":"box","at":[0,21.5,0],"color":"#1c1a19","rough":0.45,"size":[56,4.5,37],"round":0.4},
+  {"kind":"box","at":[-18,2.5,0],"mirror":"x","color":"#1c1a19","rough":0.5,"size":[5,2,42],"round":0.3},
+  {"kind":"cylinder","at":[-18,5,10],"mirror":"x","color":"#111111","rough":0.9,"r":2.2,"h":5},
+  {"kind":"box","at":[-8,12,2],"color":"#6f6d6a","metal":0.6,"rough":0.5,"size":[16,14,22],"round":1.2},
+  {"kind":"box","at":[-4,11.5,13.5],"color":"#8b8985","metal":0.7,"rough":0.45,"size":[9,9,2],"round":0.6},
+  {"kind":"box","at":[-4,5.5,15],"color":"#4a4847","metal":0.6,"rough":0.5,"size":[14,2.2,6],"round":0.4},
+  {"kind":"loft","at":[-20,12.5,2],"turn":[0,0,90],"color":"#c8950c","rough":0.45,"sections":[{"y":-3,"size":[15,24],"round":0.8},{"y":2,"size":[16,26],"round":0.9},{"y":5,"size":[12,20],"round":1}]},
+  {"kind":"ring","at":[-15.5,12.5,2],"turn":[0,0,90],"color":"#a5a5a5","metal":0.8,"rough":0.35,"r":8.6,"thick":1},
+  {"kind":"box","at":[11,12,3],"color":"#77756f","metal":0.5,"rough":0.5,"size":[17,15,24],"round":1.5},
+  {"kind":"box","at":[9.5,7.2,15.2],"color":"#3b3a38","rough":0.7,"copies":{"count":6,"move":[0,1.9,0]},"size":[11,0.8,0.6],"round":0.25},
+  {"kind":"box","at":[1.8,12,12],"color":"#a5a5a5","metal":0.7,"rough":0.4,"size":[1.2,15.5,8],"round":0.3},
+  {"kind":"box","at":[18.4,12,12],"color":"#a5a5a5","metal":0.7,"rough":0.4,"size":[1.2,15.5,8],"round":0.3},
+  {"kind":"cylinder","at":[22.5,12,3],"turn":[0,0,-90],"color":"#8a8883","metal":0.5,"rough":0.45,"r":10.5,"r2":9,"h":6,"round":1.2},
+  {"kind":"ring","at":[25.6,12,3],"turn":[0,0,90],"color":"#a5a5a5","metal":0.5,"rough":0.4,"r":7.6,"thick":0.45},
+  {"kind":"box","at":[25.4,12,-2.4],"color":"#242322","rough":0.8,"copies":{"count":7,"move":[0,0,1.8]},"size":[0.7,9,1],"round":0.3},
+  {"kind":"plate","at":[9.5,30.2,18],"color":"#24221f","rough":0.5,"points":[[-13,-3.6],[13,-3.6],[13,3.6],[-13,3.6]],"depth":1,"round":0.4},
+  {"kind":"box","at":[1.2,30.2,18.6],"color":"#c9ccd0","rough":0.35,"size":[4.6,4.8,0.8],"round":0.3},
+  {"kind":"box","at":[8,30.2,18.6],"color":"#151515","rough":0.4,"copies":{"count":2,"move":[7,0,0]},"size":[5.4,5.4,0.8],"round":0.4},
+  {"kind":"box","at":[6.9,30.9,19],"color":"#050505","copies":{"count":2,"move":[2.2,0,0]},"size":[0.5,1.8,0.2]},
+  {"kind":"box","at":[13.9,30.9,19],"color":"#050505","copies":{"count":2,"move":[2.2,0,0]},"size":[0.5,1.8,0.2]},
+  {"kind":"cylinder","at":[-25,37,16.8],"turn":[90,0,0],"mirror":"x","color":"#a5a5a5","metal":0.8,"rough":0.3,"r":0.6,"h":0.8},
+  {"kind":"cylinder","at":[-25,25.5,18.3],"turn":[90,0,0],"mirror":"x","color":"#a5a5a5","metal":0.8,"rough":0.3,"r":0.6,"h":0.8},
+  {"kind":"box","at":[-15,26.4,18.2],"color":"#d9d9d4","rough":0.5,"size":[7,2.2,0.3],"round":0.1},
+  {"kind":"box","at":[-22.5,21.5,18.5],"color":"#8e2f2b","rough":0.5,"size":[6,2.4,0.3],"round":0.1},
+  {"kind":"box","at":[23,21.5,18.5],"color":"#c9702c","rough":0.5,"size":[5,2.6,0.3],"round":0.1}],"parts":[
+ {"id":"fuel_tank","name":"Fuel tank","shapes":[
+  {"kind":"plate","turn":[0,90,0],"color":"#c8950c","rough":0.38,"points":[[-17.5,24],[-17.2,34],[-14,39.5],[-6,42],[12,42.6],[17,39],[18,30],[17.5,24]],"depth":54,"round":1.8},
+  {"kind":"plate","at":[9,42.3,-2],"turn":[-88,0,0],"color":"#b58609","rough":0.45,"points":[[-15,-8],[15,-8],[13,8],[-13,8]],"depth":1.2,"round":0.5}],"tasks":[
+ {"id":"drain_fuel","name":"Drain old fuel","action":"service","professional":"Gasoline is a fire risk. Ask a small-engine shop if you aren't set up to do it safely."}]},
+ {"id":"fuel_cap","name":"Fuel cap","shapes":[
+  {"kind":"cylinder","at":[-14,43,2],"color":"#c8950c","rough":0.4,"r":6,"r2":5,"h":2,"round":0.5},
+  {"kind":"cylinder","at":[-14,45,2],"color":"#1c1a19","rough":0.5,"r":4.6,"h":2.4,"round":0.5},
+  {"kind":"box","at":[-14,45,6.5],"color":"#2c2a29","copies":{"count":20,"turn":[0,18,0],"around":[-14,45,2]},"size":[0.5,2,0.5],"round":0.2}],"tasks":[
+ {"id":"check_fuel_cap","name":"Check fuel cap seal","action":"inspect"}]},
+ {"id":"choke","name":"Choke lever","shapes":[
+  {"kind":"box","at":[-22,31.5,17.6],"color":"#a67a08","rough":0.5,"size":[2.6,7.5,0.8],"round":0.3},
+  {"kind":"box","at":[-22,33.2,18.6],"color":"#1c1a19","size":[2.8,1.1,1.8],"round":0.3}],"tasks":[
+ {"id":"check_choke","name":"Check choke","action":"inspect"}]},
+ {"id":"power_switch","name":"Power switch","shapes":[
+  {"kind":"box","at":[-3.2,30.2,18.6],"color":"#3a3836","rough":0.4,"size":[2.2,3.4,1],"round":0.3},
+  {"kind":"box","at":[-3.2,30.7,19.2],"turn":[18,0,0],"color":"#0c0c0c","rough":0.3,"size":[0.9,1.7,0.8],"round":0.2}],"tasks":[
+ {"id":"check_switch","name":"Check switch","action":"inspect"}]},
+ {"id":"oil","name":"Engine oil","group":"Engine","shapes":[
+  {"kind":"cylinder","at":[1,11.5,15.5],"turn":[90,0,0],"color":"#d8d2b8","rough":0.5,"r":1.6,"h":2.4,"round":0.3},
+  {"kind":"box","at":[1,11.5,17],"color":"#d8d2b8","size":[2.6,0.8,1.2],"round":0.3}],"tasks":[
+ {"id":"change_oil","name":"Change engine oil","action":"replace"}]},
+ {"id":"spark_plug","name":"Spark plug","group":"Engine","shapes":[
+  {"kind":"box","at":[-10,16.2,14.2],"color":"#e0a30f","rough":0.5,"size":[2.4,3.4,2.4],"round":0.6},
+  {"kind":"tube","color":"#141414","rough":0.5,"points":[[-10,14.6,14.2],[-9,12,15.2],[-11.5,10.5,14.5],[-14,12,12]],"r":0.35,"smooth":true}],"tasks":[
+ {"id":"replace_spark_plug","name":"Replace spark plug","action":"replace"}]},
+ {"id":"air_filter","name":"Air filter","group":"Engine","shapes":[
+  {"kind":"box","at":[21,13,-13],"color":"#2a2827","rough":0.5,"size":[10,17,10],"round":2.2},
+  {"kind":"box","at":[26.1,13,-13],"color":"#353231","rough":0.5,"size":[0.6,11,6],"round":0.3}],"tasks":[
+ {"id":"replace_air_filter","name":"Replace air filter","action":"replace"},
+ {"id":"clean_air_filter","name":"Clean air filter","action":"clean"}]},
+ {"id":"pull_cord","name":"Pull cord","group":"Engine","shapes":[
+  {"kind":"box","at":[-20,19,16],"color":"#1c1a19","rough":0.5,"size":[5,1.4,1.8],"round":0.5},
+  {"kind":"tube","color":"#dddddd","points":[[-20,18.5,15.6],[-20,16,14]],"r":0.3}],"tasks":[
+ {"id":"check_pull_cord","name":"Check pull cord","action":"inspect"}]}],"covers":[]}

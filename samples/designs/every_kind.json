@@ -1,0 +1,25 @@
+{"name":"Every kind of shape","category":"vehicles","body":[
+  {"kind":"box","at":[0,5,0],"size":[60,10,30],"round":2,"color":"#8899aa"},
+  {"kind":"box","at":[0,10.5,0],"size":[50,1,20],"color":"#334455"},
+  {"kind":"loft","at":[-20,11,0],"sections":[{"y":0,"size":[12,10],"round":0.3},{"y":8,"size":[14,12],"round":0.5,"x":1},{"y":16,"size":[6,6]}],"smooth":true,"color":"#dfe8ee","rough":0.15,"alpha":0.35},
+  {"kind":"lathe","at":[20,11,0],"points":[[4,0],[6,8],[5,8],[3,1]],"closed":true,"color":"#c0c0c0","metal":1,"rough":0.3}],"parts":[
+ {"id":"wheels","name":"Wheels","group":"Base","shapes":[
+  {"kind":"cylinder","at":[20,4,16],"turn":[90,0,0],"r":4,"h":3,"round":0.5,"color":"#222222","mirror":"x","copies":{"count":2,"move":[0,0,-32]}}],"tasks":[
+ {"id":"replace_wheels","name":"Replace wheels","action":"replace","suggested":{"every":{"count":5,"unit":"years"},"miles":1000,"source":{"title":"Made-up page","url":"https://example.com/wheels","checked":"2027-01-01"}},"warnDays":20}]},
+ {"id":"cone","name":"Cone","shapes":[
+  {"kind":"cylinder","at":[0,16,5],"r":4,"r2":0,"h":10,"color":"#cc3311"}],"tasks":[
+ {"id":"check_cone","name":"Check cone","action":"inspect"}]},
+ {"id":"star","name":"Star","shapes":[
+  {"kind":"plate","at":[0,20,-9],"points":[[0,8],[-2,2],[-8,2],[-3,-2],[-5,-8],[0,-4],[5,-8],[3,-2],[8,2],[2,2]],"depth":2,"round":0.3,"color":"#ddaa00"}],"tasks":[
+ {"id":"clean_star","name":"Clean star","action":"clean"}]},
+ {"id":"hose","name":"Hose","shapes":[
+  {"kind":"tube","points":[[28,12,0],[34,20,0],[30,28,6],[20,26,10]],"r":1,"r2":0.6,"smooth":true,"color":"#111111"}],"tasks":[
+ {"id":"replace_hose","name":"Replace hose","action":"replace","professional":"Made-up reason"}]},
+ {"id":"filter","name":"Filter","hiddenBy":["lid"],"shapes":[
+  {"kind":"ball","at":[-20,17,0],"size":[6,8,5],"color":"#33aa66"}],"tasks":[
+ {"id":"replace_filter","name":"Replace filter","action":"replace"}]},
+ {"id":"rings","name":"Rings","shapes":[
+  {"kind":"ring","at":[8,14,0],"r":3,"thick":0.8,"color":"#aa33aa","copies":{"count":5,"turn":[0,0,20],"around":[20,14,0]}}],"tasks":[
+ {"id":"check_rings","name":"Check rings","action":"inspect"}]}],"covers":[
+ {"id":"lid","name":"Lid","shapes":[
+  {"kind":"cylinder","at":[-20,17,0],"r":7.5,"h":13,"open":true,"color":"#556677"}]}]}

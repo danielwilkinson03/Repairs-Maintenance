@@ -21,6 +21,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.concurrent.thread
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -303,6 +304,10 @@ class SyncWithWorkerTest {
         for (t in one.catalog.templates) one.repo.addThing(t.id, "One of each: ${t.model.name}")
         one.signIn()
         assertNull(one.online.sync())
+        // with-phone-app.mjs had Claude build a model before either phone signed in.
+        val built = one.repo.live.first()
+        val made = built.things.single { it.templateId == built.models.single().id }
+        assertEquals("fuel_tank", one.catalog.with(built)[made.templateId]!!.model.parts.first().id)
         one.now = one.now.plusSeconds(4000)
         assertNull("a swapped pass works", one.online.sync())
 

@@ -1,7 +1,7 @@
 import { isObject } from "./env";
 
 // Mirrors core/.../Records.kt. Each list in the app's JSON holds one kind of row.
-export const KINDS = ["things", "entries", "settings", "appointments", "mileage"] as const;
+export const KINDS = ["things", "entries", "settings", "appointments", "mileage", "models"] as const;
 export type Kind = (typeof KINDS)[number];
 
 export interface Row {
@@ -9,9 +9,11 @@ export interface Row {
   deleted: boolean;
   [field: string]: unknown;
 }
-export interface Thing extends Row { id: string; name: string }
+export interface Thing extends Row { id: string; templateId?: string; name: string }
 export interface Entry extends Row { id: string; thingId: string; taskId: string; action: string; date: string; miles: number | null; note: string }
 export interface Appointment extends Row { id: string; thingId: string; taskId: string; date: string; time: string | null; status: "booked" | "done" | "cancelled"; outsideRef: string | null }
+/** A model Claude built. design is a Design, as text. */
+export interface Model extends Row { id: string; design: string }
 export type Records = { [K in Kind]: Row[] };
 export type Change = [Kind, Row];
 
@@ -32,9 +34,10 @@ export interface Snapshot { asOf: number; zone: string; items: Item[] }
 
 export const keyOf = (kind: Kind, row: Row) => (kind === "settings" ? `${row.thingId}/${row.taskId}` : String(row.id));
 
-const emptyRecords = (): Records => ({ things: [], entries: [], settings: [], appointments: [], mileage: [] });
+const emptyRecords = (): Records => ({ things: [], entries: [], settings: [], appointments: [], mileage: [], models: [] });
 
 const MAX_ROW_CHARS = 20_000;
+const MAX_MODEL_CHARS = 100_000; // design.ts allows less, but quotes inside text take two characters.
 
 const isId = (v: unknown) => typeof v === "string" && v.length > 0 && v.length <= 200;
 const isText = (v: unknown) => typeof v === "string" && v.length <= 5000;
@@ -56,6 +59,7 @@ const SHAPES: Record<Kind, Shape> = {
     status: (v) => v === "booked" || v === "done" || v === "cancelled",
   },
   mileage: { id: isId, thingId: isId, date: isRealDate, miles: isCount },
+  models: { id: isId, design: (v) => typeof v === "string" },
 };
 
 const ITEM: Shape = {
@@ -71,7 +75,7 @@ export function readRecords(value: unknown): Records | null {
     const rows = value[kind] ?? [];
     if (!Array.isArray(rows)) return null;
     for (const row of rows) {
-      if (!isObject(row) || !isMoment(row.updatedAt) || !fits(row, SHAPES[kind]) || JSON.stringify(row).length > MAX_ROW_CHARS) return null;
+      if (!isObject(row) || !isMoment(row.updatedAt) || !fits(row, SHAPES[kind]) || JSON.stringify(row).length > (kind === "models" ? MAX_MODEL_CHARS : MAX_ROW_CHARS)) return null;
       if (row.deleted !== undefined && typeof row.deleted !== "boolean") return null;
       records[kind].push({ ...row, deleted: row.deleted ?? false } as Row);
     }

@@ -9,6 +9,7 @@ import app.repairs.core.Appointment
 import app.repairs.core.AppointmentStatus
 import app.repairs.core.Interval
 import app.repairs.core.IntervalUnit
+import app.repairs.core.OwnModel
 import app.repairs.core.Records
 import app.repairs.core.RecordsJson
 import app.repairs.core.ServiceEntry
@@ -58,6 +59,18 @@ class RecordsTest {
         assertEquals(before, repo.everything())
         assertEquals("Bike", before.things.single().name)
         assertEquals(2, before.entries.size)
+    }
+
+    @Test fun `a model Claude built goes when its thing does, and comes back with it`() = runBlocking {
+        val model = OwnModel("own_1", "{}", 1)
+        repo.merge(Records(things = listOf(Thing("t", "own_1", "Sample", 1)), models = listOf(model)))
+        assertEquals(listOf(model), repo.live.first().models)
+        val backup = repo.everything()
+        repo.deleteThing("t")
+        assertEquals(Records(), repo.live.first())
+        assertTrue(repo.everything().models.single().deleted)
+        repo.restore(backup)
+        assertEquals(listOf("t", "own_1"), repo.live.first().all().map { it.key })
     }
 
     @Test fun `a changed row always gets a later time, even if the clock went back`() = runBlocking {

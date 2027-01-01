@@ -132,6 +132,20 @@ data class MileageReading(
     override val key get() = id
 }
 
+/**
+ * A model Claude built, for one [Thing] whose templateId is this [id]. [design] is a [Design] kept as the text it
+ * arrived as, so a phone with an older app version passes on fields it doesn't know.
+ */
+@Serializable
+data class OwnModel(
+    val id: String,
+    val design: String,
+    override val updatedAt: Long,
+    override val deleted: Boolean = false,
+) : SavedRecord {
+    override val key get() = id
+}
+
 /** Everything saved. Lists may include rows marked deleted; [live] drops them. */
 @Serializable
 data class Records(
@@ -140,8 +154,9 @@ data class Records(
     val settings: List<TaskSetting> = emptyList(),
     val appointments: List<Appointment> = emptyList(),
     val mileage: List<MileageReading> = emptyList(),
+    val models: List<OwnModel> = emptyList(),
 ) {
-    fun all(): List<SavedRecord> = things + entries + settings + appointments + mileage
+    fun all(): List<SavedRecord> = things + entries + settings + appointments + mileage + models
 
     /** Without deleted rows, and without anything that belongs to a deleted thing. */
     fun live(): Records {
@@ -153,6 +168,7 @@ data class Records(
             settings.filter { !it.deleted && it.thingId in ids },
             appointments.filter { !it.deleted && it.thingId in ids },
             mileage.filter { !it.deleted && it.thingId in ids },
+            models.filterNot { it.deleted },
         )
     }
 

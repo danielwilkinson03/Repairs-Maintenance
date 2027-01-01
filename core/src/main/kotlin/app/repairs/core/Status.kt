@@ -109,7 +109,8 @@ object StatusEngine {
     /** Every task on everything Daniel tracks. Safe to call from screens, reminders or a sync job. */
     fun evaluateAll(catalog: Catalog, records: Records, today: LocalDate): List<TaskStatus> {
         val live = records.live()
-        return live.things.flatMap { thing -> catalog[thing.templateId]?.let { evaluate(thing, it, live, today) }.orEmpty() }
+        val all = catalog.with(live)
+        return live.things.flatMap { thing -> all[thing.templateId]?.let { evaluate(thing, it, live, today) }.orEmpty() }
     }
 
     fun evaluate(thing: Thing, template: Template, records: Records, today: LocalDate): List<TaskStatus> {

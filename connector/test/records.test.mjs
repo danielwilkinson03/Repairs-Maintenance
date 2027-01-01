@@ -42,7 +42,7 @@ test("before the first sync, tools say so instead of showing nothing due", async
 
 test("reading tools are marked read-only and no tool can delete", async () => {
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name), ["list_upkeep_items", "get_item_history"]);
+  assert.deepEqual(tools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name), ["list_upkeep_items", "get_item_history", "view_model"]);
   assert.equal(tools.some((t) => /delete|erase|remove/.test(t.name)), false);
 });
 

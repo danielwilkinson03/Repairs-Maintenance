@@ -1,7 +1,9 @@
 import type { OAuthHelpers } from "@cloudflare/workers-oauth-provider";
+import type { Painter } from "./draw";
 
 export interface Env {
   DB: D1Database;
+  PAINTER: DurableObjectNamespace<Painter>;
   OAUTH_KV: KVNamespace;
   OAUTH_PROVIDER: OAuthHelpers;
   OWNER_GITHUB_ID: string;

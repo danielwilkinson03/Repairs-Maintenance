@@ -1,6 +1,7 @@
 import { insufficientScope, OAuthProvider, type OAuthResourceContext } from "@cloudflare/workers-oauth-provider";
 import { CLAUDE_SCOPE, type Env, PHONE_SCOPE, readBody } from "./env";
 import { handleRpc, VERSIONS } from "./mcp";
+export { Painter } from "./draw";
 import { handlePhone } from "./phone";
 import { allowedRedirects, handlePublic } from "./signin";
 import { Store } from "./store";
@@ -29,7 +30,7 @@ async function handleMcp(request: Request, env: Env): Promise<Response> {
   } catch {
     return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Not valid JSON" } }, { status: 400 });
   }
-  const answer = await handleRpc(message, Date.now(), new Store(env.DB));
+  const answer = await handleRpc(message, Date.now(), new Store(env.DB), env.PAINTER.get(env.PAINTER.idFromName("painter")));
   return answer ? Response.json(answer) : new Response(null, { status: 202 });
 }
 

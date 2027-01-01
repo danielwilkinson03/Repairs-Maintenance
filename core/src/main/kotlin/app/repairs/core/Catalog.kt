@@ -97,7 +97,15 @@ data class Suggested(val every: Interval? = null, val miles: Int? = null, val so
 data class Source(val title: String, val url: String, val checked: String)
 
 /** One thing the app can show, with everything there is to track on it. */
-data class Template(val category: Category, val model: ModelSpec, val tasks: List<TaskSpec>, val folder: String, val sample: Boolean = false) {
+data class Template(
+    val category: Category,
+    val model: ModelSpec,
+    val tasks: List<TaskSpec>,
+    val folder: String,
+    val sample: Boolean = false,
+    /** Set when Claude built this model for the person using the app. Otherwise the 3D file is in [folder]. */
+    val design: Design? = null,
+) {
     val id: String get() = model.id
 
     private val parts = model.parts.associateBy { it.id }
@@ -118,10 +126,16 @@ class Catalog(val templates: List<Template>) {
     operator fun get(templateId: String): Template? = byId[templateId]
     fun of(category: Category): List<Template> = templates.filter { it.category == category }
 
-    /** What can be added. The sample stays readable for anyone who used it, but isn't offered next to real models. */
+    /** With the models saved in [records] added. */
+    fun with(records: Records): Catalog {
+        val own = records.models.filter { !it.deleted && it.id !in byId }.mapNotNull { m -> Design.parse(m.design)?.template(m.id) }
+        return if (own.isEmpty()) this else Catalog(templates + own)
+    }
+
+    /** What can be added. A model Claude built already has its thing. The sample stays readable for anyone who used it, but isn't offered next to real models. */
     fun offered(category: Category, samples: Boolean): List<Template> {
-        val showSamples = samples || templates.all { it.sample }
-        return of(category).filter { showSamples || !it.sample }
+        val showSamples = samples || templates.all { it.sample || it.design != null }
+        return of(category).filter { it.design == null && (showSamples || !it.sample) }
     }
 
     companion object {

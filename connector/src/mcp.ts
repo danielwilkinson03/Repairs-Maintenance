@@ -1,6 +1,6 @@
 import { isObject } from "./env";
 import type { Store } from "./store";
-import { callTool, TOOLS } from "./tools";
+import { type Artist, callTool, TOOLS } from "./tools";
 
 // The small part of the Model Context Protocol a stateless tools-only server needs.
 // Written by hand so there are no runtime dependencies; the tests check it with the official client.
@@ -9,7 +9,7 @@ import { callTool, TOOLS } from "./tools";
 export const VERSIONS = ["2025-11-25", "2025-06-18"];
 
 /** Answers one message. Returns null for notifications, which get no answer. */
-export async function handleRpc(message: unknown, now: number, store: Store): Promise<object | null> {
+export async function handleRpc(message: unknown, now: number, store: Store, painter: Artist): Promise<object | null> {
   const fail = (id: unknown, code: number, text: string) => ({ jsonrpc: "2.0", id, error: { code, message: text } });
   if (!isObject(message) || message.jsonrpc !== "2.0" || typeof message.method !== "string") {
     return fail(null, -32600, "Not a valid request");
@@ -35,7 +35,7 @@ export async function handleRpc(message: unknown, now: number, store: Store): Pr
     case "tools/list":
       return ok({ tools: TOOLS });
     case "tools/call": {
-      const result = await callTool(params.name, isObject(params.arguments) ? params.arguments : {}, now, store);
+      const result = await callTool(params.name, isObject(params.arguments) ? params.arguments : {}, now, store, painter);
       return result ? ok(result) : fail(id, -32602, "Unknown tool");
     }
     default:

@@ -18,8 +18,8 @@ Native Android app. Target device: Pixel 9 Pro.
 - `docs/RELEASING.md`: how to publish a new version that installs over the last one. Read before any release. `README.md` is for the people who install the app.
 - `docs/MODELS.md`: rules for 3D models and upkeep content. Read before adding or changing anything in `content/`.
 - `content/`: the models and their upkeep tasks, one folder each. Adding one needs no code change.
-- `samples/`: a sample model for tests, offered in the app only until `content/` has a real one.
-- `core/`: plain Kotlin with no Android: due dates, colors, reminder rules, backup format, content checks.
+- `samples/`: a sample model for tests, offered in the app only until `content/` has a real one, and `designs/`, examples of models Claude builds through the connector.
+- `core/`: plain Kotlin with no Android: due dates, colors, reminder rules, backup format, content checks, and the 3D shapes of models Claude builds (`DesignMesh.kt`, which `connector/src/mesh.ts` mirrors; change both together).
 - `app/`: the Android app. `data/` saves records, `viewer/` draws models, `remind/` notifies, `sync/` keeps the online copy up to date, `ui/` is the screens.
 - `tools/preview/`: draws a model on a computer with the app's 3D engine. `preview.cpp` mirrors `viewer/ModelScene.kt`; change both together. After editing `app/src/main/materials/`, run `tools/preview/setup.sh --update-app`.
 - `tools/models/vehicles/`: scripts that build the car in `content/vehicles/`. Rebuild: `python3 suv.py --out <folder>`; it reuses parts from `sedan.py`, a second car that is not in the app (needs `bpy`, Blender's Python package). Check: `python3 check_tappable.py <folder>`.
