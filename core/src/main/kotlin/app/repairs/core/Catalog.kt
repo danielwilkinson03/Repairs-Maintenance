@@ -32,6 +32,10 @@ data class ModelSpec(
     val covers: List<CoverSpec> = emptyList(),
     val views: List<ViewSpec> = emptyList(),
     val credits: List<Credit>,
+    /** Another model that is offered instead of this one. This one stays readable for anyone who already added it. */
+    val replacedBy: String? = null,
+    /** What [name] used to be. A saved thing still called one of these was never given a name of its own. */
+    val formerNames: List<String> = emptyList(),
 ) {
     /** The camera view made for a part: the one it names, or one with its own id. */
     fun viewFor(partId: String): ViewSpec? {
@@ -132,10 +136,13 @@ class Catalog(val templates: List<Template>) {
         return if (own.isEmpty()) this else Catalog(templates + own)
     }
 
-    /** What can be added. A model Claude built already has its thing. The sample stays readable for anyone who used it, but isn't offered next to real models. */
+    /**
+     * What can be added. Replaced models and the sample stay readable for anyone who used them, but aren't offered next to real models.
+     * A model Claude built already has its thing.
+     */
     fun offered(category: Category, samples: Boolean): List<Template> {
         val showSamples = samples || templates.all { it.sample || it.design != null }
-        return of(category).filter { it.design == null && (showSamples || !it.sample) }
+        return of(category).filter { it.design == null && it.model.replacedBy == null && (showSamples || !it.sample) }
     }
 
     companion object {

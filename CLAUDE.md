@@ -24,6 +24,7 @@ Native Android app. Target device: Pixel 9 Pro.
 - `tools/preview/`: draws a model on a computer with the app's 3D engine. `preview.cpp` mirrors `viewer/ModelScene.kt`; change both together. After editing `app/src/main/materials/`, run `tools/preview/setup.sh --update-app`.
 - `tools/models/vehicles/`: scripts that build the car in `content/vehicles/`. Rebuild: `python3 suv.py --out <folder>`; it reuses parts from `sedan.py`, a second car that is not in the app (needs `bpy`, Blender's Python package). Check: `python3 check_tappable.py <folder>`.
 - `tools/models/appliances/`: scripts that build the 3D models in `content/appliances/`. Read its README before changing a model.
+- `tools/models/people/`: the script that builds the plain mannequins in `content/people/`. They have no skin tone, hair or clothing on purpose (Daniel's choice).
 
 ## Rules
 - Every built-in service interval has a source and the date it was last checked.

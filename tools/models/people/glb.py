@@ -54,10 +54,17 @@ class Glb:
         self.d["materials"].append(m)
         return len(self.d["materials"]) - 1
 
+    def plain(self, name, rgb, roughness):
+        """One flat colour (linear), no textures."""
+        self.d["materials"].append({"name": name, "pbrMetallicRoughness": {"baseColorFactor": [*rgb, 1.0], "metallicFactor": 0.0, "roughnessFactor": roughness}})
+        return len(self.d["materials"]) - 1
+
     def node(self, name, prims):
-        """prims: list of (positions, normals, uvs, material), each array (triangles, 3, components)."""
+        """prims: list of (positions, normals, uvs or None, material), each array (triangles, 3, components)."""
         out = []
         for P, N, UV, mat in prims:
+            has_uv = UV is not None
+            UV = UV if has_uv else np.zeros((len(P), 3, 2))
             area = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) > 1e-13
             row = np.concatenate([P[area], N[area], UV[area]], 2).reshape(-1, 8)
             _, first, inv = np.unique(np.round(row * np.array([1e6] * 3 + [1e3] * 3 + [1e5] * 2)).astype(np.int64),
@@ -65,9 +72,11 @@ class Glb:
             row = row[first].astype("<f4"); idx = inv.ravel()
             n = row[:, 3:6]; row[:, 3:6] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
             wide = len(row) > 65535
-            out.append({"attributes": {"POSITION": self._accessor(row[:, :3].copy(), "VEC3", 5126, 34962, True),
-                                       "NORMAL": self._accessor(row[:, 3:6].copy(), "VEC3", 5126, 34962),
-                                       "TEXCOORD_0": self._accessor(row[:, 6:].copy(), "VEC2", 5126, 34962)},
+            attributes = {"POSITION": self._accessor(row[:, :3].copy(), "VEC3", 5126, 34962, True),
+                          "NORMAL": self._accessor(row[:, 3:6].copy(), "VEC3", 5126, 34962)}
+            if has_uv:
+                attributes["TEXCOORD_0"] = self._accessor(row[:, 6:].copy(), "VEC2", 5126, 34962)
+            out.append({"attributes": attributes,
                         "indices": self._accessor(idx.astype("<u4" if wide else "<u2"), "SCALAR", 5125 if wide else 5123, 34963), "material": mat})
         self.d["meshes"].append({"name": name, "primitives": out})
         self.d["nodes"].append({"name": name, "mesh": len(self.d["meshes"]) - 1})

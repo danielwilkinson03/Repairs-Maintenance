@@ -99,6 +99,11 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    init {
+        // After every change, because old names can also arrive by syncing or from a backup.
+        viewModelScope.launch(Dispatchers.Default) { repo.live.collect { repo.followModelNames(app.catalog) } }
+    }
+
     /** Picks up a new day, a changed notification setting or Claude's changes when the app comes back on screen. */
     fun refresh() {
         phone.value = readPhone()

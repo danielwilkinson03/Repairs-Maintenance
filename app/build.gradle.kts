@@ -18,8 +18,8 @@ android {
         applicationId = "app.repairs"
         minSdk = 34
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.0"
+        versionCode = 7
+        versionName = "1.2"
     }
     signingConfigs {
         if (keystore.isPresent) {

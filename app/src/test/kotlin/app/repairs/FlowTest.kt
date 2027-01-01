@@ -115,7 +115,7 @@ class FlowTest {
         val name = "Someone With A Very Long Made Up Name ".repeat(6).trim()
         wait("Add a person")
         tap("Add a person")
-        compose.onAllNodesWithText("Woman", substring = true).onFirst().performClick()
+        compose.onNodeWithText("Mannequin, woman's shape").performClick()
         compose.onNode(hasSetTextAction()).performTextInput(name)
         tap("Add")
         wait("Gray means nothing is logged yet.")

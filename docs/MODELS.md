@@ -66,6 +66,8 @@ The preview uses the app's own 3D engine, materials and lighting. `--help` lists
 - A part's optional `"view": "<view id>"` is where the camera goes when that part is selected. Without it, a view with the same id as the part is used, and without that the app picks an angle. Give one to small parts, and to parts that can only be seen from a certain side.
 - A part's optional `"onlyIf": "All-wheel drive only"` is for parts that only some versions have. The app lists them last under that heading, with no color, and leaves them out of its counts until something is logged on one of them.
 - Views become buttons, except those with the same id as a part.
+- An optional `"replacedBy": "<model id>"` stops a model being offered when adding something new, in favor of that one. It still opens for anyone who already added it. Both must have the same category, parts, tasks and credits.
+- To rename a released model, list its old names in an optional `"formerNames": ["Old name"]`. Anything saved under an old name, because no name was typed when adding it, then takes the new one. So an old name can't be typed as a name either: pick ones nobody would want.
 - `tracksMileage` turns on the mileage reading. Vehicles only.
 - `credits` lists every outside model, texture or dataset used, including ones baked into another. Licenses must allow reuse in a public repo.
 
