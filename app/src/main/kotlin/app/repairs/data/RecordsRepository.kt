@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import app.repairs.core.Action
 import app.repairs.core.Appointment
 import app.repairs.core.AppointmentStatus
+import app.repairs.core.Catalog
 import app.repairs.core.Merge
 import app.repairs.core.MileageReading
 import app.repairs.core.Records
@@ -41,6 +42,20 @@ class RecordsRepository(
 
     suspend fun renameThing(id: String, name: String) =
         change { r -> r.things.filter { it.id == id }.map { it.copy(name = name.trim(), updatedAt = after(it)) } }
+
+    /**
+     * Things added without a name took their model's. When a model is renamed, they follow, numbered if two would end up
+     * the same. The row gets the smallest later time, so a name someone typed on another phone still wins.
+     */
+    suspend fun followModelNames(catalog: Catalog): Int = change { r ->
+        val taken = r.things.filterNot { it.deleted }.map { it.name }.toMutableSet()
+        r.things.sortedBy { it.updatedAt }.mapNotNull { thing ->
+            val model = catalog[thing.templateId]?.model
+            if (model == null || thing.deleted || thing.name !in model.formerNames) return@mapNotNull null
+            val name = generateSequence(1) { it + 1 }.map { if (it == 1) model.name else "${model.name} $it" }.first(taken::add)
+            thing.copy(name = name, updatedAt = thing.updatedAt + 1)
+        }
+    }
 
     suspend fun deleteThing(id: String) =
         change { r -> r.things.filter { it.id == id }.map { it.copy(deleted = true, updatedAt = after(it)) } }
@@ -113,7 +128,7 @@ class RecordsRepository(
 
     private suspend fun write(edit: (Records) -> List<SavedRecord>): Int = db.withTransaction {
         val rows = edit(everything()).map(::encode)
-        dao.save(rows)
+        if (rows.isNotEmpty()) dao.save(rows)
         rows.size
     }
 
