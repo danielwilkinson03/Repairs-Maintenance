@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import app.repairs.core.Action
 import app.repairs.core.Appointment
 import app.repairs.core.AppointmentStatus
+import app.repairs.core.Catalog
 import app.repairs.core.Merge
 import app.repairs.core.MileageReading
 import app.repairs.core.Records
@@ -41,6 +42,15 @@ class RecordsRepository(
 
     suspend fun renameThing(id: String, name: String) =
         change { r -> r.things.filter { it.id == id }.map { it.copy(name = name.trim(), updatedAt = after(it)) } }
+
+    /** Things added without a name took their model's. When a model is renamed, they follow. */
+    suspend fun followModelNames(catalog: Catalog): Int = change { r ->
+        r.things.mapNotNull { thing ->
+            val model = catalog[thing.templateId]?.model
+            if (model == null || thing.deleted || thing.name !in model.formerNames) null
+            else thing.copy(name = model.name, updatedAt = after(thing))
+        }
+    }
 
     suspend fun deleteThing(id: String) =
         change { r -> r.things.filter { it.id == id }.map { it.copy(deleted = true, updatedAt = after(it)) } }

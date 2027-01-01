@@ -23,6 +23,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 from scipy import sparse
+from scipy.spatial import cKDTree
 
 from glb import Glb
 
@@ -33,10 +34,12 @@ GREY = (0.60, 0.62, 0.63)      # linear, a light neutral grey
 RETRIEVED = "2027-01-01"
 # Two shapes. The second id of each is an older one that saved records may point to, so it stays but isn't offered.
 MODELS = {
-    "adult_woman_1": {"name": "Mannequin, woman's shape", "sex": "female", "height": 1.68},
-    "adult_man_1": {"name": "Mannequin, man's shape", "sex": "male", "height": 1.78},
-    "adult_woman_2": {"same_as": "adult_woman_1"},
-    "adult_man_2": {"same_as": "adult_man_1"},
+    "adult_woman_1": {"name": "Mannequin, woman's shape", "sex": "female", "height": 1.68,
+                      "was": "Woman, dark hair in a bun"},
+    "adult_man_1": {"name": "Mannequin, man's shape", "sex": "male", "height": 1.78,
+                    "was": "Man, short brown hair"},
+    "adult_woman_2": {"same_as": "adult_woman_1", "was": "Woman, brown bob"},
+    "adult_man_2": {"same_as": "adult_man_1", "was": "Man, short black hair"},
 }
 PARTS = [("checkup", "General checkup", "Health visits"), ("teeth", "Teeth", "Health visits"),
          ("eyes", "Eyes", "Health visits"), ("hair", "Hair", "Grooming")]
@@ -80,26 +83,28 @@ def turn(axis, degrees):
     return np.eye(3) + math.sin(t) * k + (1 - math.cos(t)) * k @ k
 
 
+def follows(rig, weights, top, count):
+    """How far each vertex moves with a bone and everything below it, 0 to 1."""
+    def under(name):
+        while name and name != top:
+            name = rig["bones"][name]["parent"]
+        return bool(name)
+    amount = np.zeros(count)
+    for bone, pairs in weights.items():
+        if under(bone):
+            for i, w in pairs:
+                amount[i] += w
+    return amount
+
+
 def arms_down(v, rig, weights):
     """Lowers the arms from the source's spread pose to hang beside the body."""
-    joint = {k: v[i].mean(0) for k, i in rig["joints"].items()}
     bones = rig["bones"]
-
-    def under(name, top):
-        while name:
-            if name == top:
-                return True
-            name = bones[name]["parent"]
-        return False
 
     for side, s in (("L", 1), ("R", -1)):
         for top, axis, degrees in ((f"upperarm01.{side}", (0, 0, 1), -s * ARM[0]), (f"lowerarm01.{side}", (1, 0, 0), -ARM[1]),
                                    (f"lowerarm01.{side}", (0, 0, 1), s * ARM[2])):
-            amount = np.zeros(len(v))
-            for bone, pairs in weights.items():
-                if under(bone, top):
-                    for i, w in pairs:
-                        amount[i] += w
+            amount = follows(rig, weights, top, len(v))
             at = v[rig["joints"][bones[top]["head"]]].mean(0)
             # turn by a share of the angle, not a share of the distance, so the shoulder keeps its volume
             for share in np.unique(np.round(amount, 3)):
@@ -176,6 +181,13 @@ def normals(v, t):
     return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-20)
 
 
+def nearby(points, values, at):
+    """Values known at some points, blended to others close by."""
+    far, near = cKDTree(points).query(at, k=4)
+    weight = 1 / (far + 1e-4)
+    return (values[near] * weight).sum(1) / weight.sum(1)
+
+
 # ---------------------------------------------------------------- cutting along a smooth line
 def cut(tri, f):
     """Split triangles along f = 0. tri: dict of (n,3,k) arrays, f: (n,3). Returns (inside, outside)."""
@@ -244,12 +256,21 @@ def build(model_id, spec, source, out, draft):
         p = melted(p, t, .5 * face)
     for _ in range(int(TRUNK * fine ** 2)):
         p = melted(p, t, .5 * trunk)
-    p[:, 1] -= p[:, 1].min()
+    lowest = p[:, 1].min()
+    p[:, 1] -= lowest
+
+    # which skin is arm, taken from the source's nearest points: the arms hang close to the trunk, so position can't tell
+    arm = sum(follows(rig, weights, f"upperarm01.{s}", len(v)) for s in "LR")
+    arm = nearby(v[body] - [0, lowest, 0], arm[body], p)
+    for _ in range(int(200 * fine ** 2)):      # a clean edge
+        arm = melted(arm[:, None], t, np.full(len(p), .5))[:, 0]
+    dense = p
 
     light = modified(to_mesh(p, t.tolist()), kind="DECIMATE", ratio=min(1, TRIANGLES / len(t)))
     p, t = triangles(light)
     n = normals(p, t)
-    rest = {"P": p[t], "N": n[t]}
+    arm = nearby(dense, arm, p)
+    rest = {"P": p[t], "N": n[t], "arm": arm[t][..., None]}
 
     # regions: positive inside. Each is a smooth field, so its edge is a clean line.
     P = lambda tri: tri["P"]
@@ -276,13 +297,13 @@ def build(model_id, spec, source, out, draft):
 
     # the trunk: below the neckline, above the hips, inside the shoulder lines
     shoulder = joint["upperarm01.L____head"]; hip = joint["upperleg01.L____head"]
-    def trunk_field(q):
-        x = np.abs(q[..., 0])
-        side = shoulder[0] + .012 + .0 * x - x
+    def trunk_field(tri):
+        q = tri["P"]
+        side = np.minimum(shoulder[0] + .012 - np.abs(q[..., 0]), .08 * (.5 - tri["arm"][..., 0]))
         high = neck[1] + .012 - q[..., 1]
         low = q[..., 1] - (hip[1] + .035)
         return np.minimum(np.minimum(side, high), low)
-    top_part, rest = cut(rest, trunk_field(P(rest)))
+    top_part, rest = cut(rest, trunk_field(rest))
 
     glb = Glb()
     paint = glb.plain("mannequin", GREY, .62)
@@ -315,6 +336,7 @@ def main():
         model = {"id": model_id, "name": MODELS[like or model_id]["name"], "tracksMileage": False}
         if like:
             model["replacedBy"] = like
+        model["formerNames"] = [spec["was"]]
         model |= {
             "parts": [{"id": i, "name": n, "group": g} for i, n, g in PARTS],
             "views": [dict(zip(("id", "name", "target", "distance", "yaw", "pitch"), x)) for x in views],

@@ -3,6 +3,9 @@
   "name": "Mannequin, woman's shape",
   "tracksMileage": false,
   "replacedBy": "adult_woman_1",
+  "formerNames": [
+    "Woman, brown bob"
+  ],
   "parts": [
     {
       "id": "checkup",

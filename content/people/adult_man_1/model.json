@@ -2,6 +2,9 @@
   "id": "adult_man_1",
   "name": "Mannequin, man's shape",
   "tracksMileage": false,
+  "formerNames": [
+    "Man, short brown hair"
+  ],
   "parts": [
     {
       "id": "checkup",

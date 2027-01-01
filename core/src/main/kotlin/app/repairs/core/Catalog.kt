@@ -34,6 +34,8 @@ data class ModelSpec(
     val credits: List<Credit>,
     /** Another model that is offered instead of this one. This one stays readable for anyone who already added it. */
     val replacedBy: String? = null,
+    /** What [name] used to be. A saved thing still called one of these was never given a name of its own. */
+    val formerNames: List<String> = emptyList(),
 ) {
     /** The camera view made for a part: the one it names, or one with its own id. */
     fun viewFor(partId: String): ViewSpec? {

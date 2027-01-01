@@ -3,6 +3,9 @@
   "name": "Mannequin, man's shape",
   "tracksMileage": false,
   "replacedBy": "adult_man_1",
+  "formerNames": [
+    "Man, short black hair"
+  ],
   "parts": [
     {
       "id": "checkup",

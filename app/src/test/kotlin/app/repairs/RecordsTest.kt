@@ -67,6 +67,19 @@ class RecordsTest {
         assertEquals(1001L, repo.everything().things.single().updatedAt)
     }
 
+    @Test fun `people added without a name follow the model's new name, and keep their dates`() = runBlocking {
+        val catalog = App.loadCatalog(context.assets)
+        val old = repo.addThing("adult_woman_2", "Woman, brown bob")
+        val named = repo.addThing("adult_woman_2", "Sam")
+        repo.log(old.id, listOf("haircut"), Action.VISIT, day, null, "")
+        assertEquals(1, repo.followModelNames(catalog))
+        assertEquals(0, repo.followModelNames(catalog))
+        val after = repo.everything()
+        assertEquals(mapOf(old.id to "Mannequin, woman's shape", named.id to "Sam"), after.things.associate { it.id to it.name })
+        assertEquals(setOf("adult_woman_2"), after.things.map { it.templateId }.toSet())
+        assertEquals(old.id, after.entries.single().thingId)
+    }
+
     @Test fun `logging closes the visit, booking replaces the old one`() = runBlocking {
         val bike = repo.addThing("sample_bicycle", "A")
         repo.book(bike.id, "a", day, null)

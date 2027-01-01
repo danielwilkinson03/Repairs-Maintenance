@@ -2,6 +2,9 @@
   "id": "adult_woman_1",
   "name": "Mannequin, woman's shape",
   "tracksMileage": false,
+  "formerNames": [
+    "Woman, dark hair in a bun"
+  ],
   "parts": [
     {
       "id": "checkup",
