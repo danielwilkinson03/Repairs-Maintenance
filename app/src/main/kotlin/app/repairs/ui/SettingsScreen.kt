@@ -274,7 +274,8 @@ fun CreditsScreen(catalog: Catalog, back: () -> Unit, open: (Place) -> Unit) = P
             Option("License texts", "The full licenses of the software inside this app.") { open(Place.Licenses) }
         }
     }
-    items(catalog.templates, key = { it.id }) { t ->
+    // A replaced model shares everything with the one that took its place.
+    items(catalog.templates.filter { it.model.replacedBy == null }, key = { it.id }) { t ->
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionTitle(t.model.name, Modifier.padding(top = 8.dp))
             Panel { CreditList(t.model.credits) }

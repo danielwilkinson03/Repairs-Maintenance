@@ -336,6 +336,23 @@ class ContentTest {
         assertEquals(emptyList<String>(), stray)
     }
 
+    @Test fun `a replaced model still opens with the same upkeep, but only the new one is offered`() {
+        val catalog = Catalog(ContentRules.folders(File(root, "content")).map { (c, dir) -> ContentRules.load(c, dir) })
+        val replaced = catalog.templates.filter { it.model.replacedBy != null }
+        assertEquals(setOf("adult_woman_2", "adult_man_2"), replaced.map { it.id }.toSet())
+        for (old in replaced) {
+            val new = checkNotNull(catalog[old.model.replacedBy!!])
+            assertNull(new.model.replacedBy)
+            assertEquals(new.category, old.category)
+            assertEquals(new.model.parts, old.model.parts)
+            assertEquals(new.model.credits, old.model.credits)
+            assertEquals(new.tasks, old.tasks)
+        }
+        for (samples in listOf(true, false)) {
+            assertEquals(setOf("adult_woman_1", "adult_man_1"), catalog.offered(Category.PEOPLE, samples).map { it.id }.toSet())
+        }
+    }
+
     @Test fun `the checker catches mistakes`() {
         val dir = File(root, "samples/vehicles/sample_bicycle")
         val tmp = File(kotlin.io.path.createTempDirectory().toFile(), "sample_bicycle").apply { mkdirs() }
