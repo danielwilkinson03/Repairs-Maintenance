@@ -92,7 +92,7 @@ class AppViewModel(private val app: App) : ViewModel(), Actions {
     val messages = said.receiveAsFlow()
 
     val state: StateFlow<AppState?> = combine(repo.live, phone, app.online.state) { records, phone, sync ->
-        val catalog = app.catalog
+        val catalog = app.catalog.with(records)
         AppState(
             catalog, records, StatusEngine.evaluateAll(catalog, records, phone.today),
             phone.today, phone.remindersOn, phone.lastBackup, sync,

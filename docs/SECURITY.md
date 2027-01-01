@@ -28,6 +28,7 @@ Daniel's condition is that the data stays private and secure. All of these must 
 - Daniel can turn syncing off and delete the whole online copy from the app.
 - A bad or malicious update from Claude can be undone: changes are kept as history, and tools cannot delete records.
 - Text stored in records is treated as data, never as instructions.
+- Photos are never uploaded. When Claude builds a model from one, only the resulting shapes, names and tasks are saved.
 
 How the connector meets these is in `CONNECTOR.md`. The sign-in is tested in `connector/test/signin.test.mjs`, and the app's side, including turning off and erasing, in `SyncTest.kt`.
 The phone keeps its sign-in in the app's private storage, and leaves it out of backups and phone transfers.

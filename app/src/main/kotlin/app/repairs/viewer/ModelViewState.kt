@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntSize
 import app.repairs.core.Bounds
+import app.repairs.core.Design
 import app.repairs.core.ModelSpec
 import app.repairs.core.Orbit
 import app.repairs.core.ViewSpec
@@ -27,7 +28,7 @@ sealed interface Tapped {
 
 /** What the model on screen should look like. Screens change this; a [ModelSurface] draws it. */
 @Stable
-class ModelViewState(val folder: String, val spec: ModelSpec) {
+class ModelViewState(val folder: String, val spec: ModelSpec, val design: Design? = null) {
     var paints by mutableStateOf<Map<String, Paint>>(emptyMap())
     /** Covers opened or faded so the parts behind them show. */
     var away by mutableStateOf<Set<String>>(emptySet())

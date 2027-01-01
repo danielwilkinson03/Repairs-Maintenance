@@ -1,6 +1,7 @@
 # Model and upkeep content rules
 
-How to add something the app can show: a car, a house, an appliance, a person.
+How to add something the app can show to everyone: a car, a house, an appliance, a person.
+A model of someone's own item, built by Claude in a chat, is never added here. It is saved with that person's records (docs/CONNECTOR.md, "Models built by Claude").
 Adding content never needs a change to app code or to another category's files.
 
 ## Where files go
@@ -98,3 +99,6 @@ The preview uses the app's own 3D engine, materials and lighting. `--help` lists
 - `warnDays` is optional: how early to warn. The app picks a sensible default from the interval.
 - `batch` is optional: tasks that share it can be logged or booked together, such as four tires.
 - People: routine dates only. No symptoms, diagnosis or treatment advice.
+
+## samples/designs
+Made-up examples of models built through the connector, for tests. `measures.json` holds what both the phone's and the connector's code must produce. `portable_generator.json` was modelled by eye from a picture of Poly Haven's [Portable Generator](https://polyhaven.com/a/portable_generator) (CC0) and contains none of its files.

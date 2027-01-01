@@ -40,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -80,14 +81,14 @@ private const val COAT_BEHIND = 0.22f
 @Composable
 fun ThingScreen(state: AppState, thing: Thing, template: Template, startPart: String?, actions: Actions, back: () -> Unit) {
     val statuses = state.of(thing.id)
-    val byPart = remember(statuses) { template.model.parts.associateWith { p -> statuses.filter { it.task.part == p.id } } }
+    val byPart = remember(statuses, template) { template.model.parts.associateWith { p -> statuses.filter { it.task.part == p.id } } }
     val summaries = remember(byPart) { byPart.map { (p, s) -> p.id to Summary.of(s) }.toMap() }
 
     var selected by rememberSaveable { mutableStateOf(startPart?.takeIf { template.part(it) != null }) }
     var inside by rememberSaveable { mutableStateOf(false) }
     var openCovers by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var colors by rememberSaveable { mutableStateOf(true) }
-    val model = remember(template.id) { ModelViewState(template.folder, template.model) }
+    val model = remember(template) { ModelViewState(template.folder, template.model, template.design) }
     val scope = rememberCoroutineScope()
 
     model.away = buildSet {
@@ -123,13 +124,16 @@ fun ThingScreen(state: AppState, thing: Thing, template: Template, startPart: St
 
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().weight(0.47f).background(stage())) {
-            modelSurface.Draw(model, { tapped ->
-                when (tapped) {
-                    is Tapped.Part -> selected = tapped.id
-                    is Tapped.Cover -> openCovers = if (tapped.id in openCovers) openCovers - tapped.id else openCovers + tapped.id
-                    Tapped.Nothing -> selected = null
-                }
-            }, Modifier.fillMaxSize())
+            // Claude can change a model while it is on screen. The new one starts on a fresh surface.
+            key(model) {
+                modelSurface.Draw(model, { tapped ->
+                    when (tapped) {
+                        is Tapped.Part -> selected = tapped.id
+                        is Tapped.Cover -> openCovers = if (tapped.id in openCovers) openCovers - tapped.id else openCovers + tapped.id
+                        Tapped.Nothing -> selected = null
+                    }
+                }, Modifier.fillMaxSize())
+            }
             if (model.failed) {
                 Text("This model couldn't be shown. The list below still works.", Modifier.align(Alignment.Center).padding(32.dp))
             } else if (!ready) {

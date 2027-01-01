@@ -21,6 +21,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import app.repairs.core.DesignMesh
 import java.io.IOException
 import java.nio.ByteBuffer
 import kotlinx.coroutines.CancellationException
@@ -45,7 +46,7 @@ fun FilamentSurface(state: ModelViewState, onTap: (Tapped) -> Unit, modifier: Mo
         val s = scene ?: return@LaunchedEffect
         try {
             val model = withContext(Dispatchers.IO) {
-                val bytes = context.assets.open("content/${state.folder}/model.glb").use { it.readBytes() }
+                val bytes = state.design?.let(DesignMesh::glb) ?: context.assets.open("content/${state.folder}/model.glb").use { it.readBytes() }
                 ByteBuffer.allocateDirect(bytes.size).apply { put(bytes); flip() }
             }
             s.load(model)
@@ -53,7 +54,8 @@ fun FilamentSurface(state: ModelViewState, onTap: (Tapped) -> Unit, modifier: Mo
             throw e
         } catch (e: IOException) {
             state.failed = true
-        } catch (e: IllegalStateException) {
+        } catch (e: RuntimeException) {
+            // A model that can't be drawn must not take its records down with it.
             state.failed = true
         }
     }

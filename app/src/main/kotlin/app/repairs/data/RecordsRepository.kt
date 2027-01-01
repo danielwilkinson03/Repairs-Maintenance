@@ -7,6 +7,7 @@ import app.repairs.core.AppointmentStatus
 import app.repairs.core.Catalog
 import app.repairs.core.Merge
 import app.repairs.core.MileageReading
+import app.repairs.core.OwnModel
 import app.repairs.core.Records
 import app.repairs.core.ReminderMark
 import app.repairs.core.ReminderStage
@@ -58,7 +59,14 @@ class RecordsRepository(
     }
 
     suspend fun deleteThing(id: String) =
-        change { r -> r.things.filter { it.id == id }.map { it.copy(deleted = true, updatedAt = after(it)) } }
+        change { r ->
+            val gone = r.things.filter { it.id == id }
+            val others = r.things.filter { it.id != id && !it.deleted }.map { it.templateId }
+            gone.map { it.copy(deleted = true, updatedAt = after(it)) } +
+                // A model Claude built for it goes too, and its text, which would otherwise be sent with every sync.
+                r.models.filter { m -> gone.any { it.templateId == m.id } && m.id !in others && !m.deleted }
+                    .map { it.copy(design = "", deleted = true, updatedAt = after(it)) }
+        }
 
     /**
      * Records finished work on one or more tasks, and closes the visit it was booked as. Work is sometimes done a
@@ -143,6 +151,7 @@ class RecordsRepository(
         const val SETTING = "setting"
         const val APPOINTMENT = "appointment"
         const val MILEAGE = "mileage"
+        const val MODEL = "model"
 
         fun newId() = UUID.randomUUID().toString()
 
@@ -153,6 +162,7 @@ class RecordsRepository(
                 is TaskSetting -> SETTING to json.encodeToString(TaskSetting.serializer(), r)
                 is Appointment -> APPOINTMENT to json.encodeToString(Appointment.serializer(), r)
                 is MileageReading -> MILEAGE to json.encodeToString(MileageReading.serializer(), r)
+                is OwnModel -> MODEL to json.encodeToString(OwnModel.serializer(), r)
             }
             return RecordRow(kind, r.key, body, r.updatedAt, r.deleted)
         }
@@ -166,6 +176,7 @@ class RecordsRepository(
                 read(SETTING, TaskSetting.serializer()),
                 read(APPOINTMENT, Appointment.serializer()),
                 read(MILEAGE, MileageReading.serializer()),
+                read(MODEL, OwnModel.serializer()),
             )
         }
     }

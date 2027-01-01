@@ -14,5 +14,8 @@
   },
   // GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET are secrets set in Cloudflare. Without them nobody can sign in.
   "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "eb08a301d19746e4bdd3395ce1cfe801" }],
-  "d1_databases": [{ "binding": "DB", "database_name": "upkeep", "database_id": "42bb2044-ff14-4ba9-ac1c-e0eeffd522eb" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "upkeep", "database_id": "42bb2044-ff14-4ba9-ac1c-e0eeffd522eb" }],
+  // Draws pictures of models for Claude. Included in the free plan.
+  "durable_objects": { "bindings": [{ "name": "PAINTER", "class_name": "Painter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Painter"] }]
 }

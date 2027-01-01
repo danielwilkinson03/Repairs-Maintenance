@@ -1,6 +1,6 @@
 # Claude connector
 
-Lets Claude and Claude Duet read what is due, record appointments and log finished work. Code is in `connector/`.
+Lets Claude and Claude Duet read what is due, record appointments, log finished work, and build 3D models of things you describe or photograph. Code is in `connector/`.
 
 ## Where it stands
 - **Private version (`upkeep`):** online since 2026-12-30, and it goes online again by itself after each merge to `main`. In the phone app, each person enters their own connector's address. Version 0.4 had Daniel's address built in, so it must never be published.
@@ -10,8 +10,15 @@ Lets Claude and Claude Duet read what is due, record appointments and log finish
 - The phone keeps its own records and stays in charge. It sends changes to `/mcp/phone` and gets back what Claude added. The newest version of each row wins, as in `core/.../Merge.kt`.
 - With each sync the phone also sends the names, schedules and due dates it worked out, so the rules for what is due live only in `core/`. A change by Claude is marked pending until the phone has taken it into account, and the old due date isn't shown meanwhile. So after merging a reply that changed something, the app must sync once more.
 - The app syncs a few seconds after a change, when it is opened, and about every hour (`app/.../sync/`). To run the app's code against the real Worker on a computer: `node test/with-phone-app.mjs` in `connector/`.
-- Claude uses `/mcp`. Its tools can read, add and cancel. None can delete.
+- Claude uses `/mcp`. Its tools can read, add, cancel and change models it built. None can delete saved records.
 - Every replaced version of a row stays in the `history` table.
+
+## Models built by Claude
+- In a chat, someone describes an item or attaches a photo. Claude sends a list of simple solids (`src/design.ts`), not a 3D file. **The photo never reaches the connector**, which has no way to take one.
+- `src/draw.ts` draws the solids so Claude can compare them with the photo and fix them. Drawing takes longer than the 10 ms a free Worker gets, so it runs in a Durable Object, which gets 30 seconds on the free plan ([limits](https://developers.cloudflare.com/durable-objects/platform/limits/), checked 2027-01-01). It stores nothing.
+- The list is saved as a `models` row next to a new thing, and syncs and erases like any other row. The phone turns it into a 3D model (`core/.../DesignMesh.kt`). `src/mesh.ts` does the same sums for the picture: change both together.
+- A change can't drop a task that has logged work or a visit. An interval needs a source page or the user's own word. People are left out.
+- To try one on a computer, run `node test/try-model.mjs <build_model arguments.json> <picture.png>` in `connector/`.
 
 ## Sign-in
 - Only one GitHub account gets in: the number in `OWNER_GITHUB_ID` (`wrangler.jsonc`). GitHub is asked who is signing in and gives no access to repositories.

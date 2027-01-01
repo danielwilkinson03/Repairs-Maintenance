@@ -15,6 +15,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import app.repairs.core.Bounds
+import app.repairs.core.DesignMesh
 import app.repairs.core.Orbit
 import app.repairs.core.Vec3
 import app.repairs.viewer.ModelSurface
@@ -64,7 +65,7 @@ class PreviewSurface : ModelSurface {
 
     private fun run(w: Int, h: Int, orbit: Orbit?): ImageBitmap {
         val dir = kotlin.io.path.createTempDirectory().toFile()
-        val glb = listOf("content", "samples").map { File(root, "$it/${state.folder}/model.glb") }.first { it.exists() }
+        val glb = state.design?.let { d -> File(dir, "model.glb").apply { writeBytes(DesignMesh.glb(d)) } } ?: listOf("content", "samples").map { File(root, "$it/${state.folder}/model.glb") }.first { it.exists() }
         val hinged = String(glb.readBytes(), Charsets.ISO_8859_1).let { text -> state.spec.covers.map { it.id }.filter { "open_$it" in text } }
         val lines = buildList {
             add("glb $glb")

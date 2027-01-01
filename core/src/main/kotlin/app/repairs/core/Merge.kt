@@ -20,6 +20,7 @@ object Merge {
         pick(mine.settings, incoming.settings),
         pick(mine.appointments, incoming.appointments),
         pick(mine.mileage, incoming.mileage),
+        pick(mine.models, incoming.models),
     )
 
     /**
@@ -34,6 +35,7 @@ object Merge {
             revive(mine.settings, old.settings) { it.copy(updatedAt = now) },
             revive(mine.appointments, old.appointments) { it.copy(updatedAt = now) },
             revive(mine.mileage, old.mileage) { it.copy(updatedAt = now) },
+            revive(mine.models, old.models) { it.copy(updatedAt = now) },
         )
     }
 
