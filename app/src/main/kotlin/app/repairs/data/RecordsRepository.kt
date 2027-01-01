@@ -48,9 +48,9 @@ class RecordsRepository(
             val gone = r.things.filter { it.id == id }
             val others = r.things.filter { it.id != id && !it.deleted }.map { it.templateId }
             gone.map { it.copy(deleted = true, updatedAt = after(it)) } +
-                // A model Claude built for it goes too.
+                // A model Claude built for it goes too, and its text, which would otherwise be sent with every sync.
                 r.models.filter { m -> gone.any { it.templateId == m.id } && m.id !in others && !m.deleted }
-                    .map { it.copy(deleted = true, updatedAt = after(it)) }
+                    .map { it.copy(design = "", deleted = true, updatedAt = after(it)) }
         }
 
     /**

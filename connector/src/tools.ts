@@ -79,7 +79,9 @@ export const TOOLS = [
 /** Whoever draws: the Painter in draw.ts, which runs elsewhere. */
 export interface Artist { draw(design: Design, close?: string): Promise<Drawing | Problem> }
 
-const MAX_MODELS = 20; // Keeps one sync well inside the phone's upload limit.
+// Keep one sync well inside the phone's upload limit.
+const MAX_MODELS = 20;
+const MAX_MODELS_CHARS = 600_000;
 
 const content = (data: object) => ({ content: [{ type: "text", text: JSON.stringify(data) }] });
 
@@ -97,7 +99,12 @@ class View {
     this.things = new Map((records.things as Thing[]).filter((t) => !t.deleted).map((t) => [t.id, t]));
   }
 
-  get items() { return this.snapshot.items.filter((i) => this.things.has(i.thingId)); }
+  get items() {
+    // The phone hasn't seen these models yet, so its list may still hold tasks they no longer have.
+    const tasks = new Map(this.models.filter(({ model }) => this.pending.has(model.id)).map(({ model, thing }) =>
+      [thing.id, new Set((JSON.parse(model.design) as Design).parts.flatMap((p) => p.tasks.map((t) => t.id)))]));
+    return this.snapshot.items.filter((i) => this.things.has(i.thingId) && (tasks.get(i.thingId)?.has(i.taskId) ?? true));
+  }
 
   item(id: unknown): Item {
     const found = this.items.find((i) => `${i.thingId}/${i.taskId}` === id);
@@ -124,8 +131,8 @@ class View {
     const last = history.find((e) => e.action === item.action || e.action === "replace");
     const visits = this.booked(item).sort((a, b) => a.date.localeCompare(b.date));
     const visit = visits.find((a) => a.date >= this.today) ?? visits.at(-1);
-    // The work that restarts the countdown is newer than the phone's due date, which is therefore wrong.
-    const stale = last !== undefined && this.pending.has(last.id);
+    // The work that restarts the countdown, or its interval, is newer than the phone's due date, which is therefore wrong.
+    const stale = (last !== undefined && this.pending.has(last.id)) || this.pending.has(`${item.thingId}/${item.taskId}`);
     const status = stale ? "Updated; the phone works out the next due date when it syncs" : this.status(item);
     return {
       id: `${item.thingId}/${item.taskId}`,
@@ -183,12 +190,21 @@ class View {
     return new Set([...entries, ...appointments].filter((r) => !r.deleted && r.thingId === thingId).map((r) => String(r.taskId)));
   }
 
-  /** The intervals the user gave Claude, saved as if set in the app. */
+  /** Intervals saved as if set in the app, without those that already are. */
   choices(thingId: string, chosen: Choice[]): Change[] {
-    return chosen.map(({ taskId, every, miles }) => {
-      const old = this.records.settings.find((s) => s.thingId === thingId && s.taskId === taskId);
-      return ["settings", { warnDays: null, remind: true, ...old, thingId, taskId, custom: true, every, miles, updatedAt: this.stamp(`${thingId}/${taskId}`), deleted: false }];
+    return chosen.flatMap((c): Change[] => {
+      const old = this.records.settings.find((s) => s.thingId === thingId && s.taskId === c.taskId);
+      const key = (r: Record<string, unknown>) => { const e = r.every as Choice["every"]; return JSON.stringify([r.custom, e?.count, e?.unit, r.miles ?? null]); };
+      if (old && !old.deleted && key(old) === key({ ...c })) return [];
+      return [["settings", { warnDays: null, remind: true, ...old, ...c, thingId, updatedAt: this.stamp(`${thingId}/${c.taskId}`), deleted: false }]];
     });
+  }
+
+  /** Refuses a design that would make the phone's uploads too large. */
+  room(design: string, replaces?: string) {
+    const others = this.models.filter(({ model }) => model.id !== replaces);
+    const size = others.reduce((n, { model }) => n + model.design.length, design.length);
+    if (others.length >= MAX_MODELS || size > MAX_MODELS_CHARS) throw new Refused(`There is no room for more models: the limit is ${MAX_MODELS}, or fewer if they are very detailed. The user can delete one in the app.`);
   }
 
   /** When a change to a row is made now, even if the row's last change is dated later. */
@@ -201,7 +217,7 @@ class View {
 }
 
 type Args = Record<string, unknown>;
-type Result = { answer: object; changes?: Change[]; png?: string };
+type Result = { answer: object; changes?: Change[]; based?: Model; png?: string };
 
 const TOOL_CODE: Record<string, (view: View, args: Args, painter: Artist) => Result | Promise<Result>> = {
   list_upkeep_items(view, { due_soon_only }) {
@@ -277,10 +293,14 @@ const TOOL_CODE: Record<string, (view: View, args: Args, painter: Artist) => Res
     const hash = await hashed(text);
     const id = `own_${hash.replaceAll("-", "")}`;
     const same = view.models.find((m) => m.model.id === id);
-    if (!same && view.models.length >= MAX_MODELS) throw new Refused(`There are already ${MAX_MODELS} models, which is the limit. The user can delete one in the app.`);
-    const { picture, png } = await look(painter, design);
+    if (!same) view.room(text);
+    // It may have been changed since it was built. What is saved is what to show.
+    const { picture, png } = await look(painter, same ? JSON.parse(same.model.design) : design);
     const answer = { saved: true, model_id: id, ...picture, next: WHEN };
-    if (same) return { answer: { ...answer, note: "This model was already there." }, png };
+    if (same) {
+      const note = same.model.design === text ? "This model was already there." : "This model was already there and has been changed since. The picture shows it as it is now. Use change_model.";
+      return { answer: { ...answer, note }, png, changes: view.choices(same.thing.id, chosen) };
+    }
     const thing: Thing = { id: hash, templateId: id, name: design.name, updatedAt: view.stamp(hash), deleted: false };
     const model: Model = { id, design: text, updatedAt: view.stamp(id), deleted: false };
     return { answer, png, changes: [["models", model], ["things", thing], ...view.choices(hash, chosen)] };
@@ -292,9 +312,11 @@ const TOOL_CODE: Record<string, (view: View, args: Args, painter: Artist) => Res
     const kept = new Set(design.parts.flatMap((p) => p.tasks.map((t) => t.id)));
     const lost = [...view.used(thing.id)].filter((t) => !kept.has(t));
     if (lost.length > 0) throw new Refused(`These tasks have saved records, so they must stay, with the same ids: ${lost.join(", ")}. They can move to another part.`);
+    const text = JSON.stringify(design);
+    view.room(text, model.id);
     const { picture, png } = await look(painter, design);
-    const changes: Change[] = [["models", { ...model, design: JSON.stringify(design), updatedAt: view.stamp(model.id) }], ...view.choices(thing.id, chosen)];
-    return { answer: { saved: true, model_id, ...picture, next: WHEN }, png, changes };
+    const changes: Change[] = [["models", { ...model, design: text, updatedAt: view.stamp(model.id) }], ...view.choices(thing.id, chosen)];
+    return { answer: { saved: true, model_id, ...picture, next: WHEN }, png, changes, based: model };
   },
 
   async view_model(view, { model_id, part_id }, painter) {
@@ -344,12 +366,16 @@ async function look(painter: Artist, design: Design, close?: string): Promise<{ 
 export async function callTool(name: unknown, args: Args, now: number, store: Store, painter: Artist): Promise<object | null> {
   if (typeof name !== "string" || !Object.hasOwn(TOOL_CODE, name)) return null;
   try {
-    const { records, pending, snapshot } = await store.load();
-    if (!snapshot) throw new Refused("Nothing has been synced from the phone yet. Ask the user to turn on syncing in the app's settings.");
-    const { answer, changes, png } = await TOOL_CODE[name](new View(records, pending, snapshot, now), args, painter);
-    if (changes) await store.saveFromClaude(changes);
-    const { content: words } = content(answer);
-    return { content: png ? [...words, { type: "image", data: png, mimeType: "image/png" }] : words };
+    for (let tries = 0; tries < 4; tries++) {
+      const { records, pending, snapshot } = await store.load();
+      if (!snapshot) throw new Refused("Nothing has been synced from the phone yet. Ask the user to turn on syncing in the app's settings.");
+      const { answer, changes, based, png } = await TOOL_CODE[name](new View(records, pending, snapshot, now), args, painter);
+      // Another change to the same model got in first, so work this one out again on top of it.
+      if (changes?.length && !(await store.saveFromClaude(changes, based))) continue;
+      const { content: words } = content(answer);
+      return { content: png ? [...words, { type: "image", data: png, mimeType: "image/png" }] : words };
+    }
+    throw new Refused("Other changes to this model were being saved at the same time. Nothing was saved. Try again.");
   } catch (error) {
     if (error instanceof Refused) return { ...content({ error: error.message }), isError: true };
     throw error;

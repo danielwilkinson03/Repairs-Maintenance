@@ -11,6 +11,7 @@ const load = async (code) => {
 const { pieces, bounds, filled } = await load('export { pieces, bounds } from "./mesh"; export { filled } from "./design";');
 const samples = new URL("../../samples/designs/", import.meta.url);
 const read = (name) => JSON.parse(readFileSync(new URL(name, samples), "utf8"));
+const shape = (over) => pieces(filled({ body: [{ color: "#000000", ...over }], parts: [], covers: [] }));
 const round = (v) => v.map((n) => Math.round(n * 1000) / 1000 + 0);
 
 for (const [name, expected] of Object.entries(read("measures.json"))) {
@@ -36,4 +37,18 @@ test("every solid is closed, so its outside is never see-through", () => {
       assert.deepEqual(loose, [], `${name} ${piece.id} ${shape.kind}`);
     }
   }
+});
+
+test("a wide bevel never makes a narrow plate larger", () => {
+  const { low, high } = bounds(shape({ kind: "plate", points: [[0, 0], [2, 0], [2, 20], [0, 20]], depth: 20, round: 5 }));
+  assert.deepEqual([low, high], [[0, 0, -10], [2, 20, 10]]);
+});
+
+test("a loop of hose that bends every way keeps its thickness at the join", () => {
+  const points = [[0, 0, 0], [20, 5, 3], [25, 20, 15], [10, 30, 25], [-8, 18, 30], [-12, 4, 12]];
+  const [{ solids: [{ tris }] }] = shape({ kind: "tube", points, r: 2, smooth: true, closed: true });
+  const gap = (a, b) => Math.hypot(...a.map((v, k) => v - b[k]));
+  // Each skin triangle has one edge along the hose. A twisted join makes it much longer.
+  const long = tris.map((t) => Math.max(gap(t[0], t[1]), gap(t[1], t[2]), gap(t[2], t[0])));
+  assert.ok(Math.max(...long.slice(-48)) < 1.5 * Math.max(...long.slice(0, 48)), `${Math.max(...long.slice(-48))} against ${Math.max(...long.slice(0, 48))}`);
 });

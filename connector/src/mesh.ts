@@ -119,13 +119,23 @@ function tube(s: Shape): Tri[] {
   };
   const first = way(0);
   let side = unit(cross(first, Math.abs(first[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
+  const carry = (t: V) => { side = unit(minus(side, times(t, dot(side, t)))); };
+  // Carried once round a loop, the direction can come back turned. That is spread over the whole way round.
+  let twist = 0;
+  if (s.closed) {
+    carry(first);
+    const begin = side;
+    for (let i = 1; i <= n; i++) carry(way(i % n));
+    twist = Math.atan2(dot(side, cross(first, begin)), dot(side, begin)) / n;
+    side = begin;
+  }
   const rings = path.map((p, i) => {
     const t = way(i);
-    side = unit(minus(side, times(t, dot(side, t))));
+    carry(t);
     const up = cross(t, side);
     const r = s.r2 === undefined ? s.r : s.r + ((s.r2 - s.r) * i) / (n - 1);
     return range(QUARTER * 2).map((k) => {
-      const a = (k * Math.PI) / QUARTER;
+      const a = (k * Math.PI) / QUARTER - twist * i;
       return plus(plus(p, times(side, r * Math.cos(a))), times(up, r * Math.sin(a)));
     });
   });
@@ -137,7 +147,6 @@ function plate(s: Shape): Tri[] {
   const line = s.smooth ? curve(flat, true) : flat;
   const n = line.length;
   const way = area(line) >= 0 ? 1 : -1;
-  const r = Math.min(s.round, s.depth / 2);
   /** The outline pulled in by d. */
   const inset = (d: number, z: number) => line.map((p, i): V => {
     const a = unit(minus(p, line[(i + n - 1) % n]));
@@ -146,6 +155,10 @@ function plate(s: Shape): Tri[] {
     return [p[0] + (-a[1] - b[1]) * k, p[1] + (a[0] + b[0]) * k, z];
   });
   const half = s.depth / 2;
+  // A narrow outline has no room for a wide bevel: its edges would cross and run backward.
+  const fits = (d: number) => inset(d, 0).every((p, i, all) => { const j = (i + 1) % n; return dot(minus(line[j], line[i]), minus(all[j], p)) >= 0; });
+  let r = Math.min(s.round, half);
+  for (let k = 1; k <= 8; k++) if (r > 0 && !fits(r)) r = k < 8 ? r / 2 : 0;
   const bevel = range(BEVEL + 1).map((i) => (i * Math.PI) / 2 / BEVEL);
   const rings = r <= 0 ? [inset(0, -half), inset(0, half)] : [
     ...bevel.map((a) => inset(r * (1 - Math.sin(a)), -half + r * (1 - Math.cos(a)))),

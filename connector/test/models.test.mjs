@@ -93,6 +93,50 @@ test("a change keeps what it doesn't mention, and what has a record can't be los
   assert.equal((await call("view_model", { model_id })).design.parts.length, 1);
 });
 
+test("intervals: a resent model, a later choice and a later source each take effect", async () => {
+  const months = (count, interval_from = "user") => [{ id: "a", name: "A", action: "replace", every: { count, unit: "months" }, interval_from }];
+  const { model_id } = await call("build_model", toy({ parts: [handle({ tasks: months(12) })] }));
+  const { things, models, settings } = await sync();
+  const phone = { things, models, settings, entries: [{ id: "e1", thingId: things[0].id, taskId: "a", action: "replace", date: "2026-05-05", miles: null, note: "", updatedAt: 1000, deleted: false }] };
+  const item = { thingId: things[0].id, taskId: "a", part: "Handle", task: "A", action: "replace", schedule: "Every 12 months", status: "Good", dueDate: "2099-01-01", dueMiles: null, estimatedDate: null, warnDays: 9 };
+  await sync(phone, [item]);
+  assert.match((await call("build_model", toy({ parts: [handle({ tasks: months(3) })] }))).note, /already/);
+  const [now] = (await call("list_upkeep_items", {})).items;
+  assert.deepEqual([now.due, now.status.startsWith("Updated")], [null, true]);
+  assert.deepEqual((await sync(phone, [item])).settings.map((s) => [s.custom, s.every.count]), [[true, 3]]);
+
+  const manual = { title: "Made-up manual", url: "https://example.com/manual" };
+  await call("change_model", { model_id, parts: [{ id: "handle", tasks: months(1, manual) }] });
+  const after = await sync(phone, [item]);
+  assert.deepEqual(after.settings.map((s) => [s.custom, s.every]), [[false, null]]);
+  // The user then sets their own in the app, and an unrelated change must leave it alone.
+  const own = { ...after.settings[0], custom: true, every: { count: 5, unit: "months" }, updatedAt: after.settings[0].updatedAt + 1 };
+  await sync({ ...phone, models: after.models, settings: [own] }, [item]);
+  await call("change_model", { model_id, parts: [{ id: "handle", name: "Grip", tasks: months(1, manual) }] });
+  assert.deepEqual((await sync({ ...phone, settings: [own] }, [item])).settings, []);
+});
+
+test("changes sent at the same moment are all kept", async () => {
+  const { model_id } = await call("build_model", toy());
+  const knob = (id) => handle({ id, name: id, shapes: [box({ at: [0, 0, 8], size: [2, 2, 6] })], tasks: [{ id: `check_${id}`, name: id, action: "inspect" }] });
+  await Promise.all([call("change_model", { model_id, body: [box({ color: "#ff0000" })] }), call("change_model", { model_id, parts: [knob("one")] }), call("change_model", { model_id, parts: [knob("two")] })]);
+  const { design } = await call("view_model", { model_id });
+  assert.deepEqual([design.body[0].color, design.parts.map((p) => p.id).sort()], ["#ff0000", ["handle", "one", "two"]]);
+});
+
+test("resending the first version shows the model as it is now, and a dropped task can't be logged", async () => {
+  const two = toy({ parts: [handle(), handle({ id: "knob", name: "Knob", shapes: [box({ at: [0, 0, 8] })], tasks: [{ id: "check_knob", name: "K", action: "inspect" }] })] });
+  const { model_id, size_cm } = await call("build_model", two);
+  const { things, models } = await sync();
+  const item = (taskId) => ({ thingId: things[0].id, taskId, part: "", task: taskId, action: "inspect", schedule: "", status: "No record", dueDate: null, dueMiles: null, estimatedDate: null, warnDays: 9 });
+  await sync({ things, models }, [item("check_handle"), item("check_knob")]);
+  await call("change_model", { model_id, remove: ["knob"] });
+  const again = await call("build_model", two);
+  assert.match(again.note, /changed since/);
+  assert.notDeepEqual(again.size_cm, size_cm);
+  assert.deepEqual((await call("list_upkeep_items", {})).items.map((i) => i.task), ["check_handle"]);
+});
+
 test("a part that is covered up is reported, unless a cover opens", async () => {
   const inside = handle({ shapes: [box({ size: [2, 2, 2] })] });
   assert.match((await call("build_model", toy({ parts: [inside] }))).warning, /handle/);
@@ -117,7 +161,7 @@ test("what can't be built is refused with the reason, and nothing is saved", asy
   const task = (over) => toy({ parts: [handle({ tasks: [{ id: "a", name: "A", action: "replace", ...over }] })] });
   const shape = (over) => toy({ body: [box(over)] });
   const bad = [
-    [toy({ category: "people" }), /category/], [toy({ parts: [] }), /parts/], [toy({ parts: [handle(), handle()] }), /twice/],
+    [toy({ category: "people" }), /category/], [toy({ parts: [] }), /parts/], [toy({ parts: [handle(), handle()] }), /twice/], [toy({ covers: [{ id: "handle", name: "Lid", shapes: [box()] }] }), /twice/],
     [shape({ kind: "cube" }), /body\[0\]\.kind/], [shape({ radius: 3 }), /no field "radius"/], [shape({ size: [1, 2] }), /size/], [shape({ size: [1, 2, 1e9] }), /3000/],
     [shape({ color: "red" }), /color/], [shape({ copies: { count: 1e6 } }), /count/],
     [toy({ body: [{ kind: "lathe", points: [[-1, 0], [2, 2]], color: "#000000" }] }), /negative/],

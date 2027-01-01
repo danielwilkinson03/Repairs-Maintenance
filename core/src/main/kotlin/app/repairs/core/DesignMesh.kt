@@ -5,6 +5,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
@@ -140,12 +141,22 @@ object DesignMesh {
         }
         val first = way(0)
         var side = first.cross(if (abs(first.y) < 0.9) V(0.0, 1.0, 0.0) else V(1.0, 0.0, 0.0)).unit()
+        fun carry(t: V) { side = (side - t * side.dot(t)).unit() }
+        // Carried once round a loop, the direction can come back turned. That is spread over the whole way round.
+        var twist = 0.0
+        if (s.closed) {
+            carry(first)
+            val start = side
+            for (i in 1..n) carry(way(i % n))
+            twist = atan2(side.dot(first.cross(start)), side.dot(start)) / n
+            side = start
+        }
         val rings = path.indices.map { i ->
             val t = way(i)
-            side = (side - t * side.dot(t)).unit()
+            carry(t)
             val up = t.cross(side)
             val r = if (s.r2 == null || n < 2) s.r else s.r + (s.r2 - s.r) * i / (n - 1)
-            List(QUARTER * 2) { k -> val a = k * PI / QUARTER; path[i] + side * (r * cos(a)) + up * (r * sin(a)) }
+            List(QUARTER * 2) { k -> val a = k * PI / QUARTER - twist * i; path[i] + side * (r * cos(a)) + up * (r * sin(a)) }
         }
         return skin(rings, loop = s.closed, caps = !s.open)
     }
@@ -154,7 +165,6 @@ object DesignMesh {
         val line = s.points.map { V(it[0], it[1], 0.0) }.let { if (s.smooth) curve(it, true) else it }
         val n = line.size
         val way = if (area(line) >= 0) 1.0 else -1.0
-        val r = min(s.round, s.depth / 2)
         /** The outline pulled in by [d]. */
         fun inset(d: Double, z: Double) = List(n) { i ->
             val a = (line[i] - line[(i + n - 1) % n]).unit()
@@ -163,6 +173,10 @@ object DesignMesh {
             val k = max(0.5, 1 + a.dot(b))
             line[i] + inward * (way * d / k) + V(0.0, 0.0, z)
         }
+        // A narrow outline has no room for a wide bevel: its edges would cross and run backward.
+        fun fits(d: Double) = inset(d, 0.0).let { p -> (0 until n).all { i -> val j = (i + 1) % n; (line[j] - line[i]).dot(p[j] - p[i]) >= 0 } }
+        var r = min(s.round, s.depth / 2)
+        for (k in 1..8) if (r > 0 && !fits(r)) r = if (k < 8) r / 2 else 0.0
         val rings = if (r <= 0) listOf(inset(0.0, -s.depth / 2), inset(0.0, s.depth / 2)) else buildList {
             for (i in 0..BEVEL) { val a = i * PI / 2 / BEVEL; add(inset(r * (1 - sin(a)), -s.depth / 2 + r * (1 - cos(a)))) }
             for (i in 0..BEVEL) { val a = i * PI / 2 / BEVEL; add(inset(r * (1 - cos(a)), s.depth / 2 - r * (1 - sin(a)))) }

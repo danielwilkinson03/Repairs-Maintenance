@@ -168,7 +168,7 @@ data class Records(
             settings.filter { !it.deleted && it.thingId in ids },
             appointments.filter { !it.deleted && it.thingId in ids },
             mileage.filter { !it.deleted && it.thingId in ids },
-            models.filterNot { it.deleted },
+            models.filter { m -> !m.deleted && things.any { it.templateId == m.id } },
         )
     }
 

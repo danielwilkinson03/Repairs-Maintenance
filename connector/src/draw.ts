@@ -161,9 +161,9 @@ export async function drawDesign(design: Design, close?: string): Promise<Drawin
   });
   let unseen: string[] = [];
   if (!close) {
-    // A part nobody can see can't be tapped, so look from more sides before saying so.
+    // A part nobody can see can't be tapped, so look from more sides before saying so. The app can't look from lower than this (Orbit.MIN_PITCH).
     const missing = () => all.flatMap((p, i) => (p.kind === "part" && !inSight.has(i) ? [[p, i] as const] : []));
-    for (const [yaw, pitch] of [[125, 18], [305, 18], [90, 0], [270, 0], [0, 85], [180, 5], [0, -40]]) {
+    for (const [yaw, pitch] of [[125, 18], [305, 18], [90, 0], [270, 0], [0, 85], [180, 5], [0, -10], [180, -10]]) {
       if (missing().length === 0) break;
       for (const list of design.covers.length > 0 ? [closed, opened] : [closed]) for (const s of render(list, low, high, yaw, pitch, PANEL).seen) inSight.add(s);
     }

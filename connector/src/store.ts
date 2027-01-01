@@ -104,7 +104,8 @@ export function isRealDate(value: unknown): value is string {
 // version arriving from the phone, so the two sides always end up the same.
 const UPSERT = `
 INSERT INTO records (kind, key, body, updated_at, deleted, pending)
-SELECT value ->> 0, value ->> 1, value ->> 2, value ->> 3, value ->> 4, ?2 FROM json_each(?1) WHERE true
+SELECT value ->> 0, value ->> 1, value ->> 2, value ->> 3, value ->> 4, ?2 FROM json_each(?1)
+WHERE ?3 IS NULL OR EXISTS (SELECT 1 FROM records WHERE kind = 'models' AND key = ?3 AND updated_at = ?4)
 ON CONFLICT (kind, key) DO UPDATE SET body = excluded.body, updated_at = excluded.updated_at, deleted = excluded.deleted, pending = excluded.pending
 WHERE excluded.updated_at > updated_at
    OR (excluded.updated_at = updated_at AND excluded.deleted >= deleted AND (excluded.body <> body OR excluded.pending < pending))`;
@@ -156,8 +157,10 @@ export class Store {
     await this.db.batch([...this.upserts(changes, 0), this.db.prepare(SAVE_SNAPSHOT).bind(JSON.stringify(snapshot))]);
   }
 
-  async saveFromClaude(changes: Change[]): Promise<void> {
-    await this.db.batch(this.upserts(changes, 1));
+  /** With [based], saves only if that model is still as it was when the change was worked out. False if it isn't. */
+  async saveFromClaude(changes: Change[], based?: Model): Promise<boolean> {
+    const done = await this.db.batch(this.upserts(changes, 1, based));
+    return !based || done[0].meta.changes > 0;
   }
 
   async erase(): Promise<void> {
@@ -176,7 +179,7 @@ export class Store {
     return true;
   }
 
-  private upserts(changes: Change[], pending: 0 | 1) {
-    return [...chunks(changes)].map((rows) => this.db.prepare(UPSERT).bind(rows, pending));
+  private upserts(changes: Change[], pending: 0 | 1, based?: Model) {
+    return [...chunks(changes)].map((rows) => this.db.prepare(UPSERT).bind(rows, pending, based?.id ?? null, based?.updatedAt ?? null));
   }
 }

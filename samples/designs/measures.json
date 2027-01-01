@@ -1,4 +1,4 @@
 {
   "every_kind": { "triangles": 21652, "low": [-30, -1.569, -17.5], "high": [34.868, 28.929, 17.5] },
-  "portable_generator": { "triangles": 32128, "low": [-31.5, 0.509, -22.498], "high": [31.5, 46.2, 22.498] }
+  "portable_generator": { "triangles": 32128, "low": [-31.5, 0.509, -22.499], "high": [31.5, 46.2, 22.498] }
 }

@@ -28,8 +28,8 @@ export interface Task {
 export interface Part { id: string; name: string; group?: string; hiddenBy?: string[]; shapes: Shape[]; tasks: Task[] }
 export interface Cover { id: string; name: string; shapes: Shape[] }
 export interface Design { name: string; category: string; body: Shape[]; parts: Part[]; covers: Cover[] }
-/** An interval the user chose, which the app keeps apart from suggested ones. */
-export interface Choice { taskId: string; every: Every | null; miles: number | null }
+/** An interval to save outside the design: the user's own, or custom false to go back to the suggested one. */
+export interface Choice { taskId: string; custom: boolean; every: Every | null; miles: number | null }
 
 /** Something Claude can put right, in words for Claude. */
 export class Refused extends Error {}
@@ -96,6 +96,9 @@ const shape: Check<Shape> = (v, at) => {
   if (kind === "cylinder" && !s.r && !s.r2) refuse(at, "needs r or r2 above 0");
   if (kind === "ring" && s.thick >= s.r) refuse(at, "thick must be smaller than r");
   if (kind === "lathe" && s.points.some((p) => p[0] < 0)) refuse(at, "each point is [distance from the axis, height], so the first number can't be negative");
+  // Outlines are often written with the first point again at the end.
+  if ((kind === "plate" || s.closed) && s.points.length > 1 && s.points[0].every((n, k) => n === s.points.at(-1)![k])) s.points.pop();
+  if (kind === "plate" && s.points.length < 3) refuse(at, "needs 3 different points");
   if (s.closed && s.points.length < 3) refuse(at, "needs 3 points to be closed");
   const same = s.points?.findIndex((p, i) => i > 0 && p.every((n, k) => n === s.points[i - 1][k]));
   if (same > 0) refuse(`${at}.points[${same}]`, "repeats the point before it");
@@ -127,7 +130,7 @@ function tasks(given: GivenTask[], category: string, today: string, chosen: Choi
       return out;
     }
     if (!t.interval_from) refuse(`task ${t.id}`, 'needs interval_from: a source page you have read, or "user" if the user gave the interval. Otherwise leave the interval out; the app lets the user set one');
-    if (t.interval_from === "user") chosen.push({ taskId: t.id, every: t.every ?? null, miles: t.miles ?? null });
+    if (t.interval_from === "user") chosen.push({ taskId: t.id, custom: true, every: t.every ?? null, miles: t.miles ?? null });
     else out.suggested = { ...(t.every && { every: t.every }), ...(t.miles && { miles: t.miles }), source: { ...t.interval_from!, checked: today } };
     return out;
   });
@@ -142,8 +145,7 @@ const toPart = (p: Obj, category: string, today: string, chosen: Choice[]): Part
 function finish(d: Design): Design {
   if (d.parts.length === 0) refuse("parts", "a model needs at least one part to tap");
   const unique = (what: string, ids: string[]) => { const twice = ids.find((x, i) => ids.indexOf(x) !== i); if (twice) refuse(what, `the id "${twice}" is used twice`); };
-  unique("parts", d.parts.map((p) => p.id));
-  unique("covers", d.covers.map((c) => c.id));
+  unique("parts and covers", [...d.parts, ...d.covers].map((x) => x.id));
   unique("tasks", d.parts.flatMap((p) => p.tasks.map((t) => t.id)));
   const covers = d.covers.map((c) => c.id);
   for (const p of d.parts) {
@@ -192,6 +194,12 @@ export function changedDesign(old: Design, args: Obj, today: string): { design: 
     if (![...parts, ...covers].some((x) => x.id === gone)) refuse("remove", `there is no part or cover "${gone}"`);
     parts = parts.filter((p) => p.id !== gone).map((p) => (p.hiddenBy ? { ...p, hiddenBy: p.hiddenBy.filter((c) => c !== gone) } : p));
     covers = covers.filter((c) => c.id !== gone);
+  }
+  // A new suggested interval replaces one the user set earlier. The same one sent again changes nothing.
+  const interval = (t?: Task) => JSON.stringify([t?.suggested?.every, t?.suggested?.miles, t?.suggested?.source.url]);
+  const before = new Map(old.parts.flatMap((p) => p.tasks.map((t) => [t.id, t] as const)));
+  for (const t of parts.flatMap((p) => p.tasks)) {
+    if (t.suggested && before.has(t.id) && interval(t) !== interval(before.get(t.id))) chosen.push({ taskId: t.id, custom: false, every: null, miles: null });
   }
   return { design: finish({ ...old, body: (given.body as Shape[]) ?? old.body, parts, covers }), chosen };
 }
